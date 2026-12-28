@@ -1,8 +1,9 @@
-import 'package:jazla_api/jazla_api.dart' show CheckoutDayListResponseDto;
+import 'package:jazla_api/jazla_api.dart' as api;
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/features/animals/domain/animal.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/checkout/data/api_checkout_repository.dart' show checkoutDaysFrom;
+import 'package:jazlah/features/checkout/data/api_order_repository.dart' show paymentActionFrom, placedFrom;
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
@@ -48,6 +49,111 @@ abstract interface class AnimalsRepository {
   });
 
   Future<Animal> linkOccasion(String id, String occasionRequestId);
+}
+
+/// The generated client (#167). As the occasions: answers go through the DTO's `toJson` into the domain's `fromJson`, the
+/// shape the mock shares, and bodies through the DTO's `fromJson`, so the generated types check every key.
+class ApiAnimalsRepository implements AnimalsRepository {
+  ApiAnimalsRepository(api.JazlaApi client) : _api = client.getCustomerAnimalsApi();
+
+  final api.CustomerAnimalsApi _api;
+
+  Future<T> _call<T>(Future<T> Function() f) async {
+    try {
+      return await f();
+    } on Object catch (e) {
+      throw ApiError.from(e);
+    }
+  }
+
+  @override
+  Future<CatalogPage<Animal>> list({String? cursor}) => _call(() async {
+    final page = (await _api.customerListReservedAnimals(cursor: cursor)).data!;
+    return CatalogPage([for (final a in page.items) Animal.fromJson(a.toJson())], page.nextCursor);
+  });
+
+  @override
+  Future<Animal> get(String id) =>
+      _call(() async => Animal.fromJson((await _api.customerGetReservedAnimal(id: id)).data!.toJson()));
+
+  @override
+  Future<AnimalPayResult> payDeposit(
+    String id, {
+    required String method,
+    required String idempotencyKey,
+    required String locale,
+  }) => _call(() async {
+    final res = (await _api.customerPayAnimalDeposit(
+      id: id,
+      idempotencyKey: idempotencyKey,
+      payAnimalDepositDto: api.PayAnimalDepositDto.fromJson({'method': method, 'channel': 'app', 'locale': locale}),
+    )).data!;
+    return (animal: Animal.fromJson(res.animal.toJson()), next: paymentActionFrom(res.payment));
+  });
+
+  @override
+  Future<Animal> cancel(String id) =>
+      _call(() async => Animal.fromJson((await _api.customerCancelReservedAnimal(id: id)).data!.toJson()));
+
+  @override
+  Future<List<CheckoutDay>> days(String id, {required Fulfilment method, String? addressId}) => _call(
+    () async => checkoutDaysFrom(
+      (await _api.customerListAnimalDays(
+        id: id,
+        method: method == Fulfilment.pickup ? api.FulfilmentMethod.pickup : api.FulfilmentMethod.delivery,
+        deliveryAddressId: addressId,
+      )).data!,
+    ),
+  );
+
+  @override
+  Future<AnimalOptions> options(String id) =>
+      _call(() async => AnimalOptions.fromJson((await _api.customerGetAnimalOptions(id: id)).data!.toJson()));
+
+  @override
+  Future<AnimalQuote> quote(String id, AnimalSchedule choice) => _call(
+    () async => AnimalQuote.fromJson(
+      (await _api.customerQuoteAnimalOrder(
+        id: id,
+        animalQuoteRequestDto: api.AnimalQuoteRequestDto.fromJson(choice.toJson()),
+      )).data!.toJson(),
+    ),
+  );
+
+  @override
+  Future<PlacedOrder> schedule(
+    String id,
+    AnimalSchedule choice, {
+    required String paymentMethod,
+    required int walletAmount,
+    required String idempotencyKey,
+    required String locale,
+  }) => _call(
+    () async => placedFrom(
+      (await _api.customerScheduleAnimal(
+        id: id,
+        idempotencyKey: idempotencyKey,
+        scheduleAnimalDto: api.ScheduleAnimalDto.fromJson({
+          ...choice.toJson(),
+          'paymentMethod': paymentMethod,
+          // With wallet only the whole total is taken: the part is left out.
+          if (walletAmount > 0 && paymentMethod != PaymentMethodCode.wallet) 'walletAmountHalalas': walletAmount,
+          'channel': 'app',
+          'locale': locale,
+        }),
+      )).data!,
+    ),
+  );
+
+  @override
+  Future<Animal> linkOccasion(String id, String occasionRequestId) => _call(
+    () async => Animal.fromJson(
+      (await _api.customerLinkAnimalOccasion(
+        id: id,
+        linkAnimalOccasionDto: api.LinkAnimalOccasionDto(occasionRequestId: occasionRequestId),
+      )).data!.toJson(),
+    ),
+  );
 }
 
 /// USE_MOCKS and tests: the contract's JSON in memory, with its status rules. A payment settles at once, or with
@@ -221,7 +327,7 @@ class MockAnimalsRepository implements AnimalsRepository {
   Future<List<CheckoutDay>> days(String id, {required Fulfilment method, String? addressId}) async {
     _allow(await _find(id), {'reserved', 'deposit_paid'});
     return checkoutDaysFrom(
-      CheckoutDayListResponseDto.fromJson({
+      api.CheckoutDayListResponseDto.fromJson({
         'items': [
           for (var i = 1; i <= 7; i++)
             {

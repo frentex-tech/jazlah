@@ -596,6 +596,17 @@ void main() {
       await toastsOut(t);
     });
 
+    testWidgets('NOT_FOUND (an address deleted elsewhere): stays, and the next try sends a new key', (t) async {
+      final repo = FakeAnimals()..refuse = const ApiError(code: 'NOT_FOUND');
+      await pumpAnimals(t, schedule, repo);
+      await tapText(t, 'بطاقة مدى');
+      await tapText(t, 'تأكيد الطلب');
+      expect(find.byType(AnimalScheduleScreen), findsOneWidget);
+      await toastsOut(t);
+      await tapText(t, 'تأكيد الطلب');
+      expect(repo.scheduled.map((s) => s.$4).toSet(), hasLength(2));
+    });
+
     testWidgets('an unpaid order goes to the payment step', (t) async {
       final repo = _Unpaid();
       await pumpAnimals(t, schedule, repo);

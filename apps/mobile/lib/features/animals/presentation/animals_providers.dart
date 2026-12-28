@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:jazlah/app/providers.dart';
+import 'package:jazlah/core/config/env.dart';
 import 'package:jazlah/features/animals/data/animals_repository.dart';
 import 'package:jazlah/features/animals/domain/animal.dart';
 import 'package:jazlah/features/catalog/domain/catalog.dart';
@@ -10,10 +11,12 @@ import 'package:jazlah/features/occasions/domain/occasion.dart';
 import 'package:jazlah/features/occasions/presentation/occasions_providers.dart';
 import 'package:jazlah/features/product/domain/product.dart' show Fulfilment;
 
-// shortcut: always the mock until API-2's #167 routes are in the generated client; then as occasionsRepositoryProvider.
+/// USE_MOCKS for the animals (a seam for tests).
+final animalsMocksProvider = Provider<bool>((ref) => Env.useMocks);
+
 final animalsRepositoryProvider = Provider<AnimalsRepository>((ref) {
   ref.watch(accountDataClearedProvider);
-  return MockAnimalsRepository();
+  return ref.watch(animalsMocksProvider) ? MockAnimalsRepository() : ApiAnimalsRepository(ref.watch(apiProvider));
 });
 
 /// «مواشيّ», newest first, paged on scroll; invalidating it starts over at the first page.

@@ -250,7 +250,7 @@ class AnimalSchedule {
   final String notes;
 
   Json toJson() => {
-    'fulfilment': {'method': method.name, 'addressId': addressId, 'date': date},
+    'fulfilment': {'method': method.name, 'addressId': ?addressId, 'date': date},
     'cuttingStyleId': cutId,
     'packaging': packaging,
     'exclusionItemIds': exclusionIds,

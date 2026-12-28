@@ -103,11 +103,14 @@ class _AnimalScheduleScreenState extends ConsumerState<AnimalScheduleScreen> {
     // Kept only while the answer may have been lost.
     if (code != ApiError.network && code != ApiError.unknown) _sent = null;
     switch (code) {
-      case AnimalError.statusConflict || 'NOT_FOUND':
+      case AnimalError.statusConflict:
         popOrHome(context); // the animal's page reads itself again
-      case FulfilmentError.addressNotCovered || 'ADDRESS_NOT_FOUND':
+      case FulfilmentError.addressNotCovered || 'NOT_FOUND': // the address or the animal is gone
         setState(() => _addressId = null);
-        ref.invalidate(addressesProvider);
+        ref
+          ..invalidate(addressesProvider)
+          ..invalidate(animalProvider(widget.id))
+          ..invalidate(animalOptionsProvider(widget.id));
       case FulfilmentError.dayFull || FulfilmentError.dayNotAvailable || FulfilmentError.notSupported:
         ref
           ..invalidate(animalDaysProvider)
