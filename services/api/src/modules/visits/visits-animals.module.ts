@@ -64,7 +64,7 @@ import { OrdersReservedAnimalOrders } from './infrastructure/orders-reserved-ani
 import { OutboxAnimalNotices } from './infrastructure/outbox-animal-notices';
 import { PaymentsReservedAnimalPaymentViews } from './infrastructure/payments-reserved-animal-payment-views';
 import { PrismaAnimalDepositDeadlines } from './infrastructure/prisma-animal-deposit-deadlines';
-import { PrismaReservedAnimalSettings } from './infrastructure/prisma-reserved-animal-settings.repository';
+import { VisitScheduleReservedAnimalSettings } from './infrastructure/visit-schedule-reserved-animal-settings';
 import { PrismaReservedAnimalsRepository } from './infrastructure/prisma-reserved-animals.repository';
 import { UsersReservedAnimalCustomers } from './infrastructure/users-reserved-animal-customers';
 import { VendorDirectoryReservedAnimalVendors } from './infrastructure/vendor-directory-reserved-animal-vendors';
@@ -115,7 +115,7 @@ import { VisitsScheduler } from './visits.scheduler';
     { provide: RESERVED_ANIMALS, useClass: PrismaReservedAnimalsRepository },
     {
       provide: RESERVED_ANIMAL_SETTINGS,
-      useClass: PrismaReservedAnimalSettings,
+      useClass: VisitScheduleReservedAnimalSettings,
     },
     {
       provide: RESERVED_ANIMAL_CATALOG,
