@@ -287,7 +287,7 @@ for (const lang of ["ar", "en"] as const)
     await page.route("**/bff/catalog/categories/**", (route) =>
       route.fulfill({ json: { items: names.map((name, i) => ({ id: String(i + 1), name })) } }),
     );
-    await page.route("**/bff/catalog/settings/**", (route) =>
+    await page.route(/\/bff\/settings\/client\/?(\?.*)?$/, (route) =>
       route.fulfill({ json: { features: { kitchens: true, charity: true, occasions: true } } }),
     );
     const bar = page.locator("header .site-nav");
