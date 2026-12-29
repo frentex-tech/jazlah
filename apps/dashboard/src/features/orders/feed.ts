@@ -22,7 +22,12 @@ export type OrdersFeed = {
  * poll goes through panelFetch, which refreshes the session, and the stream is opened again. `order.updated` carries
  * an ids-only hint (empty: a missed-change resync), so the list reloads quietly under its own filters.
  */
-export const streamFeed = (panel: OrdersPanel, poll: (p: OrdersPanel) => OrdersFeed = pollFeed): OrdersFeed => ({
+export const streamFeed = (
+  panel: OrdersPanel,
+  poll: (p: OrdersPanel) => OrdersFeed = pollFeed,
+  /** Other named events of the same stream (the vendor's `visit.changed`, visits.md §6). */
+  extra: Record<string, () => void> = {},
+): OrdersFeed => ({
   subscribe(onOrder, _onPolled, onChanged) {
     let stop = () => {};
     let polled = false;
@@ -50,6 +55,7 @@ export const streamFeed = (panel: OrdersPanel, poll: (p: OrdersPanel) => OrdersF
       };
       es.addEventListener('order.created', (e) => onOrder(JSON.parse((e as MessageEvent<string>).data) as OrderSummary));
       es.addEventListener('order.updated', (e) => onChanged?.(JSON.parse((e as MessageEvent<string>).data) as OrderChangeHint));
+      for (const [name, fire] of Object.entries(extra)) es.addEventListener(name, fire);
       // The relay says its socket cannot connect: deterministic, right before the stream ends.
       es.addEventListener('realtime-down', giveUp);
       es.addEventListener('error', () => {

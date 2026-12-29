@@ -60,6 +60,7 @@ abstract final class JIcons {
   static const truckFill = IconData(0xe4b4, fontFamily: _fill, fontPackage: _package);
   static const checkCircleFill = IconData(0xe184, fontFamily: _fill, fontPackage: _package);
   static const xCircleFill = IconData(0xe4f8, fontFamily: _fill, fontPackage: _package);
+  static const warningCircleFill = IconData(0xe4e2, fontFamily: _fill, fontPackage: _package);
   static const warningFill = IconData(0xe4e0, fontFamily: _fill, fontPackage: _package);
   static const infoFill = IconData(0xe2ce, fontFamily: _fill, fontPackage: _package);
   static const houseFill = IconData(0xe2c2, fontFamily: _fill, fontPackage: _package);

@@ -2290,6 +2290,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletKindCharityPayment => 'Sahm Al-Khair';
 
   @override
+  String get walletKindVisitPayment => 'Visit fee payment';
+
+  @override
+  String get walletKindVisitRefund => 'Visit fee refund';
+
+  @override
+  String get walletKindAnimalDeposit => 'Animal deposit payment';
+
+  @override
+  String get walletKindAnimalDepositRefund => 'Animal deposit refund';
+
+  @override
   String get walletKindOther => 'Movement';
 
   @override
@@ -5063,4 +5075,565 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatReportDone => 'Done';
+
+  @override
+  String get animalDetailTitle => 'Animal details';
+
+  @override
+  String animalName(String name, String tag) {
+    return '$name · $tag';
+  }
+
+  @override
+  String animalAge(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+      zero: 'Under a month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String animalAged(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months old',
+      one: '1 month old',
+      zero: 'Under a month old',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get animalStatusReserved => 'Deposit due';
+
+  @override
+  String get animalStatusDepositPaid => 'Deposit paid';
+
+  @override
+  String animalStatusScheduled(String date) {
+    return 'Scheduled: $date';
+  }
+
+  @override
+  String get animalStatusScheduledNoDay => 'Scheduled';
+
+  @override
+  String get animalStatusLinked => 'Linked to an occasion';
+
+  @override
+  String get animalStatusSlaughtered => 'Slaughtered';
+
+  @override
+  String get animalStatusCancelled => 'Cancelled';
+
+  @override
+  String get animalStatusUnknown => 'In progress';
+
+  @override
+  String get animalsEmptyTitle => 'No animals yet';
+
+  @override
+  String get animalsEmptyBody =>
+      'After you visit the farm and choose your animal, it shows here with its deposit and date.';
+
+  @override
+  String get animalsBookVisitEmpty => 'Book a visit';
+
+  @override
+  String get animalsBookVisit => 'Book a visit';
+
+  @override
+  String get animalsLoadError => 'Couldn\'t load your animals';
+
+  @override
+  String get animalLoadError => 'Couldn\'t load the details';
+
+  @override
+  String get animalCheckConnection => 'Check your connection, then try again.';
+
+  @override
+  String get animalWeight => 'Weight';
+
+  @override
+  String get animalAgeLabel => 'Age';
+
+  @override
+  String get animalPrice => 'Price';
+
+  @override
+  String get animalDeposit => 'Deposit';
+
+  @override
+  String animalDepositDue(String amount) {
+    return '$amount · due';
+  }
+
+  @override
+  String animalDepositPaid(String amount) {
+    return '$amount · paid';
+  }
+
+  @override
+  String get animalDepositPaidLine => 'Deposit paid';
+
+  @override
+  String get animalVisitCredit => 'Visit fee credit';
+
+  @override
+  String get animalRemaining => 'Remaining before fees';
+
+  @override
+  String get animalSlaughterDay => 'Slaughter day';
+
+  @override
+  String get animalPayFirstTitle => 'Pay the deposit to open the days';
+
+  @override
+  String animalPayFirstBody(String time) {
+    return 'The animal is held for you until $time.';
+  }
+
+  @override
+  String get animalPendingTitle => 'Confirming your payment';
+
+  @override
+  String get animalPendingBody => 'Pull down to refresh the status.';
+
+  @override
+  String get animalPickDayTitle => 'Choose the slaughter day';
+
+  @override
+  String get animalPickDayBody => 'Next you choose the cut and packaging, then pay the rest.';
+
+  @override
+  String animalScheduledTitle(String day) {
+    return 'Slaughter on $day';
+  }
+
+  @override
+  String animalOrderNumber(String number) {
+    return 'Order $number';
+  }
+
+  @override
+  String get animalUnpaidTitle => 'Finish the payment to confirm the day';
+
+  @override
+  String animalUnpaidBody(String time) {
+    return 'The day is released if the payment isn\'t finished by $time.';
+  }
+
+  @override
+  String get animalLinkedBody => 'The deposit is taken off the occasion request.';
+
+  @override
+  String animalPayDeposit(String amount) {
+    return 'Pay the deposit $amount SAR';
+  }
+
+  @override
+  String get occAnimalPrepaid => 'Already paid for the linked animal';
+
+  @override
+  String get animalPayDepositShort => 'Pay the deposit';
+
+  @override
+  String get animalConfirmDay => 'Confirm the slaughter day';
+
+  @override
+  String get animalDayConfirmed => 'The day is confirmed';
+
+  @override
+  String get animalLinkOccasion => 'Link to an occasion request';
+
+  @override
+  String get animalLinkBody => 'Choose the occasion request this animal is for. The link can\'t be undone in the app.';
+
+  @override
+  String get animalLinkEmpty =>
+      'No occasion request is waiting for a price. Make a request first, then link the animal.';
+
+  @override
+  String get animalLinkConfirm => 'Link the animal';
+
+  @override
+  String get animalViewOccasion => 'View the occasion request';
+
+  @override
+  String get animalCancel => 'Cancel the reservation';
+
+  @override
+  String get animalCancelTitle => 'Cancel this reservation?';
+
+  @override
+  String get animalCancelBody => 'The animal becomes available to others.';
+
+  @override
+  String get animalCancelPaidBody =>
+      'The deposit isn\'t refunded once paid, and the animal becomes available to others.';
+
+  @override
+  String get animalCancelledExpired => 'The deposit wasn\'t paid in time';
+
+  @override
+  String get animalCancelledCustomer => 'You cancelled it';
+
+  @override
+  String get animalCancelledVendor => 'The seller cancelled it';
+
+  @override
+  String get animalRefundPending => 'Your deposit is being refunded.';
+
+  @override
+  String get animalRefunded => 'Your deposit was refunded.';
+
+  @override
+  String get animalErrStatus => 'The animal\'s status changed. Check it, then try again.';
+
+  @override
+  String get animalErrNotLinkable => 'The animal can\'t be linked to this request. Choose another one.';
+
+  @override
+  String get menuVisits => 'My visits';
+
+  @override
+  String get visitsServiceTitle => 'Farm visits';
+
+  @override
+  String get visitsServiceSubtitle => 'Book a visit and pick your animal yourself';
+
+  @override
+  String get visitsVendorsTitle => 'Farm visits';
+
+  @override
+  String get visitsVendorsEmptyTitle => 'No farms available';
+
+  @override
+  String get visitsVendorsEmptyBody => 'No visits are available right now. Check back later.';
+
+  @override
+  String get visitsVendorsError => 'Couldn\'t load the farms';
+
+  @override
+  String get visitsVerified => 'Verified farm';
+
+  @override
+  String visitsRatingVerified(String rating) {
+    return '$rating · Verified farm';
+  }
+
+  @override
+  String get visitsFeeFree => 'Free visit';
+
+  @override
+  String visitsFeeAmount(String price) {
+    return 'Visit fee $price';
+  }
+
+  @override
+  String get visitsBookTitle => 'Book a visit';
+
+  @override
+  String get visitsDay => 'Visit day';
+
+  @override
+  String get visitsTime => 'Visit time';
+
+  @override
+  String get visitsVisitors => 'Visitors';
+
+  @override
+  String get visitsVisitorsDecrease => 'One visitor fewer';
+
+  @override
+  String get visitsVisitorsIncrease => 'One more visitor';
+
+  @override
+  String get visitsFeeCreditBody => 'It comes off the price of any animal you reserve on the visit.';
+
+  @override
+  String get visitsFeePaidOnBooking => 'Paid when you confirm the booking.';
+
+  @override
+  String get visitsFreeTitle => 'The visit is free';
+
+  @override
+  String get visitsFreeBody => 'There\'s no fee for this visit.';
+
+  @override
+  String get visitsDayFullTitle => 'This day is fully booked';
+
+  @override
+  String get visitsDayClosedTitle => 'The farm is closed this day';
+
+  @override
+  String get visitsPickOtherDay => 'Pick another day from the calendar above.';
+
+  @override
+  String get visitsConfirm => 'Confirm booking';
+
+  @override
+  String get visitsSlotsEmptyTitle => 'No times available';
+
+  @override
+  String get visitsSlotsEmptyBody => 'No visits are available this week. Try another farm.';
+
+  @override
+  String get visitsBrowseFarms => 'Browse farms';
+
+  @override
+  String get visitsSlotsError => 'Couldn\'t load the times';
+
+  @override
+  String get visitsErrorBody => 'Check your connection and try again.';
+
+  @override
+  String get visitsPayTitle => 'Pay the visit fee';
+
+  @override
+  String visitsPay(String price) {
+    return 'Pay $price';
+  }
+
+  @override
+  String get visitsErrSlotFull => 'This slot is full. Pick another one.';
+
+  @override
+  String get visitsErrAlreadyBooked => 'You already have a booking at this time.';
+
+  @override
+  String get visitsErrSlotUnavailable => 'This time isn\'t available any more. Pick another one.';
+
+  @override
+  String visitsErrVisitorsLimit(int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: 'At most $max visitors per booking',
+      one: 'At most 1 visitor per booking',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitsErrActionNotAllowed => 'This can\'t be done on the booking now.';
+
+  @override
+  String get visitsDetailTitle => 'Booking details';
+
+  @override
+  String visitsNumber(String number) {
+    return 'Booking $number';
+  }
+
+  @override
+  String get visitsStatusPendingPayment => 'Awaiting payment';
+
+  @override
+  String get visitsStatusBooked => 'Booked';
+
+  @override
+  String get visitsStatusCheckedIn => 'Checked in';
+
+  @override
+  String get visitsStatusCompleted => 'Visit done';
+
+  @override
+  String get visitsStatusCancelled => 'Cancelled';
+
+  @override
+  String get visitsStatusNoShow => 'No-show';
+
+  @override
+  String get visitsStatusExpired => 'Payment expired';
+
+  @override
+  String get visitsStatusUnknown => 'Unknown';
+
+  @override
+  String get visitsDayLabel => 'Day';
+
+  @override
+  String get visitsTimeLabel => 'Time';
+
+  @override
+  String get visitsVisitorsLabel => 'Visitors';
+
+  @override
+  String get visitsFeeLabel => 'Visit fee';
+
+  @override
+  String get visitsFree => 'Free';
+
+  @override
+  String visitsTimeRiyadh(String time) {
+    return '$time Riyadh time';
+  }
+
+  @override
+  String visitsVisitorCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visitors',
+      one: '1 visitor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitsInstructionsTitle => 'How to get there';
+
+  @override
+  String get visitsFreeCancelTitle => 'Free cancellation';
+
+  @override
+  String visitsFreeCancelBody(String when) {
+    return 'Cancel with a full refund until $when.';
+  }
+
+  @override
+  String get visitsLateCancelTitle => 'Cancelling now isn\'t refunded';
+
+  @override
+  String get visitsLateCancelBody =>
+      'The visit is less than 24 hours away, so the fee isn\'t refunded if you cancel now.';
+
+  @override
+  String get visitsCancelAnyTimeBody => 'You can cancel the visit before it starts.';
+
+  @override
+  String get visitsCancelledTitle => 'Booking cancelled';
+
+  @override
+  String get visitsCancelledByVendorTitle => 'The farm cancelled the booking';
+
+  @override
+  String visitsRefundedCard(String amount) {
+    return '$amount went back to your card.';
+  }
+
+  @override
+  String visitsRefundedWallet(String amount) {
+    return '$amount went back to your wallet.';
+  }
+
+  @override
+  String visitsRefundPending(String amount) {
+    return '$amount goes back to your card within 3 working days.';
+  }
+
+  @override
+  String get visitsNoRefund => 'The visit fee isn\'t refunded.';
+
+  @override
+  String get visitsExpiredBody =>
+      'The payment wasn\'t completed within 15 minutes, so the booking was released. Book again.';
+
+  @override
+  String get visitsPendingTitle => 'Pay to confirm the booking';
+
+  @override
+  String visitsPendingBody(String time) {
+    return 'Your seats are held until $time.';
+  }
+
+  @override
+  String get visitsNoShowTitle => 'You didn\'t attend';
+
+  @override
+  String get visitsDoneTitle => 'Visit done';
+
+  @override
+  String visitsCreditBody(String amount) {
+    return '$amount comes off the price of the animal you reserved.';
+  }
+
+  @override
+  String get visitsOpenMaps => 'Open in Maps';
+
+  @override
+  String get visitsCall => 'Call the farm';
+
+  @override
+  String get visitsCallFailed => 'Couldn\'t start the call.';
+
+  @override
+  String get visitsCancel => 'Cancel booking';
+
+  @override
+  String visitsPayNow(String price) {
+    return 'Pay $price';
+  }
+
+  @override
+  String get visitsBookAgain => 'Book again';
+
+  @override
+  String get visitsCancelSheetTitle => 'Cancel the visit?';
+
+  @override
+  String visitsCancelRefundCard(String amount) {
+    return 'We\'ll refund the $amount visit fee in full to your card.';
+  }
+
+  @override
+  String visitsCancelRefundWallet(String amount) {
+    return 'We\'ll refund the $amount visit fee in full to your wallet.';
+  }
+
+  @override
+  String visitsCancelNoRefund(String amount) {
+    return 'The visit is less than 24 hours away, so the $amount visit fee isn\'t refunded.';
+  }
+
+  @override
+  String get visitsCancelUnpaid => 'The booking is cancelled and you aren\'t charged.';
+
+  @override
+  String get visitsCancelFree => 'Your booking is cancelled and the time freed for others.';
+
+  @override
+  String get visitsCancelConfirm => 'Yes, cancel';
+
+  @override
+  String get visitsCancelKeep => 'Keep booking';
+
+  @override
+  String get visitsDetailError => 'Couldn\'t load the booking';
+
+  @override
+  String get visitsBooked => 'Your visit is booked';
+
+  @override
+  String get visitsMineTitle => 'My visits';
+
+  @override
+  String get visitsUpcoming => 'Upcoming';
+
+  @override
+  String get visitsPast => 'Past';
+
+  @override
+  String get visitsUpcomingEmptyTitle => 'No upcoming visits';
+
+  @override
+  String get visitsUpcomingEmptyBody => 'Book a farm visit and pick your animal yourself.';
+
+  @override
+  String get visitsBookVisit => 'Book a visit';
+
+  @override
+  String get visitsPastEmptyTitle => 'No past visits';
+
+  @override
+  String get visitsPastEmptyBody => 'Your finished and cancelled visits show here.';
+
+  @override
+  String get visitsMineError => 'Couldn\'t load your visits';
 }

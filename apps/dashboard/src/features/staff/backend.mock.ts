@@ -66,6 +66,7 @@ export const mockStaff: StaffBackend = {
     const platformVendorId = MOCK_PLATFORM.id;
     if (token.endsWith('-finance')) return ok({ isOwner: false, permissions: ['finance'] as Area[], platformVendorId });
     if (token.endsWith('-orders')) return ok({ isOwner: false, permissions: ['orders'] as Area[], platformVendorId }); // QA U-21: no vendors area
+    if (token.endsWith('-vendors')) return ok({ isOwner: false, permissions: ['vendors'] as Area[], platformVendorId }); // vendors without settings
     return ok({ isOwner: true, permissions: [...AREAS], platformVendorId });
   },
   async list(token, _lang, cursor) {

@@ -227,7 +227,8 @@ class _OccasionDetailScreenState extends ConsumerState<OccasionDetailScreen> {
     final pays = [
       if (d.can(OccasionAction.payDeposit) && d.depositHalalas != null)
         (OccasionAction.payDeposit, OccasionPaymentPartKind.deposit, d.depositHalalas!),
-      if (d.can(OccasionAction.payFull)) (OccasionAction.payFull, OccasionPaymentPartKind.full, d.totalHalalas),
+      if (d.can(OccasionAction.payFull))
+        (OccasionAction.payFull, OccasionPaymentPartKind.full, d.totalHalalas - d.prepaidHalalas),
       if (d.can(OccasionAction.payBalance) && d.balanceHalalas != null)
         (OccasionAction.payBalance, OccasionPaymentPartKind.balance, d.balanceHalalas!),
     ];
@@ -471,6 +472,10 @@ class _QuoteCard extends StatelessWidget {
   }
 }
 
+/// What the linked animal already paid; the amounts beside it are net of it.
+Widget _prepaid(AppLocalizations l10n, OccasionDetail d) =>
+    OccasionKv(l10n.occAnimalPrepaid, l10n.productPrice(formatHalalas(d.prepaidHalalas)));
+
 /// Before any payment: the deposit due at acceptance and the balance after it.
 class _DepositCard extends StatelessWidget {
   const _DepositCard({required this.d});
@@ -484,7 +489,12 @@ class _DepositCard extends StatelessWidget {
       gap: JSpace.s8,
       padding: JSpace.s16,
       children: [
-        OccasionKv(l10n.occDepositAtAccept(d.depositPct ?? 0), l10n.productPrice(formatHalalas(d.depositHalalas!))),
+        OccasionKv(
+          // Net of a linked animal's prepaid amount, the deposit is no longer that percentage.
+          d.prepaidHalalas > 0 ? l10n.animalDeposit : l10n.occDepositAtAccept(d.depositPct ?? 0),
+          l10n.productPrice(formatHalalas(d.depositHalalas!)),
+        ),
+        if (d.prepaidHalalas > 0) _prepaid(l10n, d),
         if (d.balanceHalalas case final b?) OccasionKv(l10n.occBalance, l10n.productPrice(formatHalalas(b))),
       ],
     );
@@ -515,8 +525,10 @@ class _PartsCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(switch (p.part) {
-                      OccasionPaymentPartKind.deposit => l10n.occDepositPart(pct),
-                      OccasionPaymentPartKind.balance => l10n.occBalancePart(100 - pct),
+                      OccasionPaymentPartKind.deposit =>
+                        d.prepaidHalalas > 0 ? l10n.animalDeposit : l10n.occDepositPart(pct),
+                      OccasionPaymentPartKind.balance =>
+                        d.prepaidHalalas > 0 ? l10n.occBalance : l10n.occBalancePart(100 - pct),
                       OccasionPaymentPartKind.full => l10n.occFullPart,
                     }, style: JText.bodyM.copyWith(color: JColors.ink2)),
                     Text(l10n.productPrice(formatHalalas(p.amountHalalas)), style: JText.h3),
@@ -532,6 +544,7 @@ class _PartsCard extends StatelessWidget {
               _partBadge(l10n, p.status),
             ],
           ),
+        if (d.prepaidHalalas > 0) _prepaid(l10n, d),
         OccasionKv(l10n.occTotal, l10n.productPrice(formatHalalas(d.totalHalalas)), bold: true),
         if (d.refunds.isNotEmpty) ...[
           Text(l10n.occRefunds, style: JText.labelM),

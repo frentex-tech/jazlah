@@ -191,10 +191,9 @@ String walletKindLabel(AppLocalizations l10n, WalletTransactionResponseDtoKindEn
   WalletTransactionResponseDtoKindEnum.paymentRestored => l10n.walletKindPaymentRestored,
   WalletTransactionResponseDtoKindEnum.orderRefund => l10n.walletKindOrderRefund,
   WalletTransactionResponseDtoKindEnum.charityPayment => l10n.walletKindCharityPayment,
-  // shortcut: visit fees and animal deposits show «أخرى» like on 1.1 (visits.md §12, animals.md §10), until MOB and MOB-2 #169 add their labels.
-  WalletTransactionResponseDtoKindEnum.visitPayment ||
-  WalletTransactionResponseDtoKindEnum.visitRefund ||
-  WalletTransactionResponseDtoKindEnum.animalDepositPayment ||
-  WalletTransactionResponseDtoKindEnum.animalDepositRefund ||
+  WalletTransactionResponseDtoKindEnum.visitPayment => l10n.walletKindVisitPayment,
+  WalletTransactionResponseDtoKindEnum.visitRefund => l10n.walletKindVisitRefund,
+  WalletTransactionResponseDtoKindEnum.animalDepositPayment => l10n.walletKindAnimalDeposit,
+  WalletTransactionResponseDtoKindEnum.animalDepositRefund => l10n.walletKindAnimalDepositRefund,
   WalletTransactionResponseDtoKindEnum.unknownDefaultOpenApi => l10n.walletKindOther,
 };

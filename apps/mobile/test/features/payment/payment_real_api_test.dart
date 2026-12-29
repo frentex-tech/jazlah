@@ -38,6 +38,9 @@ class _Provider {
   String? paymentStatus = 'initiated';
   String paymentId = 'pay1';
   int payments = 1;
+
+  /// Set for a reserved animal's order (#167).
+  String? reservedAnimalId;
   String method = 'mada';
 
   /// The provider's session opens (false: the payment comes back without a next action).
@@ -61,8 +64,10 @@ class _Provider {
     if (approve) status = 'confirmed';
   }
 
-  Object order() =>
-      orderJson('o1', status: status, paymentMethod: method, paymentStatus: paymentStatus, paymentId: paymentId);
+  Object order() => {
+    ...orderJson('o1', status: status, paymentMethod: method, paymentStatus: paymentStatus, paymentId: paymentId),
+    'reservedAnimalId': reservedAnimalId,
+  };
 }
 
 FakeHttp _server(_Provider p) => FakeHttp((r) {
@@ -246,6 +251,14 @@ void main() {
     await t.tap(find.text('اطلب من جديد'));
     await _settle(t);
     expect(find.text('route:/cart'), findsOneWidget);
+  });
+
+  testWidgets('expired, a reserved animal order: «order again» goes back to the animal, not to the cart', (t) async {
+    final provider = _Provider()..reservedAnimalId = 'a1';
+    await _placeWithMada(t, _server(provider), _HostedPage(provider)..expire = true);
+    await t.tap(find.text('اطلب من جديد'));
+    await _settle(t);
+    expect(find.text('route:${Routes.animal('a1')}'), findsOneWidget);
   });
 
   testWidgets('pay now shows the time left; at zero the order is read once, never assumed expired', (t) async {

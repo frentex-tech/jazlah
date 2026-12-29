@@ -25,8 +25,10 @@ void openCmsLink(BuildContext context, WidgetRef ref, CmsLink link) {
     // The occasions link is inert while `occasions` is off (contract §2: no entry point).
     case CmsLinkKind.occasions when ref.read(featureOnProvider(Feature.occasions)):
       unawaited(context.push(Routes.occasionNew));
-    // shortcut: visits and the feed have no app screens yet (VIS-MOB-1, FED-MOB-1); the tap does nothing until
-    // they land.
+    // The visits link opens the farms (visits.md §1); inert while `visits` is off.
+    case CmsLinkKind.visits when ref.read(featureOnProvider(Feature.visits)):
+      unawaited(context.push(Routes.visits));
+    // shortcut: the feed has no CMS link target yet (FED-MOB-1); the tap does nothing.
     case _:
   }
 }

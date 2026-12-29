@@ -6,9 +6,12 @@ export const sar = (halalas: number, locale: string) => {
   return locale === 'en' ? `SAR ${v}` : `${v} ر.س`;
 };
 
+/** «٤٥٫٥» → «45.5»: the Arabic-Indic digits and decimal separator an Arabic keyboard types. */
+export const latinDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace('٫', '.');
+
 /** What the admin types in SAR («45», «45.5», «1,000», «٤٥٫٠٠», «١٬٠٠٠») → halalas; null when it is not an amount (0 allowed). */
 export function halalasOf(input: string): number | null {
-  let s = input.trim().replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace('٫', '.');
+  let s = latinDigits(input.trim());
   // Thousands separators only where they group three digits («1,000.50»), never «1,0».
   if (/^\d{1,3}([,٬]\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/[,٬]/g, '');
   if (!/^\d{1,7}(\.\d{1,2})?$/.test(s)) return null;

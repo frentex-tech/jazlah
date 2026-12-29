@@ -635,6 +635,8 @@ class CartTotals extends StatelessWidget {
       couponCode = cart.couponCode,
       deliveryFee = cart.delivery ? cart.deliveryFee : null,
       serviceFee = 0,
+      deposit = 0,
+      visitFeeCredit = 0,
       vat = cart.vatIncluded,
       total = cart.total - pointsDiscount;
 
@@ -648,6 +650,8 @@ class CartTotals extends StatelessWidget {
     this.couponCode,
     this.pointsDiscount = 0,
     this.serviceFee = 0,
+    this.deposit = 0,
+    this.visitFeeCredit = 0,
   });
 
   final int subtotal;
@@ -662,6 +666,10 @@ class CartTotals extends StatelessWidget {
 
   /// An occasion order's services; the row shows only when there are some.
   final int serviceFee;
+
+  /// Already paid for a reserved animal, off [total]; each row shows only when there is some.
+  final int deposit;
+  final int visitFeeCredit;
   final int vat;
   final int total;
 
@@ -686,6 +694,8 @@ class CartTotals extends StatelessWidget {
         if (pointsDiscount > 0) row(l10n.cartPointsDiscount, -pointsDiscount),
         if (deliveryFee != null) row(l10n.cartDeliveryFee, deliveryFee!),
         if (serviceFee > 0) row(l10n.orderServiceFee, serviceFee),
+        if (deposit > 0) row(l10n.animalDepositPaidLine, -deposit),
+        if (visitFeeCredit > 0) row(l10n.animalVisitCredit, -visitFeeCredit),
         row(l10n.cartVat, vat),
         row(l10n.cartTotal, total, total: true),
       ],
