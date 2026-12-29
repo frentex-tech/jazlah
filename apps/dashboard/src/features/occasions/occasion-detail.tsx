@@ -226,7 +226,11 @@ export function OccasionDetail({ id }: { id: string }) {
               {o.lines.map((l) => (
                 <li key={l.id ?? l.productId} className="flex items-start justify-between gap-s12">
                   <div className="flex min-w-0 flex-col gap-[2px]">
-                    <span className="text-label-m text-ink">{nameOf(l.name, locale)}</span>
+                    <span className="flex flex-wrap items-center gap-s8 text-label-m text-ink">
+                      {nameOf(l.name, locale)}
+                      {/* The quote adds the linked animal as its own line at its agreed price (animals.md §4.4): not priced here. */}
+                      {l.reservedAnimalId && <Badge type="brand">{t('detail.animal.title')}</Badge>}
+                    </span>
                     <span className="text-caption text-ink-2">
                       {[l.size.tag && nameOf(l.size.tag, locale), t('detail.lineKg', { kg: Math.round(l.size.approxWeightGrams / 1000) }), l.cutting && nameOf(l.cutting.name, locale), l.packaging && tp(l.packaging)].filter(Boolean).join(' · ')}
                     </span>
@@ -260,6 +264,7 @@ export function OccasionDetail({ id }: { id: string }) {
             <section aria-labelledby="occ-pricing" className={box}>
               <h2 id="occ-pricing" className="text-h3 text-ink">{t('detail.pricing')}</h2>
               <p className="text-body-m text-ink-2">{t('detail.pricesHint')}</p>
+              {o.linkedAnimal && <Notice tone="info" role="status" text={t('detail.animal.autoLine')} />}
               <div className="grid grid-cols-2 gap-x-s24 gap-y-s16 max-md:grid-cols-1">
                 {field('unit', t('detail.carcassUnit'))}
                 <div className="flex flex-col gap-s8">

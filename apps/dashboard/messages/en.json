@@ -4867,7 +4867,8 @@
         "price": "Agreed price",
         "deposit": "Deposit paid",
         "credit": "Visit fee credit",
-        "prepaid": "Prepaid"
+        "prepaid": "Prepaid",
+        "autoLine": "The linked animal's line is added automatically at its agreed price; the carcass price is for the customer's lines only."
       }
     },
     "reject": {
