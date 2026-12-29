@@ -67,10 +67,11 @@ void main() {
       expect(find.text(_tile), findsNothing);
     });
 
-    testWidgets('no «زياراتي» in the account menu', (t) async {
+    testWidgets('no «زياراتي» or «مواشيّ» in the account menu', (t) async {
       await t.pumpScreen(const AccountScreen(), overrides: signedIn());
       await t.pumpAndSettle();
       expect(find.text(_mine), findsNothing);
+      expect(find.text('مواشيّ'), findsNothing);
     });
 
     testWidgets('a deep link to /services/visits goes home', (t) async {
@@ -108,6 +109,15 @@ void main() {
       await t.tap(find.text(_mine));
       await t.pumpAndSettle();
       expect(find.text('route:${Routes.myVisits}'), findsOneWidget);
+    });
+
+    testWidgets('the account row opens «مواشيّ»', (t) async {
+      await t.pumpScreen(const AccountScreen(), overrides: signedIn(), flags: on);
+      await t.pumpAndSettle();
+      await t.ensureVisible(find.text('مواشيّ'));
+      await t.tap(find.text('مواشيّ'));
+      await t.pumpAndSettle();
+      expect(find.text('route:${Routes.animals}'), findsOneWidget);
     });
 
     testWidgets('a deep link to /services/visits opens it', (t) async {
