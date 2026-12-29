@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/providers.dart';
+import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
@@ -161,6 +163,7 @@ Future<void> pumpRequests(
             ),
           )
         : screen,
+    flags: const {Feature.feed, Feature.chat},
     overrides: overrides,
     prefs: {'locale': locale, 'onboardingSeen': true, if (near != null) 'location.selected': jsonEncode(near)},
     routes: [if (pushed) GoRoute(path: '/pushed', builder: (_, _) => screen)],
@@ -317,7 +320,10 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.descendant(of: find.byType(FeedBuyRequestCard).first, matching: find.text('أرسل عرضك')));
       await t.pumpAndSettle();
-      expect(calls.chats, ['feed_buy_request:b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01']);
+      expect(calls.chats, isEmpty);
+      expect(find.textContaining('route:${Routes.chats}/'), findsOneWidget);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
       expect(find.text('4 ردود'), findsOneWidget);
     });
 
@@ -394,7 +400,8 @@ void main() {
       repo.respondGate!.complete();
       await t.pumpAndSettle();
       expect(repo.responds, 1);
-      expect(calls.chats, ['feed_buy_request:b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d01']);
+      expect(calls.chats, isEmpty);
+      expect(find.textContaining('route:${Routes.chats}/'), findsOneWidget);
     });
 
     for (final locale in ['ar', 'en']) {

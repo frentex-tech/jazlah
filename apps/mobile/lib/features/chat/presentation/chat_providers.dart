@@ -41,13 +41,13 @@ class _UnreadCount extends AsyncNotifier<int> {
   @override
   Future<int> build() async {
     if (!ref.watch(chatOnProvider)) return 0;
-    final reconnect = ref.watch(_chatReconnectProvider)..setUnread(refresh);
+    final reconnect = ref.watch(_chatReconnectProvider)..onUnread = refresh;
     final repo = ref.watch(chatRepositoryProvider);
     final sub = repo.events.listen((e) {
       if (e is! ChatConversationChanged && e is! ChatReconnected) ref.invalidateSelf();
     });
     ref
-      ..onDispose(() => reconnect.setUnread(null))
+      ..onDispose(() => reconnect.onUnread = null)
       ..onDispose(sub.cancel);
     return repo.unread();
   }
@@ -81,18 +81,16 @@ final _chatReconnectProvider = Provider<_ChatReconnect>((ref) {
 class _ChatReconnect {
   final _lists = <Future<void> Function()>{};
   final _chats = <Future<void> Function()>{};
-  Future<void> Function()? _refreshUnread;
-  Future<void> Function()? _flushOutbox;
+  Future<void> Function()? onUnread;
+  Future<void> Function()? onOutbox;
   Completer<void>? _pending;
   bool _again = false;
   bool _disposed = false;
 
-  void setUnread(Future<void> Function()? fn) => _refreshUnread = fn;
   void addList(Future<void> Function() fn) => _lists.add(fn);
   void removeList(Future<void> Function() fn) => _lists.remove(fn);
   void addChat(Future<void> Function() fn) => _chats.add(fn);
   void removeChat(Future<void> Function() fn) => _chats.remove(fn);
-  void setOutbox(Future<void> Function()? fn) => _flushOutbox = fn;
 
   /// Waits for any in-flight reconnect catch-up (steps 1 and 2) to finish.
   Future<void> waitIfCatchingUp() => _pending?.future ?? Future.value();
@@ -108,7 +106,7 @@ class _ChatReconnect {
         _again = false;
         // 1. Unread count and conversation list(s).
         final step1 = <Future<void>>[
-          if (_refreshUnread case final unread?) unread().catchError((Object _) {}),
+          if (onUnread case final unread?) unread().catchError((Object _) {}),
           for (final fn in [..._lists]) fn().catchError((Object _) {}),
         ];
         if (step1.isNotEmpty) await Future.wait(step1);
@@ -126,7 +124,7 @@ class _ChatReconnect {
       if (!done.isCompleted) done.complete();
     }
     // 3. Flush outbox.
-    if (!_disposed) unawaited(_flushOutbox?.call());
+    if (!_disposed) unawaited(onOutbox?.call());
   }
 
   void dispose() {
@@ -164,13 +162,13 @@ class ChatOutbox extends Notifier<List<OutboxMessage>> {
     // Another account never sends this one's messages.
     ref.listen(accountDataClearedProvider, (_, _) => _set(const []));
     final on = ref.watch(chatOnProvider);
-    final reconnect = ref.watch(_chatReconnectProvider)..setOutbox(flush);
+    final reconnect = ref.watch(_chatReconnectProvider)..onOutbox = flush;
     final sub = ref.watch(chatRepositoryProvider).events.listen((e) {
       // The server stored it but its answer was lost.
       if (e case ChatMessageArrived(:final message) when message.sentByMe) _remove(message.clientMessageId);
     });
     ref
-      ..onDispose(() => reconnect.setOutbox(null))
+      ..onDispose(() => reconnect.onOutbox = null)
       ..onDispose(sub.cancel)
       ..onDispose(() {
         _retry?.cancel();

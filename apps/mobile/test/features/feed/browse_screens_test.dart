@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/chat/presentation/chat_providers.dart';
@@ -67,6 +68,7 @@ Future<void> pumpFeedHome(
 }) async {
   await t.pumpScreen(
     const FeedHomeScreen(),
+    flags: const {Feature.feed, Feature.chat},
     prefs: {'locale': locale, 'onboardingSeen': true, if (near != null) 'location.selected': jsonEncode(near)},
     overrides: [
       feedRepositoryProvider.overrideWithValue(repo),

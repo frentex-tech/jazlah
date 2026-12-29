@@ -73,6 +73,7 @@ MyFeedBuyRequest removed() => MyFeedBuyRequest(
 Future<void> pumpMine(WidgetTester t, FeedRepository repo, {String locale = 'ar', bool settle = true}) async {
   await t.pumpScreen(
     const MyBuyRequestsScreen(),
+    flags: const {Feature.feed, Feature.chat},
     prefs: {'locale': locale, 'onboardingSeen': true},
     overrides: [sessionProvider.overrideWith(_SignedIn.new), feedRepositoryProvider.overrideWithValue(repo)],
   );
