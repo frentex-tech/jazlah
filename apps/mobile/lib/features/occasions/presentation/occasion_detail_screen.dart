@@ -423,6 +423,7 @@ class _AwaitingCard extends StatelessWidget {
         if (d.changeRequestNote case final note?) OccasionKv(l10n.occChangeNote, note),
         const SizedBox(height: JSpace.s4),
         OccasionKv(l10n.occEstimate, l10n.productPrice(formatHalalas(d.totalHalalas))),
+        if (d.prepaidHalalas > 0) _prepaid(l10n, d),
       ],
     );
   }
