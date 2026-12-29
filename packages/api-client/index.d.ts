@@ -3188,7 +3188,7 @@ export interface paths {
         };
         /**
          * How I can pay
-         * @description Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. Never `cod` for an Eid al-Adha cart (#131). While the wallet is on: its balance, and for the cart `wallet` (unavailable with INSUFFICIENT_BALANCE below the total); off: a balance of 0 and no `wallet`. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.
+         * @description Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. Never `cod` for an Eid al-Adha cart (#131). While the wallet is on: its balance, and for the cart `wallet` (unavailable with INSUFFICIENT_BALANCE below the total); off: a balance of 0 and no `wallet`. An empty cart is not an error (#1060): the online methods, the wallet judged against 0, `totalHalalas: 0` and never `cod`, for paying a visit fee, an animal deposit or Sahm Al-Khair. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.
          */
         get: operations["customerListPaymentMethods"];
         put?: never;
@@ -40904,7 +40904,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ORDER_NOT_PAYABLE, CART_EMPTY. */
+            /** @description Error. code: ORDER_NOT_PAYABLE. */
             409: {
                 headers: {
                     [name: string]: unknown;
