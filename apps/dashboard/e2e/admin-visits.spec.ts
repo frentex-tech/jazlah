@@ -52,6 +52,11 @@ test('the list: startsAt ascending, contract labels, Riyadh times, plural visito
   await expect(page.getByRole('heading', { level: 1, name: UI.title })).toBeVisible();
 
   await expect(dataRows(page)).toHaveCount(5);
+  // P5U-7: at 1440 every column fits the card, the status column is not cut.
+  expect(await table(page).evaluate((el) => {
+    for (let n: Element | null = el; n; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 1) return false;
+    return true;
+  })).toBe(true);
   const texts = await dataRows(page).allInnerTexts();
   expect(texts[0]).toContain('نورة القحطاني');
   expect(texts[4]).toContain('محمد العتيبي');
@@ -137,6 +142,19 @@ test('the detail: read only, every field, back to the list', async ({ page, cont
   await expect(main).toContainText('محمد العتيبي');
   await expect(main).toContainText('مدفوع'); // payment captured
   await expect(main).toContainText('متاح بعد الحضور'); // fee credit, not yet earned
+
+  // P5U-8: the booking's animals, read only (no cancel for the admin).
+  await page.goto('/admin/visits/0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c02');
+  await expect(page.getByRole('heading', { level: 1, name: /VS-4802/ })).toBeVisible();
+  const animals = main.getByRole('region', { name: 'الحيوانات' }).getByRole('listitem');
+  await expect(animals).toHaveCount(2);
+  await expect(animals.first()).toContainText('AN-3101');
+  await expect(animals.first()).toContainText('SA-1024');
+  await expect(animals.first()).toContainText('عربون مدفوع');
+  await expect(animals.nth(1)).toContainText('عربون مستحق');
+  await expect(main.getByRole('button')).toHaveText(['رجوع']);
+  await page.goto(`/admin/visits/${BOOKING}`);
+  await expect(main.getByRole('region', { name: 'الحيوانات' })).toContainText('لم يُسجّل حيوان من هذه الزيارة.');
 
   await page.goto('/admin/visits/00000000-0000-4000-8000-000000000000');
   await expect(main).toContainText('الحجز غير موجود');
