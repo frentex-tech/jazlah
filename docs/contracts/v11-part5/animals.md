@@ -409,6 +409,7 @@ Effect:
 - **The quote adds the animal as a line of its own (A2, P5U2-1):** when the admin quotes, the API adds one line for the animal: its product and size, quantity 1, at `agreedPriceHalalas`, with no cutting, packaging, exclusions or dish. The admin's `carcassUnitHalalas` prices only the lines the customer chose. quoted = carcassUnit × the customer's carcasses + the animal's agreed price + cook extras + services + delivery.
   - The line comes back in `lines[]` with `reservedAnimalId` = the animal's id (null on the customer's lines). It is added once, and dropped on a later quote if the animal is no longer linked (released at expiry).
   - The order, the breakdown («1 × …») and the day's carcass count include it like any other line.
+  - It is left out of the all-cooked-or-none rule (`OCCASION_COOKING_MIXED`): a cooked request can take the customer's own animal. The animal line itself has no dish, so it is not in the kitchen job.
   - `OCCASION_QUOTE_ANIMAL_MISSING` is no longer returned (the code stays reserved).
   - The admin occasion detail shows the animal from `linkedAnimal` and `prepaidHalalas` (already in the response).
 - **No match between the animal and the request's lines:** link-occasion checks only the platform vendor and `needs_quote`. A lamb can be linked to a request for goats; the admin sees the animal in the detail and its line in the quote, and can reject the request.
