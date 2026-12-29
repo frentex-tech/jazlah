@@ -57,4 +57,13 @@ export class UpdateReferenceItemDto {
   @IsOptional()
   @IsUUID()
   imageMediaId?: string | null;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'Categories only: `true` marks its products as whole animals, the only ones a vendor can register as a reserved animal (farm visits); `false` unmarks it (animals already registered keep their product). Left out: unchanged. Another list refuses it (VALIDATION_FAILED `isCategoryList`).',
+  })
+  @IsOptional()
+  @IsBoolean()
+  isWholeAnimal?: boolean;
 }

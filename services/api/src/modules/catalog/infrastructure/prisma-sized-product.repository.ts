@@ -34,6 +34,7 @@ export class PrismaSizedProductRepository implements SizedProductRepository {
           status: true,
           orderType: true,
           isAvailable: true,
+          category: { select: { isWholeAnimal: true } },
           nameAr: true,
           nameEn: true,
           images: {
@@ -59,6 +60,7 @@ export class PrismaSizedProductRepository implements SizedProductRepository {
         status: row.status,
         orderType: toProductOrderType(row.orderType),
         isAvailable: row.isAvailable,
+        isWholeAnimal: row.category.isWholeAnimal,
         name: { ar: row.nameAr, en: row.nameEn },
         coverMediaId: row.images[0]?.mediaId ?? null,
         sizes: row.sizes.map((size) => ({

@@ -198,6 +198,31 @@ describe('TransitionOrderUseCase', () => {
     expect(order.status).toBe('confirmed');
   });
 
+  it('lets the system confirm a new order with nothing to pay whatever its method, but not a vendor (#1068)', async () => {
+    const kit = build();
+    const placed = await placeTestOrder(kit.orders, {
+      number: 'JZ-261128-0001',
+      status: 'new',
+      paymentMethod: 'card',
+      at: new Date('2026-11-28T11:00:00.000Z'),
+    });
+    kit.orders.saved.splice(0, 1, { ...placed, total: Money.zero() });
+
+    await expect(
+      kit.useCase.execute(ORDER_ID, 'confirmed', {
+        type: 'vendor',
+        id: 'owner-1',
+        vendorId: placed.vendorId,
+      }),
+    ).rejects.toMatchObject({ code: ErrorCode.ORDER_TRANSITION_NOT_ALLOWED });
+    const order = await kit.useCase.execute(ORDER_ID, 'confirmed', {
+      type: 'system',
+      id: null,
+    });
+
+    expect(order.status).toBe('confirmed');
+  });
+
   it('rejection saves the note as cancelReason and returns capacity', async () => {
     const kit = build();
     await kit.place();

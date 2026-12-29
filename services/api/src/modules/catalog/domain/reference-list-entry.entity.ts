@@ -36,4 +36,20 @@ export class ReferenceListEntry {
       });
     }
   }
+
+  /**
+   * Only a category is marked as whole animals (#1068); on another list `isWholeAnimal`
+   * would be dropped silently, so it is refused: VALIDATION_FAILED on `isWholeAnimal`
+   * (constraint `isCategoryList`).
+   */
+  static assertWholeAnimalMarkable(
+    list: ReferenceList,
+    isWholeAnimal: boolean | undefined,
+  ): void {
+    if (isWholeAnimal !== undefined && list !== 'categories') {
+      throw new AppError(ErrorCode.VALIDATION_FAILED, {
+        details: [{ field: 'isWholeAnimal', constraints: ['isCategoryList'] }],
+      });
+    }
+  }
 }

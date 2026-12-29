@@ -153,7 +153,7 @@ The admin list endpoints stay admin-only: a vendor token there is `FORBIDDEN`.
 |---|---|
 | List | `GET /v1/admin/lists/{list}`, optionally with `?isActive=true` or `?isActive=false`. Paged, newest first. The public order of categories is their `sortOrder`, not this order. |
 | Add | `POST /v1/admin/lists/{list}` with `{ name: { ar, en }, sortOrder?, imageMediaId? }`. `sortOrder` and `imageMediaId` are for categories only; on another list they are `VALIDATION_FAILED` (`isOrderedList`, `isCategoryList`). A new entry is active. |
-| Change | `PATCH /v1/admin/lists/{list}/{id}` with `name`, `isActive` and (categories) `sortOrder` and `imageMediaId` (`null` removes the image). It applies at once. **Switching off** an entry stops vendors from choosing it, while products already using it keep it. Switching off a **category** also hides all its products from the public catalog until it is switched on again. |
+| Change | `PATCH /v1/admin/lists/{list}/{id}` with `name`, `isActive` and (categories) `sortOrder`, `imageMediaId` (`null` removes the image) and `isWholeAnimal` (its products are whole animals, the only ones a vendor can register as a reserved animal; on another list `VALIDATION_FAILED` `isCategoryList`). It applies at once. **Switching off** an entry stops vendors from choosing it, while products already using it keep it. Switching off a **category** also hides all its products from the public catalog until it is switched on again. |
 
 **Category image:** upload with purpose `catalog.category-image` (JPEG, PNG or WebP, up to 2 MiB) through `POST /v1/admin/media/uploads`, confirm it, then send its id as `imageMediaId`. `MEDIA_NOT_FOUND` / `MEDIA_NOT_READY` as for product images. Categories answer with `imageUrl`.
 

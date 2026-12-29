@@ -201,7 +201,8 @@ Fields:
 - `feeCreditHalalas` is what the animal price may take off (§4.3). It is `feeHalalas` when all three hold, else 0:
   - `feeCreditAvailable` is true;
   - the fee was paid (card capture or wallet) and not refunded;
-  - the status is `checked_in`, or `completed` less than 7 days ago (`now < completedAt + 7 days`; then 0).
+  - the status is `checked_in`, or `completed` less than 7 days ago (`now < completedAt + 7 days`; then 0);
+  - no animal has taken it yet: once an animal registered from the booking took a credit above 0 (even one cancelled since), it is 0 in every view (#1068, P5U-5b; animals.md §3.1).
 - `paidWith` is `mada`, `card` or `wallet` once the fee is paid, else `null` (free, or not paid yet). `feePaidAt` is when it was paid.
 - `payment` is the latest **online** attempt in the existing `PaymentResponseDto` shape (unchanged). It is `null` for a free booking and for a wallet booking (D8). While `pending_payment`, `payment.nextAction.redirectUrl` opens the hosted page.
 - `paymentExpiresAt` is set only while `pending_payment`.

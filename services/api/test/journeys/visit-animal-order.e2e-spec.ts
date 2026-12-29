@@ -145,6 +145,10 @@ describe('Visit → animal → order journey (e2e)', () => {
 
   beforeAll(async () => {
     journey = await CookingJourney.start(23, clock);
+    await journey.catalog.markWholeAnimal(
+      journey.admin,
+      journey.options.categoryId,
+    );
     const { prisma, platformVendorId } = journey;
     await journey.setFlags({ visits: true, wallet: true });
     const vendor = await prisma.vendor.findUniqueOrThrow({

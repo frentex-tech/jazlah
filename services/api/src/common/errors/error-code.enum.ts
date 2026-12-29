@@ -381,4 +381,6 @@ export enum ErrorCode {
   ANIMAL_NOT_LINKABLE = 'ANIMAL_NOT_LINKABLE',
   /** The admin's quote of a request with a linked animal has no line for that animal at its agreed price (animals.md §4.4). */
   OCCASION_QUOTE_ANIMAL_MISSING = 'OCCASION_QUOTE_ANIMAL_MISSING',
+  /** The admin's quote is at or under what the linked animal already paid (deposit + credit), so nothing would be left to pay. Details: `{ prepaidHalalas }` (animals.md §4.4, #1068). */
+  OCCASION_QUOTE_COVERED_BY_ANIMAL = 'OCCASION_QUOTE_COVERED_BY_ANIMAL',
 }

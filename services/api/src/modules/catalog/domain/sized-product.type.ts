@@ -10,6 +10,8 @@ export type SizedProduct = Readonly<{
   orderType: ProductOrderType;
   /** Whether the vendor has it switched on (`products.is_available`). */
   isAvailable: boolean;
+  /** Whether its category is marked as whole animals (`categories.is_whole_animal`, #1068). */
+  isWholeAnimal: boolean;
   name: LocalizedText;
   /** The first image; null while there is none. */
   coverMediaId: string | null;

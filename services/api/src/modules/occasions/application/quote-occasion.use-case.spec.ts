@@ -152,4 +152,33 @@ describe('a request with a linked animal (animals.md §4.4, A2)', () => {
       (await eight.kit.requests.findForAdmin(eight.request.id))?.status,
     ).toBe('needs_quote');
   });
+
+  it('refuses OCCASION_QUOTE_COVERED_BY_ANIMAL when the animal already paid the whole quote, saving nothing (#1068)', async () => {
+    const { kit, useCase, request } = await linked(1);
+    kit.linkedAnimals.animals.set(
+      request.id,
+      linkedAnimal(113_000, 5_000, { agreedPrice: Money.of(118_000) }),
+    );
+    const bare = {
+      ...QUOTE,
+      services: Money.zero(),
+      delivery: Money.zero(),
+    };
+    await expect(
+      useCase.execute('admin-1', request.id, bare),
+    ).rejects.toMatchObject({
+      code: ErrorCode.OCCASION_QUOTE_COVERED_BY_ANIMAL,
+      details: { prepaidHalalas: 118_000 },
+    });
+    expect(kit.notices.sent).toEqual([]);
+    expect((await kit.requests.findForAdmin(request.id))?.status).toBe(
+      'needs_quote',
+    );
+    // One halala left to pay is a quote.
+    const view = await useCase.execute('admin-1', request.id, {
+      ...bare,
+      delivery: Money.of(1),
+    });
+    expect(view.request.quoted).toEqual(Money.of(118_001));
+  });
 });

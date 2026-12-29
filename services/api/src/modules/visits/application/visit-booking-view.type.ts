@@ -12,5 +12,7 @@ export type VisitBookingView = Readonly<{
   customer: VisitBookingCustomerBrief | null;
   /** The latest online attempt; null for a free or wallet booking. */
   payment: VisitPaymentView | null;
+  /** An animal took the booking's fee credit (cancelled since or not): `feeCreditHalalas` is 0 (#1068). */
+  creditTaken: boolean;
   moment: VisitBookingMoment;
 }>;

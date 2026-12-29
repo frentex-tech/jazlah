@@ -12,6 +12,7 @@ export function toReferenceItemResponse({
     isActive: item.isActive,
     sortOrder: item.sortOrder,
     imageUrl,
+    isWholeAnimal: item.isWholeAnimal,
     createdAt: item.createdAt,
   };
 }

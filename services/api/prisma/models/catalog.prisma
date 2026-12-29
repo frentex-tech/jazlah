@@ -49,17 +49,20 @@ enum ProductChangeRequestStatus {
 /// A product category (FR-CAT-01, FR-ADM-02), managed by admins. Only an active
 /// category's products are shown publicly.
 model Category {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nameAr       String   @map("name_ar")
-  nameEn       String   @map("name_en")
-  isActive     Boolean  @default(true) @map("is_active")
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nameAr        String   @map("name_ar")
+  nameEn        String   @map("name_en")
+  isActive      Boolean  @default(true) @map("is_active")
   /// The display order admins set, lower first (the public categories); never negative.
-  sortOrder    Int      @default(0) @map("sort_order")
+  sortOrder     Int      @default(0) @map("sort_order")
   /// Nullable: null until an admin sets an image, and when its file is deleted. A ready
   /// `catalog.category-image` file.
-  imageMediaId String?  @map("image_media_id") @db.Uuid
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  imageMediaId  String?  @map("image_media_id") @db.Uuid
+  /// Its products are whole animals (#1068, P5U-3): only those can be registered as a
+  /// reserved animal. Set by an admin; false by default.
+  isWholeAnimal Boolean  @default(false) @map("is_whole_animal")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   image    Media?    @relation(fields: [imageMediaId], references: [id], onDelete: SetNull)
   products Product[]
