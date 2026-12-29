@@ -128,6 +128,13 @@ test('at 390 px the week scrolls inside its strip, never the page (QA P5U-2)', a
   expect(await strip.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true); // the days scroll sideways inside
 });
 
+test('at 1440 px the week strip opens on the chosen day (today), not on the past days (QA P5U2-2)', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await calendar(page, context);
+  // Clipped by the strip's own scroll box counts as out of view.
+  await expect(page.getByRole('tablist').getByRole('tab', { selected: true })).toBeInViewport({ ratio: 1 });
+});
+
 test('close an empty day and open it again; closing a day with bookings says they are kept', async ({ page, context }) => {
   await calendar(page, context);
   const free = [2, 5, 6, 7].map((n) => addDays(today, n)).find((d) => weekdayOf(d) !== 'fri')!;

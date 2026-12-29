@@ -1,6 +1,6 @@
 import { STATUSES } from '../src/features/orders/types';
-import { clientSettings, order, riyadh, summary, vendor, vendorProfile } from './fixtures';
-import { expect, signInAs, test } from './stub';
+import { clientSettings, order, ORDER_ID, riyadh, summary, vendor, vendorProfile } from './fixtures';
+import { expect, signInAs, test, TOKEN } from './stub';
 import { pick } from '../e2e/pickers';
 
 // VOP-DSH-1 (#109) on the real build: the admin board reads GET /v1/admin/orders/board (one Riyadh day, a column per
@@ -39,4 +39,26 @@ test('the vendor board reads its day from the orders list', async ({ page, conte
   await page.goto('/vendor/orders/board');
   await expect(page.getByRole('region', { name: 'قيد التجهيز' }).getByRole('article', { name: 'فتح الطلب JZ-261123-0001' })).toBeVisible();
   expect(api.callsTo('get', '/v1/vendor/orders')[0]?.query.toString()).toBe(new URLSearchParams({ fulfilmentDate: riyadh(0), limit: '50' }).toString());
+});
+
+test('live (QA P5U-1): order.updated and order.created on the API socket reach the vendor board without a reload', async ({ page, context, api }) => {
+  await signInAs(context, ['vendor']);
+  let items: ReturnType<typeof summary>[] = [];
+  api.realtime();
+  api.on('get', '/v1/vendor/orders', 200, () => ({ items, nextCursor: null }));
+  await page.goto('/vendor/orders/board');
+  // The dashboard's server joined the API socket with the session's own (JWT-long) access token.
+  await expect.poll(() => api.handshakes).toEqual([TOKEN.vendor]);
+
+  items = [summary({ status: 'preparing' })];
+  api.emit('order.updated', { orderId: ORDER_ID, status: 'preparing' });
+  await expect(page.getByRole('region', { name: 'قيد التجهيز' }).getByRole('article', { name: 'فتح الطلب JZ-261123-0001' })).toBeVisible();
+
+  const created = summary({ id: '0a0a0a0a-2222-4222-8222-000000000002', number: 'JZ-261123-0002' });
+  api.on('get', '/v1/vendor/orders/{id}', 200, order({ id: created.id, number: created.number }));
+  items = [...items, created];
+  api.emit('order.created', { orderId: created.id });
+  // The relay re-reads the new order through the session's own route before it pushes it.
+  await expect.poll(() => api.callsTo('get', `/v1/vendor/orders/${created.id}`).length).toBe(1);
+  await expect(page.getByRole('region', { name: 'جديدة' }).getByRole('article', { name: 'فتح الطلب JZ-261123-0002' })).toBeVisible();
 });

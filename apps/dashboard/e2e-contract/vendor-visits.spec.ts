@@ -77,6 +77,20 @@ test('live (QA P5U-1): visit.booked and visit.cancelled on the API socket re-rea
   await expect(panel).toContainText('لا حجوزات في هذا اليوم.');
 });
 
+test('a relay socket stuck in "connecting" lets the poll run (QA P5U-1)', async ({ page, api }) => {
+  test.setTimeout(60_000);
+  let items: S['VendorVisitBookingResponseDto'][] = [];
+  api.realtime('stall');
+  api.on('get', '/v1/vendor/visit-slots', 200, (c) => calendar(c.query.get('from')!, c.query.get('to')!));
+  api.on('get', '/v1/vendor/visits', 200, () => ({ items, nextCursor: null }));
+  await page.goto('/vendor/visits');
+  const panel = page.getByRole('tabpanel');
+  await expect(panel).toContainText('لا حجوزات في هذا اليوم.');
+  items = [booking()];
+  // No event ever comes: after the relay's 10 s the stream ends and the poll re-reads at once.
+  await expect(panel.getByRole('link', { name: /4:00 م · محمد العتيبي/ })).toContainText('VS-4821', { timeout: 25_000 });
+});
+
 test('the detail: check-in POSTs and shows what it answered; cancel sends the reason', async ({ page, api }) => {
   api.on('get', '/v1/vendor/visits/{id}', 200, booking());
   api.on('post', '/v1/vendor/visits/{id}/check-in', 200, booking({ status: 'checked_in', checkedInAt: new Date().toISOString(), allowedActions: ['cancel'] }));
