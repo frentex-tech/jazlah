@@ -5636,4 +5636,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get visitsMineError => 'Couldn\'t load your visits';
+
+  @override
+  String get feedDiscardTitle => 'Discard changes?';
+
+  @override
+  String get feedDiscardBody => 'You have unsaved details. Leave and discard them?';
+
+  @override
+  String get feedDiscardConfirm => 'Discard';
 }

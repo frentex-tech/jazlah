@@ -5724,4 +5724,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get visitsMineError => 'تعذّر تحميل زياراتك';
+
+  @override
+  String get feedDiscardTitle => 'تجاهل التغييرات؟';
+
+  @override
+  String get feedDiscardBody => 'لديك بيانات غير محفوظة. هل تريد المغادرة وتجاهلها؟';
+
+  @override
+  String get feedDiscardConfirm => 'تجاهل';
 }

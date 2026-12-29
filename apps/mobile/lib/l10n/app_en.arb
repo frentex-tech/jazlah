@@ -1674,5 +1674,8 @@
   "visitsBookVisit": "Book a visit",
   "visitsPastEmptyTitle": "No past visits",
   "visitsPastEmptyBody": "Your finished and cancelled visits show here.",
-  "visitsMineError": "Couldn't load your visits"
+  "visitsMineError": "Couldn't load your visits",
+  "feedDiscardTitle": "Discard changes?",
+  "feedDiscardBody": "You have unsaved details. Leave and discard them?",
+  "feedDiscardConfirm": "Discard"
 }

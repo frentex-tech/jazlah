@@ -9805,6 +9805,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر تحميل زياراتك'**
   String get visitsMineError;
+
+  /// No description provided for @feedDiscardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل التغييرات؟'**
+  String get feedDiscardTitle;
+
+  /// No description provided for @feedDiscardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك بيانات غير محفوظة. هل تريد المغادرة وتجاهلها؟'**
+  String get feedDiscardBody;
+
+  /// No description provided for @feedDiscardConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل'**
+  String get feedDiscardConfirm;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
