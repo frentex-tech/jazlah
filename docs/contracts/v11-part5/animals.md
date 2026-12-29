@@ -137,15 +137,15 @@ Vendor `allowedActions`: `cancel` while `reserved` or `deposit_paid`.
 
 Field rules:
 - **`weightKg`** (number, 1 decimal, 0.1–2000) and **`ageMonths`** (integer, 0–240) are optional; they are `null` when the vendor didn't enter them.
-- **`photo`** is `null` without a photo. Its `url` is a presigned GET that lives 15 minutes; the client re-reads the animal for a new one.
+- **`photo`** is `null` without a photo. Its `url` is a presigned GET that lives as long as every private file's link (`STORAGE_DOWNLOAD_URL_EXPIRY_SECONDS`, 5 minutes by default; P5A-2); the client re-reads the animal for a new one.
 - **`visitFeeCreditHalalas`** comes from the booking's `feeCreditHalalas` (visits.md). That is the booking-time `feeHalalas` when `feeCreditAvailable` was true and the fee was captured and not refunded; otherwise it is 0.
-  - **Once per booking:** only the first animal registered from a booking takes the credit. Later animals from the same booking get `0`.
+  - **Once per booking:** the first animal registered from a booking that can take some of it (a credit above 0 after the cap below) takes the credit. An earlier animal whose deposit is its agreed price gets `0` and leaves it to the next one. Animals after the credited one get `0` (manager decision, P5A-4).
   - If the credited animal is cancelled, the credit lapses (#170, visits.md §4.4): the vendor earns it, and no other animal from that booking can take it.
   - The database holds this with a partial unique index on `credited_booking_id` (§9).
   - It is fixed at registration and subtracted once, in the order.
   - **Capped (A1):** credit = min(booking `feeCreditHalalas`, agreed − deposit). So deposit + credit never exceeds agreed, and `priceOrder` never throws. With deposit = agreed the credit is 0, and the order total is packaging + delivery.
 - **`remainingBeforeFeesHalalas`** = agreed − deposit − credit, never below 0. Delivery and packaging come on top (§4.3).
-- **`depositPayment`**: the latest deposit payment attempt, or `null` before any. Same shape as `PaymentResponseDto`.
+- **`depositPayment`**: the captured deposit payment (the one kept, even when a later attempt was refunded as a late capture), else the latest attempt; `null` before any (P5A-1). Same shape as `PaymentResponseDto`.
 - **`depositPaidWith`**: `mada | card | wallet`, or `null` before the deposit is paid. A wallet deposit has no Payment row (payments are `mada | card` only, as visits.md), so `depositPayment` stays `null` for it.
 - **`refundStatus`**: `null`, or `pending | refunded` after a vendor cancel of a paid deposit. A card refund retries through the outbox (`payments.animal-deposit-refund`); a wallet refund is `refunded` at once.
 - **`paymentPending`**: `true` while `depositPayment.status = initiated`. The client shows «جاري تأكيد الدفع» / "Confirming your payment".
@@ -245,7 +245,7 @@ Request:
 ```
 
 - `method` is `mada | card | wallet` (an online method, never cash, §3).
-- `wallet` pays the whole deposit from the wallet when the `wallet` flag is on, otherwise `422 WALLET_INSUFFICIENT` / `404 FEATURE_DISABLED`. There is no split.
+- `wallet` pays the whole deposit from the wallet when the `wallet` flag is on, otherwise `409 WALLET_INSUFFICIENT` / `404 FEATURE_DISABLED`. There is no split.
 
 Answer `200`:
 ```json
@@ -259,7 +259,7 @@ Answer `200`:
 - A wallet deposit answers `payment = null` (no Payment row, as visits.md), with the animal already `deposit_paid` and `depositPaidWith = wallet`.
 - The same Idempotency-Key answers the same payment (it reopens the session while it is `initiated`).
 - A new key while one is `initiated` cancels that attempt at the provider first, as occasions do (#962). Allowed only in `reserved`.
-- Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 ANIMAL_DEPOSIT_EXPIRED` (past `depositDueAt`; the job cancels it); `422 WALLET_INSUFFICIENT`; `409 IDEMPOTENCY_KEY_REUSED` (the same key with another body).
+- Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 ANIMAL_DEPOSIT_EXPIRED` (past `depositDueAt`; the job cancels it); `409 WALLET_INSUFFICIENT`; `422 IDEMPOTENCY_KEY_REUSED` (the same key with another body).
 - The webhook is idempotent: one capture sets `deposit_paid` once. A capture that lands after the animal was cancelled is refunded in full, automatically.
 
 **`POST /v1/customer/animals/:id/cancel`**: no body. Allowed in `reserved` or `deposit_paid` (before `scheduled`).
@@ -361,7 +361,7 @@ Answer `201`: the **same shape as place-order**, `OrderWithPaymentResponseDto`:
 - **Unpaid past the payment window** (15 minutes, the normal `pending_payment` expiry), or **cancelled before slaughter**: the animal goes back to `deposit_paid` (§2.1). The customer can schedule again; a new order is created.
 - The same Idempotency-Key answers the same order.
 
-Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 DAY_FULL` / `409 DAY_NOT_AVAILABLE` (`details.reason`); `404 NOT_FOUND` with `details.resource` `animal` or `address`; `422 ADDRESS_NOT_COVERED`; `422 OPTION_REQUIRED` / `422 OPTION_NOT_IN_PRODUCT` / `422 INCOMPATIBLE_CUTTING_PACKAGING` (as the cart); `400 VALIDATION_FAILED`; checkout's payment-method errors (`PAYMENT_METHOD_NOT_AVAILABLE`, `WALLET_INSUFFICIENT`, …) as on place-order; `409 IDEMPOTENCY_KEY_REUSED`; `409 ORDERING_PAUSED`.
+Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 DAY_FULL` / `409 DAY_NOT_AVAILABLE` (`details.reason`); `404 NOT_FOUND` with `details.resource` `animal` or `address`; `422 ADDRESS_NOT_COVERED`; `422 OPTION_REQUIRED` / `422 OPTION_NOT_IN_PRODUCT` / `422 INCOMPATIBLE_CUTTING_PACKAGING` (as the cart); `400 VALIDATION_FAILED`; checkout's payment-method errors (`PAYMENT_METHOD_NOT_AVAILABLE`, `WALLET_INSUFFICIENT`, …) as on place-order; `422 IDEMPOTENCY_KEY_REUSED`; `409 ORDERING_PAUSED`.
 
 **Worked example (halalas)**
 
@@ -429,7 +429,7 @@ Effect:
 If the animal prepaid more than the occasion deposit (say 150,000 against 120,000):
 - deposit due is 0;
 - the extra 30,000 comes off the balance (balance due 250,000);
-- the request has no deposit step, so `allowedActions` offers the balance payment as the next step.
+- the request has no deposit step: its first and only payment is `pay_full`, of quoted − prepaid (250,000, the balance due), and `payments[]` is `[full]` alone (manager decision, P5A-5). A balance paid later or in cash would need the order made at acceptance; not in v1.1.
 
 Answers `200 ReservedAnimal`.
 
@@ -459,7 +459,7 @@ New upload purpose `visits.animal-photo`:
 - vendor audience only.
 
 Read rules:
-- The booking's vendor and the animal's customer read it through a presigned GET (15 minutes), made by the visits module after it checks the owner.
+- The booking's vendor and the animal's customer read it through a presigned GET (`STORAGE_DOWNLOAD_URL_EXPIRY_SECONDS`, 5 minutes by default), made by the visits module after it checks the owner.
 - An admin reads it from the admin screens (later; not in #167).
 
 ## 6. Settings

@@ -38,7 +38,10 @@ export class PaymentsReservedAnimalPaymentViews implements ReservedAnimalPayment
     // shortcut: one read per animal, at most a page (no batch read in payments); add `latestOfReservedAnimals` if pages grow.
     const latest = await Promise.all(
       animalIds.map(async (id) => {
-        const [attempt] = await this.payments.listOfReservedAnimal(id);
+        const attempts = await this.payments.listOfReservedAnimal(id);
+        // The kept deposit, not a later attempt refunded as a late capture (P5A-1).
+        const attempt =
+          attempts.find((a) => a.status === 'captured') ?? attempts[0];
         return attempt === undefined
           ? null
           : ([id, this.toView(attempt)] as const);
