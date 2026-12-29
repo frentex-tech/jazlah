@@ -308,3 +308,16 @@ When one of these lands, its endpoints appear in `openapi.json`, and this file a
 | Badge «قيد المراجعة» | «إشراف الإعلانات»: status column | Posts go live without a review (moderation.md §3.4); «بانتظار المراجعة» lists the reported ones | — |
 | Counts on the status tabs | «طلبات البائعين»: tabs | No counts endpoint for seller applications (§5.2) | FED-API-2 #150 |
 | Drag-to-reorder | «أنواع الأعلاف» | The order is each type's `sortOrder`, edited in the type dialog; the API has no bulk reorder (feed.md §4.7) | — |
+
+### #168 VIS-DSH-1 part A (vendor visits)
+
+| Not built / built differently | Screen | Why | Issue |
+|---|---|---|---|
+| Booking detail (check-in, no-show, cancel with a reason, the booking's animals) | `/vendor/visits/[id]` | No Figma frame; built from house patterns (the vendor order detail) | — |
+| Weekday and date slot overrides, closed days | `/vendor/visits/slots` | No Figma frame; built from house patterns (the store's «المواعيد» page) | — |
+| Vendor visit settings (fee, fee credit, farm location) | `/vendor/visits/settings` | No Figma frame; built from house patterns | — |
+| «حفظ مسودة» and «حفظ وإتاحة للحجز» | «تسجيل حيوان» (131:79063) | The animal is registered for the booking's customer (playbook §3), not listed for sale: one primary «تسجيل الحيوان», opened from the booking detail with the customer read-only (manager, 2026-12-28) | — |
+| Deposit field; product **and size** chips | «تسجيل حيوان» (131:79063) | The frame has no deposit or size; animals.md §4.1 needs both | — |
+| Several photos | «تسجيل حيوان»: «صور الحيوان» | animals.md has one optional `photoMediaId` | VIS-API-2 #167 |
+| A vendor «المواشي» list | «تسجيل حيوان» breadcrumb | No frame; the vendor sees and cancels animals on the booking they came from (`GET /v1/vendor/animals` is in the contract for later) | — |
+| The slaughter date in «مجدول: {date}» | Booking detail: the booking's animals | The booking's `animals[]` (animals.md §4.5) has no order; the date is on the animal (`order.fulfilmentDate`), which the vendor opens from its order | VIS-API-2 #167 |
