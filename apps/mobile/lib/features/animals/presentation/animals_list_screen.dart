@@ -126,7 +126,7 @@ class _AnimalCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(JRadius.pill),
                         ),
                         child: Text(
-                          animalStatusLabel(context, a),
+                          animalStatusLabel(context, a.status, day: a.order?.fulfilmentDate),
                           style: JText.labelM.copyWith(color: due ? JColors.warning : JColors.ink),
                         ),
                       ),

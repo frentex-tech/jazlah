@@ -29,3 +29,4 @@ export { mockKitchenBoard as kitchenBoard } from './kitchen-board/backend.mock';
 export { mockAdha as adha } from './adha/backend.mock';
 export { mockOccasions as occasions } from './occasions/backend.mock';
 export { mockFeed as feed } from './feed/backend.mock';
+export { mockVisits as visits } from './visits/backend.mock';

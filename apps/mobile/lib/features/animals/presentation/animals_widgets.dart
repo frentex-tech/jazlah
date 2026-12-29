@@ -14,18 +14,20 @@ String animalTitle(BuildContext context, Animal a) =>
 /// `48` → «48 كجم».
 String animalWeight(AppLocalizations l10n, num kg) => formatWeight(l10n, (kg * 1000).round());
 
-String animalStatusLabel(BuildContext context, Animal a) {
+/// [day] is the scheduled day; without it (a visit's animals) the label is «مجدول» alone.
+String animalStatusLabel(BuildContext context, AnimalStatus status, {String? day}) {
   final l10n = AppLocalizations.of(context);
-  return switch (a.status) {
+  return switch (status) {
     AnimalStatus.reserved => l10n.animalStatusReserved,
     AnimalStatus.depositPaid => l10n.animalStatusDepositPaid,
-    AnimalStatus.scheduled when a.order != null => l10n.animalStatusScheduled(
-      DateFormat('d MMMM', context.lang).format(calendarDate(a.order!.fulfilmentDate)),
+    AnimalStatus.scheduled when day != null => l10n.animalStatusScheduled(
+      DateFormat('d MMMM', context.lang).format(calendarDate(day)),
     ),
     AnimalStatus.linkedOccasion => l10n.animalStatusLinked,
     AnimalStatus.slaughtered => l10n.animalStatusSlaughtered,
     AnimalStatus.cancelled => l10n.animalStatusCancelled,
-    AnimalStatus.scheduled || AnimalStatus.unknown => l10n.animalStatusUnknown,
+    AnimalStatus.scheduled => l10n.animalStatusScheduledNoDay,
+    AnimalStatus.unknown => l10n.animalStatusUnknown,
   };
 }
 

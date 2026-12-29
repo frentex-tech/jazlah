@@ -34,7 +34,7 @@ export type NavItem = {
 };
 
 // Items, order and icons from the shells: admin 135:46622, vendor 135:39184, kitchen 131:79506.
-// shortcut: vendor «الزيارات» (/vendor/visits, PawPrint) and «الإعدادات» (/vendor/settings, Gear) are left out until their pages are built (QA U-5b).
+// shortcut: vendor «الإعدادات» (/vendor/settings, Gear) is left out until its page is built (QA U-5b).
 export const NAV: Record<Panel, NavItem[]> = {
   admin: [
     { key: 'overview', group: 'overview', href: '/admin', icon: ChartLineUp, activeWeight: 'regular' },
@@ -72,6 +72,7 @@ export const NAV: Record<Panel, NavItem[]> = {
     // No stories item in the vendor shell frame (135:39184): added with the store's stories (STY-MOB-1 #177).
     { key: 'stories', href: '/vendor/stories', icon: Camera, flag: 'vendorStories' },
     { key: 'store', href: '/vendor/store', icon: Storefront },
+    { key: 'visits', href: '/vendor/visits', icon: PawPrint, flag: 'visits' },
   ],
   kitchen: [{ key: 'orders', href: '/kitchen', icon: CookingPot }],
 };

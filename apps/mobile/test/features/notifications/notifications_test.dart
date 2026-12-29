@@ -449,6 +449,29 @@ void main() {
       );
     });
 
+    test('the inbox opens a visit and a reserved animal (visits.md §7.1, animals.md)', () async {
+      final http = FakeHttp(
+        (_) => {
+          'items': [
+            for (final route in ['visit', 'animal'])
+              {
+                ...entry('n-$route'),
+                'data': {'route': route, 'id': 'x-1'},
+              },
+          ],
+          'nextCursor': null,
+        },
+      );
+      final items = (await repository(http).list()).items;
+      expect(
+        [for (final n in items) notificationLocation(n.route, n.targetId)],
+        [
+          Routes.visit('x-1'),
+          Routes.animal('x-1'),
+        ],
+      );
+    });
+
     test('the inbox maps the feed routes to their screens (feed.md §8, moderation.md)', () async {
       final http = FakeHttp(
         (_) => {

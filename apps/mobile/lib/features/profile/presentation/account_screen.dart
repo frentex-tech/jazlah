@@ -104,6 +104,8 @@ class _AccountBody extends ConsumerWidget {
             _MenuItem(icon: JIcons.mapPin, label: l10n.menuAddresses, onTap: () => context.go(Routes.addresses)),
             if (ref.watch(featureOnProvider(Feature.occasions)))
               _MenuItem(icon: JIcons.calendarBlank, label: l10n.occMine, onTap: () => context.push(Routes.occasions)),
+            if (ref.watch(featureOnProvider(Feature.visits)))
+              _MenuItem(icon: JIcons.mapTrifold, label: l10n.menuVisits, onTap: () => context.push(Routes.myVisits)),
             // Any signed-in customer: a non-seller sees the «غير معتمد» state inside.
             if (ref.watch(featureOnProvider(Feature.feed)))
               _MenuItem(

@@ -308,6 +308,29 @@ Behind `visits` ([animals.md](../contracts/v11-part5/animals.md)): a row in «ح
 
 Where the page differs from its frames, on purpose: the deposit has no percentage, the texts about changing the day up to 48 hours before and the notice two hours before are left out (neither exists), and a scheduled animal shows its own day only (the API answers no other days then).
 
+### Farm visits «زيارات المزارع» (VIS-MOB-1 #169 part A)
+
+These sit behind `visits` ([visits.md](../contracts/v11-part5/visits.md)). Entry points: a Services row and the «زياراتي» row in «حسابي». They open:
+- the farms list;
+- the booking screen (day, time and visitors, then the fee through the payment methods sheet and the hosted page);
+- the booking detail (map, the call, Directions, pay and cancel);
+- «زياراتي» (upcoming and past).
+
+«حجز زيارة» and «تفاصيل حجز الزيارة» are built to Figma in every state. These parts have no Figma frame, so they are built from the design system:
+- the farms list;
+- «زياراتي»;
+- the method sheet;
+- the cancel dialog with the refund line for each path (§4.2);
+- the `pending_payment`, `expired`, `checked_in`, `completed` and `no_show` states of the detail;
+- the free-cancel note shown when a farm has no arrival instructions;
+- the reserved animals of a visit («مواشيّ» under the booking; each opens its page).
+
+| Not built | Screen | Why | Issue |
+|---|---|---|---|
+| Moving a booking to another time | Booking detail | Not in the API (visits.md §11): the customer cancels and books again | VIS-API-1 #166 |
+| «احجز زيارة» on a store page | Store | No Figma frame for it; visits open from Services, «زياراتي» and CMS links | VIS-MOB-1 #169 |
+| A cancel reason field | Cancel dialog | The API takes an optional reason; the dialog confirms only | VIS-MOB-1 #169 |
+
 ### #151 FED-DSH-1
 
 | Not built | Screen | Why | Issue |
@@ -321,3 +344,16 @@ Where the page differs from its frames, on purpose: the deposit has no percentag
 | Badge «قيد المراجعة» | «إشراف الإعلانات»: status column | Posts go live without a review (moderation.md §3.4); «بانتظار المراجعة» lists the reported ones | — |
 | Counts on the status tabs | «طلبات البائعين»: tabs | No counts endpoint for seller applications (§5.2) | FED-API-2 #150 |
 | Drag-to-reorder | «أنواع الأعلاف» | The order is each type's `sortOrder`, edited in the type dialog; the API has no bulk reorder (feed.md §4.7) | — |
+
+### #168 VIS-DSH-1 part A (vendor visits)
+
+| Not built / built differently | Screen | Why | Issue |
+|---|---|---|---|
+| Booking detail (check-in, no-show, cancel with a reason, the booking's animals) | `/vendor/visits/[id]` | No Figma frame; built from house patterns (the vendor order detail) | — |
+| Weekday and date slot overrides, closed days | `/vendor/visits/slots` | No Figma frame; built from house patterns (the store's «المواعيد» page) | — |
+| Vendor visit settings (fee, fee credit, farm location) | `/vendor/visits/settings` | No Figma frame; built from house patterns | — |
+| «حفظ مسودة» and «حفظ وإتاحة للحجز» | «تسجيل حيوان» (131:79063) | The animal is registered for the booking's customer (playbook §3), not listed for sale: one primary «تسجيل الحيوان», opened from the booking detail with the customer read-only (manager, 2026-12-28) | — |
+| Deposit field; product **and size** chips | «تسجيل حيوان» (131:79063) | The frame has no deposit or size; animals.md §4.1 needs both | — |
+| Several photos | «تسجيل حيوان»: «صور الحيوان» | animals.md has one optional `photoMediaId` | VIS-API-2 #167 |
+| A vendor «المواشي» list | «تسجيل حيوان» breadcrumb | No frame; the vendor sees and cancels animals on the booking they came from (`GET /v1/vendor/animals` is in the contract for later) | — |
+| The slaughter date in «مجدول: {date}» | Booking detail: the booking's animals | The booking's `animals[]` (animals.md §4.5) has no order; the date is on the animal (`order.fulfilmentDate`), which the vendor opens from its order | VIS-API-2 #167 |

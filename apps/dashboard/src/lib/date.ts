@@ -4,6 +4,8 @@ export const dayOf = (iso: string, locale: string) =>
 /** The time of day, one format across the dashboard (QA N-2): «2:00 م» / «2:00 PM», Riyadh time. */
 export const timeOf = (iso: string, locale: string) =>
   new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Riyadh' }).format(new Date(iso));
+/** A Riyadh wall time from the wire (`HH:mm`, 24 h) in the same format as timeOf: «16:00» → «4:00 م» / «4:00 PM». */
+export const slotTime = (hhmm: string, locale: string) => timeOf(`2000-01-01T${hhmm}:00+03:00`, locale);
 /** Today's date in Riyadh, `YYYY-MM-DD` (business days are Riyadh days, docs/architecture.md). */
 export const riyadhToday = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(now);
 /** `YYYY-MM-DD` plus n days (calendar arithmetic, no time zone involved). */

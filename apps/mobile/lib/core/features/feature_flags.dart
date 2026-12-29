@@ -24,7 +24,7 @@ enum Feature {
   /// The Part 4 feed marketplace «سوق الأعلاف» (feed.md §1); the flag name is a contract.
   feed,
 
-  /// The Part 5 farm visits and reserved animals (visits.md §1); the flag name is a contract.
+  /// Part 5 farm visits and reserved animals (visits.md §1, animals.md); the flag name is a contract.
   visits,
 }
 
