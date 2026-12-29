@@ -8,6 +8,7 @@ import 'package:jazlah/app/providers.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/error_text.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/time/relative_time.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
@@ -368,6 +369,8 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
     final l = d.listing;
     final phone = l.seller.phone;
     final Widget child;
+    final chatOn = ref.watch(featureOnProvider(Feature.chat));
+    final canChat = chatOn && d.canChat;
     if (d.isMine) {
       const editable = {FeedListingStatus.active, FeedListingStatus.paused, FeedListingStatus.expired};
       child = Row(
@@ -389,9 +392,9 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
         actionLabel: l10n.feedUnblock,
         onAction: _busy ? null : () => _unblock(d),
       );
-    } else if (d.canChat || phone != null) {
+    } else if (canChat || phone != null) {
       final buttons = [
-        if (d.canChat) JButton(label: l10n.feedStartChat, expand: true, loading: _busy, onPressed: _chat),
+        if (canChat) JButton(label: l10n.feedStartChat, expand: true, loading: _busy, onPressed: _chat),
         if (phone != null)
           JButton(
             label: l10n.feedCall,

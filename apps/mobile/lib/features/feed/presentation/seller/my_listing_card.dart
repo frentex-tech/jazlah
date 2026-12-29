@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/complaints/presentation/complaint_widgets.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
@@ -94,7 +95,10 @@ class _MyListingCardState extends ConsumerState<MyListingCard> {
       _ => JBadgeType.neutral,
     };
     final ends = DateFormat('d MMMM', lang).format(l.expiresAt.toUtc().add(const Duration(hours: 3)));
-    final stats = l10n.feedJoin(l10n.feedViews(m.viewsCount), l10n.feedConversations(m.conversationsCount));
+    final chatOn = ref.watch(featureOnProvider(Feature.chat));
+    final stats = chatOn
+        ? l10n.feedJoin(l10n.feedViews(m.viewsCount), l10n.feedConversations(m.conversationsCount))
+        : l10n.feedViews(m.viewsCount);
     final line = switch (status) {
       FeedListingStatus.expired => l10n.feedExpiredOn(ends),
       // Live ones show when they end, so «تجديد» visibly moves it (P4M-3).
