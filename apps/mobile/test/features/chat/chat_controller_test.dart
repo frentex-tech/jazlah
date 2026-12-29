@@ -92,6 +92,13 @@ class _Server extends MockChatRepository {
   @override
   Future<Conversation> markRead(String conversationId, String upToMessageId) =>
       _call('read', upToMessageId, () => super.markRead(conversationId, upToMessageId));
+
+  @override
+  Future<int> unread() => _call('unread', '', () => super.unread());
+
+  @override
+  Future<CatalogPage<Conversation>> conversations({String? requestId, String? cursor}) =>
+      _call('conversations', requestId ?? '', () => super.conversations(requestId: requestId, cursor: cursor));
 }
 
 class _On extends Notifier<bool> {
@@ -797,6 +804,70 @@ void main() {
       app.server.receive('c2', 'new');
       await app.settle();
       expect(unread(), 0);
+    });
+  });
+
+  group('reconnect order', () {
+    _test('runs unread and list, then open chat catch-up, then outbox even across retry timer', (app) async {
+      app.container.listen(chatUnreadProvider, (_, _) {});
+      await app.openList();
+      await app.openChat();
+
+      app.server
+        ..connected = false
+        ..fail('send', _network);
+      final id = await app.send('queued');
+      expect(app.queue.single.status, OutboxStatus.queued);
+
+      app.server.calls.clear();
+      final unreadHold = app.server.hold('unread');
+      final listHold = app.server.hold('conversations');
+      final afterHold = app.server.hold('after');
+      final convHold = app.server.hold('conversation');
+
+      app.server.reconnect();
+      await app.settle();
+      // Step 1: unread & conversations started; open chat & outbox must wait.
+      expect(app.server.callsOf('unread'), hasLength(1));
+      expect(app.server.callsOf('conversations'), hasLength(1));
+      expect(app.server.callsOf('after'), isEmpty);
+      expect(app.server.callsOf('send'), isEmpty);
+
+      unreadHold.complete();
+      listHold.complete();
+      await app.settle();
+      // Step 2: open chat catch-up started; outbox must still wait, even if 15s timer fires.
+      expect(app.server.callsOf('after'), hasLength(1));
+      expect(app.server.callsOf('send'), isEmpty);
+
+      await app.elapse(ChatOutbox.retryEvery);
+      expect(app.server.callsOf('send'), isEmpty);
+
+      afterHold.complete();
+      await app.settle();
+      expect(app.server.callsOf('conversation'), hasLength(1));
+      expect(app.server.callsOf('send'), isEmpty);
+
+      convHold.complete();
+      await app.settle();
+      // Step 3: outbox flushes with the stored clientMessageId.
+      expect(app.server.callsOf('send'), [id]);
+      expect(app.queue, isEmpty);
+    });
+
+    _test('outbox still flushes when catch-up fails or no chat is open', (app) async {
+      await app.openChat();
+      app.server
+        ..connected = false
+        ..fail('send', _network);
+      final id = await app.send('hi');
+
+      app.server
+        ..fail('after', _network)
+        ..reconnect();
+      await app.settle();
+      expect(app.server.callsOf('send'), [id, id]);
+      expect(app.queue, isEmpty);
     });
   });
 }
