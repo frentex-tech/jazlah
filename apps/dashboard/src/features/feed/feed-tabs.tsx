@@ -7,6 +7,7 @@ import { useFeatures } from '@/features/flags/context';
 import { Link } from '@/i18n/navigation';
 import { panelFetch } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
+import { createLatestGate } from './latest-request';
 import { FEED_CHANGED, type ReportCounts, type SellerApplicationCounts } from './types';
 
 export const FEED_PAGES = {
@@ -41,10 +42,13 @@ export function FeedTabs({ current }: { current: FeedPage }) {
   const [counts, setCounts] = useState<Partial<Record<FeedPage, number>>>({});
   useEffect(() => {
     if (!feed) return;
+    const gate = createLatestGate();
     const load = () => {
+      const isLatest = gate.next();
       for (const [k, c] of Object.entries(TAB_COUNTS)) {
         // A refused or failed count only leaves the tab without its number.
         panelFetch<never>('admin', c.url).then((body) => {
+          if (!isLatest()) return;
           const n = c.of(body);
           setCounts((was) => ({ ...was, [k]: n }));
         }).catch(() => {});
@@ -53,7 +57,10 @@ export function FeedTabs({ current }: { current: FeedPage }) {
     load();
     // P4U2-2: a decision on this page changes the counts.
     window.addEventListener(FEED_CHANGED, load);
-    return () => window.removeEventListener(FEED_CHANGED, load);
+    return () => {
+      gate.dispose();
+      window.removeEventListener(FEED_CHANGED, load);
+    };
   }, [feed]);
   if (shown.length < 2) return null;
   return (

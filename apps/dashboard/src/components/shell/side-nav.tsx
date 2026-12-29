@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 import type { Panel } from '@/lib/session';
+import { createLatestGate } from '@/features/feed/latest-request';
 import { ALL_OFF, visible, type FeatureFlags } from '@/features/flags/types';
 import { useMe } from '@/features/staff/me-context';
 import { allowed, can } from '@/features/staff/types';
@@ -163,21 +164,24 @@ function useFeedCount(enabled: boolean) {
   const [count, setCount] = useState(feedCache?.count ?? 0);
   useEffect(() => {
     if (!enabled) return;
-    let live = true;
+    const gate = createLatestGate();
     const get = <T,>(url: string) => fetch(url).then((r) => (r.ok ? (r.json() as Promise<T>) : null));
-    const load = () =>
-      Promise.all([
+    const load = () => {
+      const isLatest = gate.next();
+      return Promise.all([
         get<{ conversation: { open: number }; listing: { open: number }; buy_request: { open: number } }>('/api/admin/feed/reports/counts'),
         get<{ pending: number }>('/api/admin/feed/seller-applications/counts'),
       ]).then(([r, a]) => {
+        if (!isLatest()) return;
         const shown = (r ? r.conversation.open + r.listing.open + r.buy_request.open : 0) + (a?.pending ?? 0);
         feedCache = { count: shown, at: Date.now() };
-        if (live) setCount(shown);
+        setCount(shown);
       }, () => {});
+    };
     if (!feedCache || Date.now() - feedCache.at > REVIEW_TTL) void load();
     window.addEventListener('jazlah:feed-changed', load);
     return () => {
-      live = false;
+      gate.dispose();
       window.removeEventListener('jazlah:feed-changed', load);
     };
   }, [enabled]);

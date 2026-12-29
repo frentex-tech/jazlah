@@ -71,6 +71,7 @@ export function ReportDetail({ id }: { id: string }) {
         toast('error', (e as ApiError).serverMessage || t('failed'));
         setDialog(null);
         void load(true);
+        window.dispatchEvent(new Event(FEED_CHANGED));
       } else if (code === PERMISSION_DENIED) {
         setDialog(null);
         setR('denied');
