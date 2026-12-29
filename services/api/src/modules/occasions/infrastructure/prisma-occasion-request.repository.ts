@@ -339,7 +339,11 @@ export class PrismaOccasionRequestRepository implements OccasionRequestRepositor
   async listNeedsQuoteIdsOf(userId: string): Promise<readonly string[]> {
     const rows = await this.query(() =>
       this.db.client.occasionRequest.findMany({
-        where: { userId, status: 'needs_quote' },
+        where: {
+          userId,
+          status: 'needs_quote',
+          lines: { none: { cookDishId: { not: null } } },
+        },
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         select: { id: true },
       }),

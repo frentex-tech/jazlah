@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { OCCASION_ACTIONS } from '../../domain/occasion-actions.constants';
 import type { OccasionCustomerAction } from '../../domain/occasion-customer-action.type';
@@ -84,4 +84,11 @@ export class OccasionListItemResponseDto {
     description: 'When it was sent (UTC).',
   })
   createdAt!: string;
+
+  @ApiPropertyOptional({
+    example: false,
+    description:
+      'Whether any line is cooked (has a cook dish). A cooked request takes no animal: leave it out of the «link animal» sheet (link-occasion answers ANIMAL_NOT_LINKABLE `occasion_cooked`). Always sent by the API; optional in the schema only so clients built before it still parse.',
+  })
+  hasCooking?: boolean;
 }

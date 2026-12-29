@@ -64,7 +64,12 @@ export class InMemoryOccasionRequests implements OccasionRequestRepository {
   listNeedsQuoteIdsOf(userId: string): Promise<readonly string[]> {
     return Promise.resolve(
       this.requests
-        .filter((r) => r.userId === userId && r.status === 'needs_quote')
+        .filter(
+          (r) =>
+            r.userId === userId &&
+            r.status === 'needs_quote' &&
+            r.lines.every((line) => line.cookDishId === null),
+        )
         .map((r) => r.id),
     );
   }

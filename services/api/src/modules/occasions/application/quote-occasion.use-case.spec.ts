@@ -177,35 +177,6 @@ describe('a request with a linked animal (animals.md §4.4, A2)', () => {
     expect(released.request.quoted).toEqual(Money.of(2 * 118_000 + 54_567));
   });
 
-  it('quotes a cooked request with a linked animal: the raw animal line is left out of OCCASION_COOKING_MIXED (P5U2-1)', async () => {
-    const { kit, useCase, request } = await linked(4);
-    const cooked = {
-      ...request,
-      lines: request.lines.map((line) => ({
-        ...line,
-        cookDishId: 'dish-1',
-        cookExtraPerUnit: Money.of(20_000),
-        names: {
-          ...line.names,
-          cookDish: { id: 'dish-1', name: { ar: 'مندي', en: 'Mandi' } },
-        },
-      })),
-    };
-    kit.requests.requests = kit.requests.requests.map((r) =>
-      r.id === request.id ? cooked : r,
-    );
-    const view = await useCase.execute('admin-1', request.id, QUOTE);
-    expect(view.request.status).toBe('quoted');
-    expect(view.request.lines.at(-1)).toMatchObject({
-      cookDishId: null,
-      names: { reservedAnimalId: 'animal-1' },
-    });
-    // 4 × (118,000 + 20,000) + the animal's 118,000 + 49,567 + 5,000.
-    expect(view.request.quoted).toEqual(
-      Money.of(4 * 138_000 + 118_000 + 54_567),
-    );
-  });
-
   it('refuses OCCASION_QUOTE_COVERED_BY_ANIMAL when the animal already paid the whole quote, saving nothing (#1068)', async () => {
     const { kit, useCase, request } = await linked(1);
     kit.linkedAnimals.animals.set(
