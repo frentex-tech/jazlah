@@ -19,6 +19,7 @@ UpdateReferenceItemDto _$UpdateReferenceItemDtoFromJson(
     isActive: $checkedConvert('isActive', (v) => v as bool?),
     sortOrder: $checkedConvert('sortOrder', (v) => v as num?),
     imageMediaId: $checkedConvert('imageMediaId', (v) => v as String?),
+    isWholeAnimal: $checkedConvert('isWholeAnimal', (v) => v as bool?),
   );
   return val;
 });
@@ -30,4 +31,5 @@ Map<String, dynamic> _$UpdateReferenceItemDtoToJson(
   'isActive': ?instance.isActive,
   'sortOrder': ?instance.sortOrder,
   'imageMediaId': ?instance.imageMediaId,
+  'isWholeAnimal': ?instance.isWholeAnimal,
 };

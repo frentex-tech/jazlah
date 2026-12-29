@@ -212,5 +212,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.ANIMAL_TAG_TAKEN: 'ANIMAL_TAG_TAKEN',
   ErrorCode.ANIMAL_NOT_LINKABLE: 'ANIMAL_NOT_LINKABLE',
   ErrorCode.OCCASION_QUOTE_ANIMAL_MISSING: 'OCCASION_QUOTE_ANIMAL_MISSING',
+  ErrorCode.OCCASION_QUOTE_COVERED_BY_ANIMAL:
+      'OCCASION_QUOTE_COVERED_BY_ANIMAL',
   ErrorCode.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

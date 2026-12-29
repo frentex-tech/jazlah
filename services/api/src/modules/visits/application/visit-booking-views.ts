@@ -33,16 +33,22 @@ export class VisitBookingViews {
     @Inject(paymentsConfig.KEY) private readonly config: PaymentsConfig,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(RESERVED_ANIMALS)
-    private readonly animals: Pick<ReservedAnimalRepository, 'listForBooking'>,
+    private readonly animals: Pick<
+      ReservedAnimalRepository,
+      'listForBooking' | 'bookingsWithTakenCredit'
+    >,
   ) {}
 
   async load(bookings: readonly VisitBooking[]): Promise<VisitBookingView[]> {
     const moment = visitBookingMomentOf(this.clock.now());
-    const [vendors, customers, payments] = await Promise.all([
+    const [vendors, customers, payments, credited] = await Promise.all([
       this.parties.vendorsOf(bookings.map((booking) => booking.vendorId)),
       this.parties.customersOf(bookings.map((booking) => booking.userId)),
       Promise.all(
         bookings.map((booking) => this.payments.listOfVisitBooking(booking.id)),
+      ),
+      this.animals.bookingsWithTakenCredit(
+        bookings.map((booking) => booking.id),
       ),
     ]);
     return bookings.map((booking, index) => {
@@ -58,6 +64,7 @@ export class VisitBookingViews {
                 attempt,
                 nextAction: this.nextAction(booking, attempt, moment.now),
               },
+        creditTaken: credited.has(booking.id),
         moment,
       };
     });

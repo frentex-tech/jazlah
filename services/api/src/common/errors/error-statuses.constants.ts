@@ -177,4 +177,5 @@ export const ERROR_STATUSES: Readonly<Record<ErrorCode, number>> = {
   [ErrorCode.ANIMAL_TAG_TAKEN]: 409,
   [ErrorCode.ANIMAL_NOT_LINKABLE]: 422,
   [ErrorCode.OCCASION_QUOTE_ANIMAL_MISSING]: 422,
+  [ErrorCode.OCCASION_QUOTE_COVERED_BY_ANIMAL]: 422,
 };

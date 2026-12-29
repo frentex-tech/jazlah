@@ -74,6 +74,9 @@ export class PrismaReferenceListRepository implements ReferenceListRepository {
               ...(changes.imageMediaId === undefined
                 ? {}
                 : { imageMediaId: changes.imageMediaId }),
+              ...(changes.isWholeAnimal === undefined
+                ? {}
+                : { isWholeAnimal: changes.isWholeAnimal }),
             },
           })
         : await table.updateMany({ where: { id }, data });

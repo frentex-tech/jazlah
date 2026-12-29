@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 
 /** An entry of an admin list (or a public category). */
@@ -41,6 +41,13 @@ export class ReferenceItemResponseDto {
       'A category’s image, its public URL; null without an image, and for the other lists.',
   })
   imageUrl!: string | null;
+
+  @ApiPropertyOptional({
+    example: false,
+    description:
+      'A category whose products are whole animals (the products a vendor can register as a reserved animal); false for the other lists. Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  isWholeAnimal?: boolean;
 
   @ApiProperty({
     description: 'When the entry was added, UTC ISO 8601.',

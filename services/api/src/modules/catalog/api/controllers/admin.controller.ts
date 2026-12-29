@@ -202,7 +202,7 @@ export class AdminCatalogController {
     operationId: 'adminUpdateCatalogListEntry',
     summary: 'Rename an entry, switch it on or off, or reorder a category',
     description:
-      'Admin dashboard, catalog settings. Changes only the fields sent: the name (both languages together), `isActive`, and for a category `sortOrder` (the public order, lower first; on another list VALIDATION_FAILED `isOrderedList`) and `imageMediaId` (a confirmed `catalog.category-image` upload of the signed-in admin, MEDIA_NOT_FOUND or MEDIA_NOT_READY otherwise; null removes the image; on another list VALIDATION_FAILED `isCategoryList`). Applies at once. Entries are never deleted: switch one off instead. ' +
+      'Admin dashboard, catalog settings. Changes only the fields sent: the name (both languages together), `isActive`, and for a category `sortOrder` (the public order, lower first; on another list VALIDATION_FAILED `isOrderedList`) and `imageMediaId` (a confirmed `catalog.category-image` upload of the signed-in admin, MEDIA_NOT_FOUND or MEDIA_NOT_READY otherwise; null removes the image; on another list VALIDATION_FAILED `isCategoryList`) and `isWholeAnimal` (only its products can be registered as reserved animals; on another list VALIDATION_FAILED `isCategoryList`). Applies at once. Entries are never deleted: switch one off instead. ' +
       'An inactive entry can no longer be chosen for a product (VALIDATION_FAILED on the product form); products already using it keep it. An inactive category also hides all its products from the public catalog at once, until it is switched on again. ' +
       'NOT_FOUND for an id that is not an entry of this list.',
   })
@@ -236,6 +236,9 @@ export class AdminCatalogController {
           ...(body.imageMediaId === undefined
             ? {}
             : { imageMediaId: body.imageMediaId }),
+          ...(body.isWholeAnimal === undefined
+            ? {}
+            : { isWholeAnimal: body.isWholeAnimal }),
         },
         user.userId,
       ),

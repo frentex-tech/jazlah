@@ -37,6 +37,7 @@ import {
   OCCASION_SETTINGS,
   type OccasionSettingsRepository,
 } from '../domain/ports/occasion-settings.repository.port';
+import { assertOccasionQuoteNotCovered } from '../domain/assert-occasion-quote-not-covered';
 import { quoteOccasionRequest } from '../domain/quote-occasion-request';
 import type { AdminOccasionView } from './admin-occasion-view.type';
 import { loadAdminOccasionView } from './load-admin-occasion-view';
@@ -48,8 +49,9 @@ import { loadAdminOccasionView } from './load-admin-occasion-view';
  * (`occasions.request.quoted`) and the customer gets `occasion_quoted` (keyed by the quote's
  * time so a later quote notifies again), all in one transaction. A request with a linked
  * animal needs the animal's line at its agreed price (OCCASION_QUOTE_ANIMAL_MISSING,
- * `assertOccasionQuoteHasAnimal`); its expiry here keeps the animal, since the request is
- * quoted again in the same transaction.
+ * `assertOccasionQuoteHasAnimal`) and a total above the animal's deposit and credit
+ * (OCCASION_QUOTE_COVERED_BY_ANIMAL, `assertOccasionQuoteNotCovered`); its expiry here keeps
+ * the animal, since the request is quoted again in the same transaction.
  */
 @Injectable()
 export class QuoteOccasionUseCase {
@@ -100,11 +102,10 @@ export class QuoteOccasionUseCase {
         adminId,
         now,
       );
-      assertOccasionQuoteHasAnimal(
-        current.lines,
-        quote,
-        await this.linkedAnimals.findForRequest(id),
-      );
+      const animal = await this.linkedAnimals.findForRequest(id);
+      assertOccasionQuoteHasAnimal(current.lines, quote, animal);
+      if (request.quoted !== null)
+        assertOccasionQuoteNotCovered(request.quoted, animal);
       const stored = await this.requests.save(request, [event]);
       const number = formatOccasionNumber(stored.number);
       await this.notices.quoted(stored);

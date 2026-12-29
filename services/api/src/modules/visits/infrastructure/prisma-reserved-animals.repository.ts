@@ -59,6 +59,22 @@ export class PrismaReservedAnimalsRepository implements ReservedAnimalRepository
     }
   }
 
+  async bookingsWithTakenCredit(
+    bookingIds: readonly string[],
+  ): Promise<ReadonlySet<string>> {
+    if (bookingIds.length === 0) return new Set();
+    try {
+      const rows = await this.db.client.reservedAnimal.findMany({
+        where: { creditedBookingId: { in: [...bookingIds] } },
+        select: { creditedBookingId: true },
+        distinct: ['creditedBookingId'],
+      });
+      return new Set(rows.flatMap((row) => row.creditedBookingId ?? []));
+    } catch (error) {
+      mapPrismaError(error);
+    }
+  }
+
   async listForBooking(bookingId: string): Promise<ReservedAnimal[]> {
     try {
       const rows = await this.db.client.reservedAnimal.findMany({

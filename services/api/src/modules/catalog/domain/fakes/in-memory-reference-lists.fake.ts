@@ -23,6 +23,7 @@ export class InMemoryReferenceLists implements ReferenceListRepository {
       isActive,
       sortOrder: isOrderedReferenceList(list) ? 0 : null,
       imageMediaId: null,
+      isWholeAnimal: false,
       createdAt: this.nextDate(),
     };
     this.rows = [...this.rows, { list, item }];
@@ -42,6 +43,7 @@ export class InMemoryReferenceLists implements ReferenceListRepository {
       isActive: true,
       sortOrder: isOrderedReferenceList(list) ? (entry.sortOrder ?? 0) : null,
       imageMediaId: entry.imageMediaId ?? null,
+      isWholeAnimal: false,
       createdAt: this.nextDate(),
     };
     this.rows = [...this.rows, { list, item }];
