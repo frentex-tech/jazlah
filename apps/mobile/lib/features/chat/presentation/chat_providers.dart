@@ -442,12 +442,16 @@ class ChatController extends AsyncNotifier<ChatState> {
   /// The newest message already reported as read.
   String? _seen;
 
+  /// Monotonic counter so an older conversation read never overwrites a newer one.
+  int _conversationSeq = 0;
+
   ChatRepository get _repo => ref.read(chatRepositoryProvider);
 
   @override
   Future<ChatState> build() async {
     _seen = null;
     _gap = false;
+    _conversationSeq = 0;
     final repo = ref.watch(chatRepositoryProvider);
     final reconnect = ref.watch(_chatReconnectProvider);
     Future<void> onReconnect() {
@@ -540,12 +544,16 @@ class ChatController extends AsyncNotifier<ChatState> {
     state = AsyncData(s._with(messages: _sorted([...s.messages, ...messages], s.conversation)));
   }
 
-  /// The block and read-only state, the card and the other user's reads.
-  Future<void> refreshConversation() => _onLoadedAsync(() async {
+  Future<void> _readConversation() async {
+    final seq = ++_conversationSeq;
     final c = await _repo.conversation(id);
-    final s = ref.mounted ? state.value : null;
+    if (!ref.mounted || seq != _conversationSeq) return;
+    final s = state.value;
     if (s != null) state = AsyncData(s._with(conversation: c, messages: _sorted(s.messages, c)));
-  });
+  }
+
+  /// The block and read-only state, the card and the other user's reads.
+  Future<void> refreshConversation() => _onLoadedAsync(_readConversation);
 
   Future<void> _onLoadedAsync(Future<void> Function() f) async {
     try {
@@ -565,9 +573,7 @@ class ChatController extends AsyncNotifier<ChatState> {
       while (_gap && ref.mounted) {
         _gap = false;
         await _readGap();
-        final c = await _repo.conversation(id);
-        final s = ref.mounted ? state.value : null;
-        if (s != null) state = AsyncData(s._with(conversation: c, messages: _sorted(s.messages, c)));
+        await _readConversation();
       }
     } on Object {
       if (!ref.mounted) return;

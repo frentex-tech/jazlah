@@ -692,6 +692,52 @@ void main() {
       expect(app.chatState.conversation.canSend, isTrue);
       expect(app.chatState.conversation.readOnly, isNull);
     });
+
+    _test('a stale refreshConversation answer finishing after a block does not bring back canSend', (app) async {
+      await app.openChat();
+      final older = app.server.holdAnswer('conversation');
+      final newer = app.server.holdAnswer('conversation');
+
+      unawaited(app.chat.refreshConversation());
+      await app.settle();
+
+      app.server.setReadOnly('c1', ChatReadOnly.blockedByMe);
+      unawaited(app.chat.refreshConversation());
+      await app.settle();
+
+      newer.complete();
+      await app.settle();
+      expect(app.chatState.conversation.canSend, isFalse);
+      expect(app.chatState.conversation.readOnly, ChatReadOnly.blockedByMe);
+
+      older.complete();
+      await app.settle();
+      expect(app.chatState.conversation.canSend, isFalse);
+      expect(app.chatState.conversation.readOnly, ChatReadOnly.blockedByMe);
+    });
+
+    _test('a stale resync conversation answer finishing after a block does not bring back canSend', (app) async {
+      await app.openChat();
+      final resyncConv = app.server.holdAnswer('conversation');
+      final blockConv = app.server.holdAnswer('conversation');
+
+      app.server.reconnect();
+      await app.settle();
+
+      app.server.setReadOnly('c1', ChatReadOnly.blockedByMe);
+      unawaited(app.chat.refreshConversation());
+      await app.settle();
+
+      blockConv.complete();
+      await app.settle();
+      expect(app.chatState.conversation.canSend, isFalse);
+      expect(app.chatState.conversation.readOnly, ChatReadOnly.blockedByMe);
+
+      resyncConv.complete();
+      await app.settle();
+      expect(app.chatState.conversation.canSend, isFalse);
+      expect(app.chatState.conversation.readOnly, ChatReadOnly.blockedByMe);
+    });
   });
 
   group('conversations', () {
