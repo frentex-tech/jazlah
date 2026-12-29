@@ -1,3 +1,4 @@
+import { Money } from '@common/money/money';
 import { FakePaymentProvider } from '@integrations/payments/testing';
 import { animalDepositTestKit } from './animal-deposit-test-kit.fake';
 import { ExpireAnimalDepositsUseCase } from './expire-animal-deposits.use-case';
@@ -13,6 +14,7 @@ function setUp(visits = true) {
     { depositPayHours: () => Promise.resolve(48) },
     kit.transactions,
     kit.clock,
+    kit.earnings,
   );
   return { kit, expire };
 }
@@ -77,5 +79,28 @@ describe('ExpireAnimalDepositsUseCase', () => {
     await expire.execute();
     expect((await kit.animals.findById(animal.id))?.status).toBe('reserved');
     expect(kit.notices.sent).toEqual([]);
+  });
+
+  it('earns the vendor the credit of an expired animal (E2), never the unpaid deposit', async () => {
+    const { kit, expire } = setUp();
+    const plain = await kit.seed();
+    const credited = await kit.animals.save({
+      ...(await kit.seed()),
+      visitFeeCredit: Money.of(5_000),
+      creditedBookingId: 'booking-1',
+    });
+    kit.clock.set(new Date('2026-12-30T09:00:00Z'));
+    await expire.execute();
+    await expire.execute();
+    expect((await kit.animals.findById(plain.id))?.status).toBe('cancelled');
+    expect(kit.earnings.entries).toEqual([
+      {
+        referenceType: 'visit-fee-credit',
+        referenceId: credited.id,
+        vendorId: 'vendor-1',
+        grossHalalas: 5_000,
+        reference: 'AN-000002',
+      },
+    ]);
   });
 });

@@ -17,6 +17,7 @@ it('expires a due deposit once when the job runs twice', async () => {
       { depositPayHours: () => Promise.resolve(48) },
       kit.transactions,
       kit.clock,
+      kit.earnings,
     ),
     kit.sendRefunds,
   );

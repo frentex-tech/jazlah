@@ -14,6 +14,7 @@ import { VendorsModule } from '@modules/vendors';
 import { AdminFinanceController } from './api/controllers/admin.controller';
 import { VendorFinanceController } from './api/controllers/vendor.controller';
 import { AccrueOrderSaleUseCase } from './application/accrue-order-sale.use-case';
+import { AccrueVisitEarningUseCase } from './application/accrue-visit-earning.use-case';
 import { GetCodReportUseCase } from './application/get-cod-report.use-case';
 import { GetFinanceSettingsUseCase } from './application/get-finance-settings.use-case';
 import { GetFinanceSummaryUseCase } from './application/get-finance-summary.use-case';
@@ -75,6 +76,7 @@ import { VendorsFinanceVendors } from './infrastructure/vendors-finance-vendors'
   providers: [
     RecordLedgerEntryUseCase,
     AccrueOrderSaleUseCase,
+    AccrueVisitEarningUseCase,
     ReverseOrderRefundUseCase,
     ProcessFinanceFeedUseCase,
     GetFinanceSummaryUseCase,

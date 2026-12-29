@@ -22,6 +22,11 @@ import {
   VISIT_REFUND_REQUESTS,
   type VisitRefundRequests,
 } from '../domain/ports/visit-refund-requests.port';
+import {
+  VISIT_EARNINGS,
+  type VisitEarnings,
+} from '../domain/ports/visit-earnings.port';
+import { paidFeeOf, visitFeeEarning } from '../domain/visit-earnings-of';
 import { visitBookingCancelRefund } from '../domain/visit-booking-cancel-refund';
 import type { VisitBooking } from '../domain/visit-booking.type';
 import { cancelOpenVisitPayment } from './cancel-open-visit-payment';
@@ -32,7 +37,8 @@ import { cancelOpenVisitPayment } from './cancel-open-visit-payment';
  * capture arriving later is refunded whole by the webhook); a booked one owes the refund
  * §4.2 gives: back to the wallet at once (`visit_refund`), or to the card through the
  * payment's one `refunds` row and a `payments.visit-refund` outbox message. A `booked`
- * cancel publishes `VisitBookingCancelledEvent`; a vendor's also notifies the customer.
+ * cancel publishes `VisitBookingCancelledEvent`; a vendor's also notifies the customer;
+ * a customer's that refunds nothing earns the vendor the paid fee (E1).
  */
 @Injectable()
 export class VisitBookingCanceller {
@@ -57,6 +63,7 @@ export class VisitBookingCanceller {
     private readonly notices: Pick<VisitBookingNotices, 'cancelledByVendor'>,
     @Inject(EventPublisher)
     private readonly events: Pick<EventPublisher, 'publish'>,
+    @Inject(VISIT_EARNINGS) private readonly earnings: VisitEarnings,
   ) {}
 
   async cancel(
@@ -99,6 +106,12 @@ export class VisitBookingCanceller {
           by,
         ),
       );
+    // A late customer cancel refunds nothing: the paid fee is the vendor's (E1, §4.4).
+    const earned =
+      wasBooked && by === 'customer' && refund === 0
+        ? visitFeeEarning(cancelled, paidFeeOf(cancelled))
+        : null;
+    if (earned !== null) await this.earnings.earned(earned);
     if (by === 'vendor') {
       const vendor = (await this.parties.vendorsOf([cancelled.vendorId])).get(
         cancelled.vendorId,

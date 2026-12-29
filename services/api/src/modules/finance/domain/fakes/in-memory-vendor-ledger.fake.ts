@@ -171,7 +171,9 @@ export class InMemoryVendorLedger implements VendorLedgerRepository {
       commission: Money.zero().subtract(
         Money.sum(mine.map((entry) => entry.commission)),
       ),
-      orders: mine.filter((entry) => entry.kind === 'sale').length,
+      orders: mine.filter(
+        (entry) => entry.kind === 'sale' && entry.orderId !== null,
+      ).length,
     });
   }
 
@@ -246,7 +248,9 @@ export class InMemoryVendorLedger implements VendorLedgerRepository {
     }
     return [...groups].map(([key, rows]) => ({
       key,
-      orders: rows.filter((entry) => entry.kind === 'sale').length,
+      orders: rows.filter(
+        (entry) => entry.kind === 'sale' && entry.orderId !== null,
+      ).length,
       sales: Money.sum(rows.map((entry) => entry.sales)),
       commission: Money.zero().subtract(
         Money.sum(rows.map((entry) => entry.commission)),

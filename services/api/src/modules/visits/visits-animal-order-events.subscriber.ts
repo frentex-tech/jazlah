@@ -9,7 +9,7 @@ import { OrderStatusChangedEvent } from '@modules/orders';
 import type { AnimalOrderChange } from './application/animal-order-change.type';
 
 /**
- * Hands a carcass order's slaughter, delivery, collection or cancel to the animal
+ * Hands a carcass order's slaughter, delivery, collection, cancel or return to the animal
  * order-events job (animals.md §2.1), keyed by the order and the status, so a repeated
  * event adds one job; the job follows only the order an animal is scheduled with. Other
  * kinds of order and statuses are ignored.
@@ -29,7 +29,8 @@ export class VisitsAnimalOrderEventsSubscriber {
       (to !== 'preparing' &&
         to !== 'delivered' &&
         to !== 'collected' &&
-        to !== 'cancelled')
+        to !== 'cancelled' &&
+        to !== 'returned')
     )
       return;
     const change: AnimalOrderChange = { orderId: event.orderId, to };

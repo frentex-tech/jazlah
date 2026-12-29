@@ -17,9 +17,10 @@ import {
 } from './reserved-animal.mapper';
 
 /**
- * Which known constraints become which codes. The credit index is hit only by two
- * registrations from one booking racing past `hasLiveCredit`: TRANSACTION_CONFLICT, and
- * the vendor's retry reads the credit as taken (credit 0).
+ * Which known constraints become which codes. The credit index (partial: live rows only)
+ * is hit only by two registrations from one booking racing past `hasTakenCredit`:
+ * TRANSACTION_CONFLICT, and the vendor's retry reads the credit as taken (credit 0). A
+ * cancelled credited animal is outside the index, but `hasTakenCredit` still counts it.
  */
 const CONSTRAINT_CODES = {
   reserved_animals_vendor_id_tag_number_key: ErrorCode.ANIMAL_TAG_TAKEN,
@@ -46,10 +47,10 @@ export class PrismaReservedAnimalsRepository implements ReservedAnimalRepository
     }
   }
 
-  async hasLiveCredit(bookingId: string): Promise<boolean> {
+  async hasTakenCredit(bookingId: string): Promise<boolean> {
     try {
       const found = await this.db.client.reservedAnimal.findFirst({
-        where: { creditedBookingId: bookingId, status: { not: 'cancelled' } },
+        where: { creditedBookingId: bookingId },
         select: { id: true },
       });
       return found !== null;

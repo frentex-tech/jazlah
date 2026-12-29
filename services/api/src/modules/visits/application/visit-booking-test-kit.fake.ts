@@ -12,6 +12,7 @@ import { InMemoryVisitBookingWallet } from '../domain/fakes/in-memory-visit-book
 import { InMemoryVisitBookings } from '../domain/fakes/in-memory-visit-bookings.fake';
 import { InMemoryVisitRefundRequests } from '../domain/fakes/in-memory-visit-refund-requests.fake';
 import { RecordedVisitBookingNotices } from '../domain/fakes/recorded-visit-booking-notices.fake';
+import { RecordedVisitEarnings } from '../domain/fakes/recorded-visit-earnings.fake';
 import { ApplyVisitPaymentStatusUseCase } from './apply-visit-payment-status.use-case';
 import { InMemoryVisitPayments } from './in-memory-visit-payments.fake';
 import { OpenVisitPaymentSessionUseCase } from './open-visit-payment-session.use-case';
@@ -39,6 +40,7 @@ export function visitBookingTestKit<P extends PaymentProvider>(provider: P) {
   const refunds = new InMemoryVisitRefundRequests();
   const audit = new InMemoryAuditLog();
   const animals = new InMemoryReservedAnimals();
+  const earnings = new RecordedVisitEarnings();
   const config = {
     activeProvider: 'fake',
     deploymentEnv: 'development',
@@ -65,6 +67,7 @@ export function visitBookingTestKit<P extends PaymentProvider>(provider: P) {
     parties,
     notices,
     events,
+    earnings,
   );
   const views = new VisitBookingViews(
     parties,
@@ -104,6 +107,7 @@ export function visitBookingTestKit<P extends PaymentProvider>(provider: P) {
     refunds,
     audit,
     animals,
+    earnings,
     provider,
     providers,
     config,

@@ -21,6 +21,11 @@ import {
   RESERVED_ANIMALS,
   type ReservedAnimalRepository,
 } from '../domain/ports/reserved-animal-repository.port';
+import {
+  VISIT_EARNINGS,
+  type VisitEarnings,
+} from '../domain/ports/visit-earnings.port';
+import { cancelledAnimalEarnings } from '../domain/visit-earnings-of';
 import { ReservedAnimalStateMachine } from '../domain/reserved-animal.state-machine';
 import { cancelOpenAnimalDepositPayments } from './cancel-open-animal-deposit-payments';
 
@@ -31,7 +36,8 @@ const BATCH = 100;
  * The deposit pay window (animals.md §7), run every minute; nothing while `visits` is off.
  * 1. Each `reserved` animal past `depositDueAt`, in its own transaction under its lock:
  *    `cancelled` (`deposit_expired`, `expireDeposit`), its open payment attempts cancelled
- *    (a capture landing later is refunded whole), `animal_deposit_expired`. Rechecked
+ *    (a capture landing later is refunded whole), `animal_deposit_expired`, E2 for a credit
+ *    it took (visits.md §4.4). Rechecked
  *    under the lock, so a rerun or a payment in between changes nothing.
  * 2. Each `reserved` animal within the lead (`depositDueSoonLead(depositPayHours)`) of
  *    `depositDueAt`: `animal_deposit_due_soon` once, claimed by a conditional update of
@@ -60,6 +66,7 @@ export class ExpireAnimalDepositsUseCase {
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(VISIT_EARNINGS) private readonly earnings: VisitEarnings,
   ) {}
 
   async execute(signal?: AbortSignal): Promise<void> {
@@ -80,6 +87,8 @@ export class ExpireAnimalDepositsUseCase {
         );
         await cancelOpenAnimalDepositPayments(this.payments, id);
         await this.notices.depositExpired(expired);
+        for (const entry of cancelledAnimalEarnings(expired))
+          await this.earnings.earned(entry);
       });
     }
     const payHours = await this.settings.depositPayHours();

@@ -65,14 +65,14 @@ model VendorLedgerEntry {
   id                    String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   accountId             String                @map("account_id") @db.Uuid
   kind                  VendorLedgerEntryKind
-  /// What caused it: `order-sale` (the order id), `order-refund` (the refund id), `payout`, `adjustment`.
+  /// What caused it: `order-sale` (the order id), `order-refund` (the refund id), `payout`, `adjustment`, and the visit earnings `visit-fee` (the booking id), `visit-fee-credit`, `animal-deposit` (the animal id).
   referenceType         String                @map("reference_type")
   referenceId           String                @map("reference_id")
-  /// Null for a payout or an adjustment: the order of a sale or a refund.
+  /// Null for a payout, an adjustment or a visit earning: the order of an order sale or a refund.
   orderId               String?               @map("order_id") @db.Uuid
   /// Null without an order: its number when recorded.
   orderNumber           String?               @map("order_number")
-  /// Null for a sale: the payout number, or the refund's reason.
+  /// Null for an order sale: the payout number, the refund's reason, or a visit earning's `VS-`/`AN-` number.
   reference             String?
   /// Sales net of VAT it records: positive for a sale, negative for a refund, 0 otherwise.
   salesHalalas          BigInt                @map("sales_halalas")

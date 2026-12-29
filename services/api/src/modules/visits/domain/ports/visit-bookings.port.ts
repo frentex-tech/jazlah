@@ -61,6 +61,11 @@ export interface VisitBookingRepository {
   bookedStartingBetween(from: Date, to: Date): Promise<string[]>;
   /** Ids of `checked_in` bookings before `checkedInBefore`, and `booked` ones up to `bookedUpTo` (days). */
   toClose(checkedInBefore: string, bookedUpTo: string): Promise<string[]>;
+  /**
+   * Ids of `completed` credit-on bookings with a paid, unrefunded fee above 0, completed
+   * after `completedAfter` and up to `completedUpTo`, that no animal took the credit of.
+   */
+  creditLapsed(completedAfter: Date, completedUpTo: Date): Promise<string[]>;
 }
 
 export const VISIT_BOOKINGS = Symbol('VISIT_BOOKINGS');

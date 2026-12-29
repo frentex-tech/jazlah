@@ -87,14 +87,30 @@ describe('visit booking rules', () => {
       feePaidAt: now,
       refundStatus: null,
       status: 'checked_in',
+      completedAt: null,
     } as const;
-    expect(visitBookingFeeCredit(visit)).toBe(5_000);
-    expect(visitBookingFeeCredit({ ...visit, status: 'booked' })).toBe(0);
-    expect(visitBookingFeeCredit({ ...visit, feeCreditAvailable: false })).toBe(
-      0,
-    );
-    expect(visitBookingFeeCredit({ ...visit, refundStatus: 'pending' })).toBe(
-      0,
-    );
+    expect(visitBookingFeeCredit(visit, now)).toBe(5_000);
+    expect(visitBookingFeeCredit({ ...visit, status: 'booked' }, now)).toBe(0);
+    expect(
+      visitBookingFeeCredit({ ...visit, feeCreditAvailable: false }, now),
+    ).toBe(0);
+    expect(
+      visitBookingFeeCredit({ ...visit, refundStatus: 'pending' }, now),
+    ).toBe(0);
+  });
+
+  it('ends the credit exactly 7 days after completion', () => {
+    const week = 7 * 24 * 3_600_000;
+    const completed = {
+      feeCreditAvailable: true,
+      feeHalalas: 5_000,
+      feePaidAt: now,
+      refundStatus: null,
+      status: 'completed',
+      completedAt: now,
+    } as const;
+    const at = (ms: number) => new Date(now.getTime() + ms);
+    expect(visitBookingFeeCredit(completed, at(week - 1))).toBe(5_000);
+    expect(visitBookingFeeCredit(completed, at(week))).toBe(0);
   });
 });

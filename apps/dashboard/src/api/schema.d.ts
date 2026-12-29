@@ -15571,7 +15571,7 @@ export interface components {
              */
             id: string;
             /**
-             * @description `sale`: a delivered or collected order; `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
+             * @description `sale`: a delivered or collected order, or a visit earning (a visit fee, a lapsed fee credit or a forfeited animal deposit; no order); `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
              * @example sale
              * @enum {string}
              */
@@ -15588,7 +15588,7 @@ export interface components {
              */
             orderNumber: string | null;
             /**
-             * @description What else it refers to: the payout number of a payout, the reason of a refund (a complaint `C-2031`, or a cancel note); null for a sale.
+             * @description What else it refers to: the payout number of a payout, the reason of a refund (a complaint `C-2031`, or a cancel note), the booking `VS-1001` or animal `AN-000123` of a visit earning; null for an order sale.
              * @example P-0318
              */
             reference: string | null;

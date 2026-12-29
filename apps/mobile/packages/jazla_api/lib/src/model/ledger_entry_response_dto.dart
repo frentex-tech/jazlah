@@ -54,7 +54,7 @@ class LedgerEntryResponseDto {
 
 
 
-      /// `sale`: a delivered or collected order; `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
+      /// `sale`: a delivered or collected order, or a visit earning (a visit fee, a lapsed fee credit or a forfeited animal deposit; no order); `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
   @JsonKey(
     
     name: r'kind',
@@ -94,7 +94,7 @@ class LedgerEntryResponseDto {
 
 
 
-      /// What else it refers to: the payout number of a payout, the reason of a refund (a complaint `C-2031`, or a cancel note); null for a sale.
+      /// What else it refers to: the payout number of a payout, the reason of a refund (a complaint `C-2031`, or a cancel note), the booking `VS-1001` or animal `AN-000123` of a visit earning; null for an order sale.
   @JsonKey(
     
     name: r'reference',
@@ -226,21 +226,21 @@ class LedgerEntryResponseDto {
 
 }
 
-/// `sale`: a delivered or collected order; `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
+/// `sale`: a delivered or collected order, or a visit earning (a visit fee, a lapsed fee credit or a forfeited animal deposit; no order); `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
 enum LedgerEntryResponseDtoKindEnum {
-    /// `sale`: a delivered or collected order; `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
+    /// `sale`: a delivered or collected order, or a visit earning (a visit fee, a lapsed fee credit or a forfeited animal deposit; no order); `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
 @JsonValue(r'sale')
 sale(r'sale'),
-    /// `sale`: a delivered or collected order; `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
+    /// `sale`: a delivered or collected order, or a visit earning (a visit fee, a lapsed fee credit or a forfeited animal deposit; no order); `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
 @JsonValue(r'refund')
 refund(r'refund'),
-    /// `sale`: a delivered or collected order; `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
+    /// `sale`: a delivered or collected order, or a visit earning (a visit fee, a lapsed fee credit or a forfeited animal deposit; no order); `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
 @JsonValue(r'payout')
 payout(r'payout'),
-    /// `sale`: a delivered or collected order; `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
+    /// `sale`: a delivered or collected order, or a visit earning (a visit fee, a lapsed fee credit or a forfeited animal deposit; no order); `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
 @JsonValue(r'adjustment')
 adjustment(r'adjustment'),
-    /// `sale`: a delivered or collected order; `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
+    /// `sale`: a delivered or collected order, or a visit earning (a visit fee, a lapsed fee credit or a forfeited animal deposit; no order); `refund`: a refund after delivery; `payout`: a transfer to the store; `adjustment`: an admin correction.
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

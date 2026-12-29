@@ -42,11 +42,9 @@ export class InMemoryReservedAnimals implements ReservedAnimalRepository {
     return Promise.resolve(stored);
   }
 
-  hasLiveCredit(bookingId: string): Promise<boolean> {
+  hasTakenCredit(bookingId: string): Promise<boolean> {
     return Promise.resolve(
-      this.animals.some(
-        (a) => a.creditedBookingId === bookingId && a.status !== 'cancelled',
-      ),
+      this.animals.some((a) => a.creditedBookingId === bookingId),
     );
   }
 

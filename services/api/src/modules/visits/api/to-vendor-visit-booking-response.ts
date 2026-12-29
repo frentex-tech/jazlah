@@ -11,7 +11,7 @@ export function toVendorVisitBookingResponse(
 ): VendorVisitBookingResponseDto {
   const { booking, customer, moment } = view;
   return {
-    ...toVisitBookingFieldsResponse(booking),
+    ...toVisitBookingFieldsResponse(booking, moment.now),
     customer: customer ?? { id: booking.userId, name: null, phone: null },
     feePaid: booking.feePaidAt !== null,
     allowedActions: visitBookingVendorActions(booking, moment),

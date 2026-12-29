@@ -203,6 +203,25 @@ export class InMemoryVisitBookings implements VisitBookingRepository {
         .map((row) => row.id),
     );
   }
+
+  /** Leaves the animals check to the caller (the use case asks `hasTakenCredit`). */
+  creditLapsed(completedAfter: Date, completedUpTo: Date): Promise<string[]> {
+    return Promise.resolve(
+      this.rows
+        .filter(
+          (row) =>
+            row.status === 'completed' &&
+            row.feeCreditAvailable &&
+            row.feeHalalas > 0 &&
+            row.feePaidAt !== null &&
+            row.refundStatus === null &&
+            row.completedAt !== null &&
+            row.completedAt > completedAfter &&
+            row.completedAt <= completedUpTo,
+        )
+        .map((row) => row.id),
+    );
+  }
 }
 
 // shortcut: the first page only (cursors are the Prisma repository's, covered by e2e).

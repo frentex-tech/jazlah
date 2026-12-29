@@ -31,9 +31,14 @@ import {
   type VisitBookingReader,
 } from '../domain/ports/visit-booking-reader.port';
 import {
+  VISIT_EARNINGS,
+  type VisitEarnings,
+} from '../domain/ports/visit-earnings.port';
+import {
   VISIT_SCHEDULE,
   type VisitSchedule,
 } from '../domain/ports/visit-schedule.port';
+import { visitFeeEarning } from '../domain/visit-earnings-of';
 import { assertVisitsEnabled } from './assert-visits-enabled';
 import type { RegisterReservedAnimalCommand } from './register-reserved-animal-command.type';
 import { loadOneAnimalView } from './load-one-animal-view';
@@ -45,8 +50,10 @@ import type { ReservedAnimalView } from './reserved-animal-view.type';
  * §4.1). NOT_FOUND for another vendor's booking or a product/size that isn't the vendor's
  * active carcass product; VISIT_ACTION_NOT_ALLOWED for another booking status;
  * MEDIA_NOT_FOUND for a photo that isn't the staff user's ready `visits.animal-photo`
- * upload; ANIMAL_DEPOSIT_TOO_HIGH, ANIMAL_TAG_TAKEN. The first live animal of a booking
- * takes its fee credit; the customer's notice is written in the same transaction.
+ * upload; ANIMAL_DEPOSIT_TOO_HIGH, ANIMAL_TAG_TAKEN. The first animal of a booking
+ * takes its fee credit (once, even if that animal is cancelled later); the customer's
+ * notice and, when the credit is under the fee, E1 for the rest (visits.md §4.4) are
+ * written in the same transaction.
  */
 @Injectable()
 export class RegisterReservedAnimalUseCase {
@@ -61,7 +68,7 @@ export class RegisterReservedAnimalUseCase {
     @Inject(RESERVED_ANIMALS)
     private readonly animals: Pick<
       ReservedAnimalRepository,
-      'create' | 'hasLiveCredit'
+      'create' | 'hasTakenCredit'
     >,
     @Inject(ANIMAL_NOTICES)
     private readonly notices: Pick<AnimalNotices, 'registered'>,
@@ -72,6 +79,8 @@ export class RegisterReservedAnimalUseCase {
     private readonly views: Pick<ReservedAnimalViewLoader, 'load'>,
     @Inject(VISIT_SCHEDULE)
     private readonly schedule: Pick<VisitSchedule, 'vendor'>,
+    @Inject(VISIT_EARNINGS)
+    private readonly earnings: VisitEarnings,
   ) {}
 
   async execute(
@@ -99,7 +108,13 @@ export class RegisterReservedAnimalUseCase {
     const now = this.clock.now();
 
     const animal = await this.transactions.run(async () => {
-      const creditTaken = await this.animals.hasLiveCredit(booking.id);
+      // Locked so the credit is read once against the lapse sweep (visits.md §4.4).
+      const locked = await this.bookings.lockForVendor(
+        booking.id,
+        input.vendorId,
+      );
+      if (locked === null) throw new AppError(ErrorCode.NOT_FOUND);
+      const creditTaken = await this.animals.hasTakenCredit(booking.id);
       const created = await this.animals.create(
         ReservedAnimalStateMachine.register(
           {
@@ -116,13 +131,18 @@ export class RegisterReservedAnimalUseCase {
             deposit: Money.of(input.depositHalalas),
             bookingFeeCredit: creditTaken
               ? Money.zero()
-              : Money.of(booking.feeCreditHalalas),
+              : Money.of(locked.feeCreditHalalas),
             depositPayHours,
           },
           now,
         ),
       );
       await this.notices.registered(created);
+      // The credit taken stays on the animal; the rest of the paid fee is the vendor's now (E1).
+      const credit = created.visitFeeCredit.halalas;
+      const earned =
+        credit > 0 ? visitFeeEarning(locked, locked.feeHalalas - credit) : null;
+      if (earned !== null) await this.earnings.earned(earned);
       return created;
     });
     return loadOneAnimalView(this.views, animal, 'vendor');

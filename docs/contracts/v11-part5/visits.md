@@ -201,7 +201,7 @@ Fields:
 - `feeCreditHalalas` is what the animal price may take off (§4.3). It is `feeHalalas` when all three hold, else 0:
   - `feeCreditAvailable` is true;
   - the fee was paid (card capture or wallet) and not refunded;
-  - the status is `checked_in` or `completed` (the statuses an animal can be registered from).
+  - the status is `checked_in`, or `completed` less than 7 days ago (`now < completedAt + 7 days`; then 0).
 - `paidWith` is `mada`, `card` or `wallet` once the fee is paid, else `null` (free, or not paid yet). `feePaidAt` is when it was paid.
 - `payment` is the latest **online** attempt in the existing `PaymentResponseDto` shape (unchanged). It is `null` for a free booking and for a wallet booking (D8). While `pending_payment`, `payment.nextAction.redirectUrl` opens the hosted page.
 - `paymentExpiresAt` is set only while `pending_payment`.
@@ -332,8 +332,8 @@ How a refund is stored and retried:
 ### 4.3 Fee credit (for #167)
 
 - While `feeCreditHalalas > 0`, the animal registered from this booking takes it off its price, **once** (playbook §3). The order total is `agreed − deposit − credit`.
-- The "once" mark is on the animal side (#167, JAZ-API-2). A booking has at most one credited animal.
-- After check-in the fee can't be refunded: the vendor can cancel only a `booked` booking, and there is no admin refund in this part. `feeCreditHalalas` is above 0 only from `checked_in` on (§3.4), so it never drops once an animal can be registered, and an animal that took the credit keeps it.
+- The "once" mark is on the animal side (#167, JAZ-API-2). A booking has at most one credited animal, ever (#170).
+- After check-in the fee can't be refunded: the vendor can cancel only a `booked` booking, and there is no admin refund in this part. `feeCreditHalalas` is above 0 only from `checked_in` on (§3.4), until 7 days after `completedAt` (#170, §4.4). An animal that took the credit keeps it, and once any animal took it (even one cancelled since) no other animal gets it.
 
 Worked example (the full chain is in `animals.md`):
 
@@ -364,7 +364,24 @@ The visit fee takes the vendor's normal commission rate. This module records onl
 | cancelled with no refund (customer, less than 24 h) | at the cancel |
 | refunded in full | never |
 
-The exact entries are agreed with JAZ-API-3 in `#170`. This file fixes only the timing.
+#### Ledger entries (#170, the manager's decision 2026-12-29)
+
+No migration: every entry is kind `sale` in the vendor ledger, told apart by `reference_type`, and written once per (`reference_type`, `reference_id`). Each is the VAT-inclusive amount at the vendor's commission rate when it is written (sales without VAT, commission negative), sent by visits on the outbox topic `finance.visit-earnings` in the same transaction as the change.
+
+| Entry | `reference_type` / id | Amount | Written |
+|---|---|---|---|
+| E1 | `visit-fee` / booking | the fee | per the timing table above. When an animal takes credit c, E1 is `fee − c`, written then, only if above 0 (the A1 cap can make c smaller than the fee) |
+| E2 | `visit-fee-credit` / animal | the animal's credit c | when an animal that took credit is cancelled (the credit lapses), or when its order is cancelled or returned after slaughter |
+| E3 | `animal-deposit` / animal | the deposit | when the customer cancels after paying it (forfeited), or when its order is cancelled or returned after slaughter. A vendor cancel writes nothing (full refund) |
+| E4 | `order-sale` / order | the order's full subtotal | as any order, when delivered. The deposit and the credit are inside it, so each is counted once. A cancelled or returned order writes none: after slaughter, E2 and E3 are written instead |
+
+So for a credited animal the vendor earns `(fee − c) + subtotal`: what the customer paid (fee, then agreed − c across deposit and order).
+
+- The credit is usable **once**: an animal that took it counts even after it is cancelled, and no other animal of the booking gets it.
+- `feeCreditHalalas` is 0 once `now ≥ completedAt + 7 days`. The completion job then writes E1 for the full fee of a credit-on booking whose credit no animal took.
+- **After slaughter** (the manager's decision 2026-12-29): the animal was slaughtered for the customer, so the vendor keeps the deposit and the credit when the order is then cancelled (admin) or returned (failed delivery). The order's refund covers only what was paid on the order. If an admin cancel after slaughter was the vendor's fault, any compensation to the customer is a manual admin decision, outside #170.
+- Nothing earned is refunded later: every refund here (cancel ≥ 24 h, vendor cancel, a late capture, a vendor animal cancel) happens in a state with no entry, and the earning states are final.
+- The VAT report and ZATCA don't include E1–E3 yet: #1055, before the `visits` flag goes on.
 
 ## 5. Endpoints
 
