@@ -236,14 +236,18 @@ const ORDER_KEYS_1_0 = [
   'vendor',
   'window',
 ];
-/** `adha` (#131), `cookingJob` (#127), and the occasion money fields (#122): null or 0 for an order with no occasion, cash the order's own amount. */
+/** `adha` (#131), `cookingJob` (#127), the occasion money fields (#122) and the reserved-animal fields (#167): null or 0 (`source` `cart`) for an order with no occasion or animal, cash the order's own amount. */
 const ORDER_ADDITIVE = [
   'adha',
   'cashToCollectHalalas',
   'cookingJob',
+  'depositHalalas',
   'occasionRequestId',
   'paidHalalas',
+  'reservedAnimalId',
   'serviceFeeHalalas',
+  'source',
+  'visitFeeCreditHalalas',
 ];
 
 const SEASON_TABLES = [

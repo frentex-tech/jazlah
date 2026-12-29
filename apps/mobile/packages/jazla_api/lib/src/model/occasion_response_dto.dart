@@ -13,6 +13,7 @@ import 'package:jazla_api/src/model/occasion_request_status.dart';
 import 'package:jazla_api/src/model/occasion_fulfilment.dart';
 import 'package:jazla_api/src/model/time_window_dto.dart';
 import 'package:jazla_api/src/model/occasion_payment_part_status.dart';
+import 'package:jazla_api/src/model/occasion_linked_animal_response_dto.dart';
 import 'package:jazla_api/src/model/occasion_breakdown_entry_response_dto.dart';
 import 'package:jazla_api/src/model/occasion_address_response_dto.dart';
 import 'package:jazla_api/src/model/occasion_quote_response_dto.dart';
@@ -94,6 +95,14 @@ class OccasionResponseDto {
     required  this.depositHalalas,
 
     required  this.balanceHalalas,
+
+     this.linkedAnimal,
+
+     this.prepaidHalalas,
+
+     this.depositDueHalalas,
+
+     this.balanceDueHalalas,
 
     required  this.balanceOpensAt,
 
@@ -510,6 +519,58 @@ class OccasionResponseDto {
 
 
 
+      /// The reserved animal linked to the request (animals.md §4.4); null without one. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'linkedAnimal',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final OccasionLinkedAnimalResponseDto? linkedAnimal;
+
+
+
+      /// Already paid toward the occasion by the linked animal (its deposit + visit-fee credit), halalas; 0 without one. Comes off the deposit first, then the balance. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'prepaidHalalas',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? prepaidHalalas;
+
+
+
+      /// The deposit still to pay: `depositHalalas` less `prepaidHalalas`, never below 0, halalas; null until quoted. Equal to `depositHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'depositDueHalalas',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? depositDueHalalas;
+
+
+
+      /// The balance still to pay: `balanceHalalas` less what `prepaidHalalas` leaves after the deposit, never below 0, halalas; null until quoted. Equal to `balanceHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'balanceDueHalalas',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? balanceDueHalalas;
+
+
+
       /// When the balance can first be paid: the deposit’s capture (UTC); null before.
   @JsonKey(
     
@@ -767,6 +828,10 @@ class OccasionResponseDto {
       other.depositPct == depositPct &&
       other.depositHalalas == depositHalalas &&
       other.balanceHalalas == balanceHalalas &&
+      other.linkedAnimal == linkedAnimal &&
+      other.prepaidHalalas == prepaidHalalas &&
+      other.depositDueHalalas == depositDueHalalas &&
+      other.balanceDueHalalas == balanceDueHalalas &&
       other.balanceOpensAt == balanceOpensAt &&
       other.balanceDueAt == balanceDueAt &&
       other.balanceMethod == balanceMethod &&
@@ -816,6 +881,10 @@ class OccasionResponseDto {
         (depositPct == null ? 0 : depositPct.hashCode) +
         (depositHalalas == null ? 0 : depositHalalas.hashCode) +
         (balanceHalalas == null ? 0 : balanceHalalas.hashCode) +
+        (linkedAnimal == null ? 0 : linkedAnimal.hashCode) +
+        prepaidHalalas.hashCode +
+        (depositDueHalalas == null ? 0 : depositDueHalalas.hashCode) +
+        (balanceDueHalalas == null ? 0 : balanceDueHalalas.hashCode) +
         (balanceOpensAt == null ? 0 : balanceOpensAt.hashCode) +
         (balanceDueAt == null ? 0 : balanceDueAt.hashCode) +
         (balanceMethod == null ? 0 : balanceMethod.hashCode) +

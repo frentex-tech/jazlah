@@ -8,9 +8,11 @@ import {
   type PaymentWebhookHeaders,
 } from '@integrations/payments';
 import {
+  ANIMAL_PAYMENT_STATUS,
   CHARITY_PAYMENT_STATUS,
   PAYMENT_REPOSITORY,
   VISIT_PAYMENT_STATUS,
+  type AnimalPaymentStatus,
   type CharityPaymentStatus,
   type PaymentRepository,
   type VisitPaymentStatus,
@@ -32,6 +34,8 @@ export class ReceivePaymentWebhookUseCase {
     private readonly apply: ApplyPaymentStatusUseCase,
     @Inject(CHARITY_PAYMENT_STATUS)
     private readonly applyCharity: CharityPaymentStatus,
+    @Inject(ANIMAL_PAYMENT_STATUS)
+    private readonly applyAnimal: AnimalPaymentStatus,
     @Inject(VISIT_PAYMENT_STATUS)
     private readonly applyVisit: VisitPaymentStatus,
   ) {}
@@ -106,6 +110,8 @@ export class ReceivePaymentWebhookUseCase {
     }
     if (payment.charityContributionId !== null)
       await this.applyCharity.execute(payment, verified, event);
+    else if (payment.reservedAnimalId !== undefined)
+      await this.applyAnimal.execute(payment, verified, event);
     else if (payment.visitBookingId !== undefined)
       await this.applyVisit.execute(payment, verified, event);
     else await this.apply.execute(payment, verified, event);

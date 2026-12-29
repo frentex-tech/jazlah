@@ -1,5 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { PaymentResponseDto } from '@modules/payments';
+import { VisitBookingAnimalResponseDto } from './visit-booking-animal-response.dto';
 import { VisitBookingFieldsResponseDto } from './visit-booking-fields-response.dto';
 import { VisitBookingVendorResponseDto } from './visit-booking-vendor-response.dto';
 import { VisitFarmResponseDto } from './visit-farm-response.dto';
@@ -52,4 +53,11 @@ export class VisitBookingResponseDto extends VisitBookingFieldsResponseDto {
     description: 'What the customer can do now.',
   })
   allowedActions!: ('pay' | 'cancel')[];
+
+  @ApiPropertyOptional({
+    type: [VisitBookingAnimalResponseDto],
+    description:
+      'The animals registered from this booking, oldest first, cancelled ones included; `[]` before any. Always sent on the booking detail; absent in list rows. Optional in the schema only so clients built before it still compile.',
+  })
+  animals?: VisitBookingAnimalResponseDto[];
 }

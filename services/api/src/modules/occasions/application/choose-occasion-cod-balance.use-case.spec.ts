@@ -14,6 +14,7 @@ function setUp() {
     kit.transactions,
     kit.clock,
     kit.payments,
+    kit.linkedAnimals,
   );
   const paid = async () => {
     kit.orders.states.set('order-1', {

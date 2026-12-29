@@ -127,6 +127,16 @@ VendorVisitBookingResponseDto _$VendorVisitBookingResponseDtoFromJson(
           .map((e) => $enumDecode(_$VisitBookingVendorActionEnumMap, e))
           .toList(),
     ),
+    animals: $checkedConvert(
+      'animals',
+      (v) => (v as List<dynamic>?)
+          ?.map(
+            (e) => VisitBookingAnimalResponseDto.fromJson(
+              e as Map<String, dynamic>,
+            ),
+          )
+          .toList(),
+    ),
   );
   return val;
 });
@@ -168,6 +178,7 @@ Map<String, dynamic> _$VendorVisitBookingResponseDtoToJson(
   'allowedActions': instance.allowedActions
       .map((e) => _$VisitBookingVendorActionEnumMap[e]!)
       .toList(),
+  'animals': ?instance.animals?.map((e) => e.toJson()).toList(),
 };
 
 const _$VisitBookingStatusEnumMap = {

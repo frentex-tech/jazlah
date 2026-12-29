@@ -96,6 +96,8 @@ model Media {
   feedSellerDocuments        FeedSellerApplication[]     @relation("FeedSellerDocument")
   feedListingImages          FeedListingImage[]          @relation("FeedListingImage")
 
+  reservedAnimals ReservedAnimal[]
+
   @@unique([bucket, objectKey], map: "media_bucket_object_key_key")
   @@index([status, expiresAt])
   @@index([ownerId])

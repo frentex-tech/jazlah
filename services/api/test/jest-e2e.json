@@ -44,7 +44,8 @@
     "<rootDir>/order-money-regression\\.e2e-spec\\.ts$",
     "<rootDir>/wallet-tender\\.e2e-spec\\.ts$",
     "<rootDir>/visits-bookings\\.e2e-spec\\.ts$",
-    "<rootDir>/visits-schedule\\.e2e-spec\\.ts$"
+    "<rootDir>/visits-schedule\\.e2e-spec\\.ts$",
+    "<rootDir>/visits-animals\\.e2e-spec\\.ts$"
   ],
   "testTimeout": 30000,
   "transform": {

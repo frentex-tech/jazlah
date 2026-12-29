@@ -216,7 +216,7 @@ export class AdminOccasionsController {
     operationId: 'adminQuoteOccasion',
     summary: 'Quote an occasion request',
     description:
-      'Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). The customer is notified; audited.',
+      'Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). OCCASION_QUOTE_ANIMAL_MISSING when a linked animal (`linkedAnimal`) is not one line of its product and size, quantity 1, at its agreed price. The customer is notified; audited.',
   })
   @ApiOkResponse({
     type: AdminOccasionResponseDto,
@@ -227,6 +227,7 @@ export class AdminOccasionsController {
     ErrorCode.NOT_FOUND,
     ErrorCode.QUOTE_NOT_ALLOWED,
     ErrorCode.OCCASION_COOKING_MIXED,
+    ErrorCode.OCCASION_QUOTE_ANIMAL_MISSING,
     ErrorCode.FEATURE_DISABLED,
     ErrorCode.TRANSACTION_CONFLICT,
     ErrorCode.SERVICE_UNAVAILABLE,

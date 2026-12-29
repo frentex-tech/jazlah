@@ -1,3 +1,4 @@
+import { linkedAnimal } from '../domain/fakes/linked-animal.fake';
 import { FollowOccasionOrderUseCase } from './follow-occasion-order.use-case';
 import { occasionTestKit } from './occasion-test-kit.fake';
 
@@ -24,11 +25,40 @@ function followKit() {
     kit.idempotency,
     kit.clock,
     kit.orders,
+    kit.linkedAnimals,
   );
   return { ...kit, useCase };
 }
 
 describe('FollowOccasionOrderUseCase', () => {
+  it('gives a linked animal back once when the order is cancelled, twice (C10)', async () => {
+    const { useCase, seed, linkedAnimals } = followKit();
+    const request = await seed({ status: 'deposit_paid', orderId: 'order-1' });
+    linkedAnimals.animals.set(request.id, linkedAnimal(50_000, 5_000));
+    const change = {
+      orderId: 'order-1',
+      from: 'new',
+      to: 'cancelled',
+      actorType: 'admin',
+    } as const;
+    await useCase.execute(change);
+    await useCase.execute(change);
+    expect(linkedAnimals.released).toEqual([request.id]);
+  });
+
+  it('keeps a linked animal on delivery', async () => {
+    const { useCase, seed, linkedAnimals } = followKit();
+    const request = await seed({ status: 'scheduled', orderId: 'order-1' });
+    linkedAnimals.animals.set(request.id, linkedAnimal(50_000, 5_000));
+    await useCase.execute({
+      orderId: 'order-1',
+      from: 'out_for_delivery',
+      to: 'delivered',
+      actorType: 'vendor',
+    });
+    expect(linkedAnimals.released).toEqual([]);
+  });
+
   it('cancels the request and gives its carcasses back once when its order is cancelled before preparing', async () => {
     const { useCase, seed, requests, bookings } = followKit();
     const request = await seed({ status: 'deposit_paid', orderId: 'order-1' });

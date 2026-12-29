@@ -52,6 +52,8 @@ model Payment {
   charityContributionId String?              @map("charity_contribution_id") @db.Uuid
   /// Null unless the payment is a visit fee (purpose `visit_fee`, VIS-API-1).
   visitBookingId        String?              @map("visit_booking_id") @db.Uuid
+  /// Null unless the payment is a reserved animal's deposit (`animal_deposit`).
+  reservedAnimalId      String?              @map("reserved_animal_id") @db.Uuid
   provider              PaymentProviderName
   method                OnlinePaymentMethod
   amountHalalas         BigInt               @map("amount_halalas")
@@ -69,6 +71,7 @@ model Payment {
   order                 Order?               @relation(fields: [orderId], references: [id], onDelete: Restrict)
   charityContribution   CharityContribution? @relation(fields: [charityContributionId], references: [id], onDelete: Restrict)
   visitBooking          VisitBooking?        @relation(fields: [visitBookingId], references: [id], onDelete: Restrict)
+  reservedAnimal        ReservedAnimal?      @relation(fields: [reservedAnimalId], references: [id], onDelete: Restrict)
   events                PaymentEvent[]
   refund                Refund?
   ledgerEntries         PaymentLedgerEntry[]
@@ -78,6 +81,7 @@ model Payment {
   @@index([orderId, createdAt(sort: Desc), id(sort: Desc)], map: "payments_order_id_created_at_id_idx")
   @@index([charityContributionId], map: "payments_charity_contribution_id_idx")
   @@index([visitBookingId], map: "payments_visit_booking_id_idx")
+  @@index([reservedAnimalId], map: "payments_reserved_animal_id_idx")
   @@map("payments")
 }
 

@@ -22,7 +22,7 @@ import type { VisitBooking } from '../domain/visit-booking.type';
 import { ApplyVisitPaymentStatusUseCase } from './apply-visit-payment-status.use-case';
 import { OpenVisitPaymentSessionUseCase } from './open-visit-payment-session.use-case';
 import type { PayVisitBookingCommand } from './pay-visit-booking-command.type';
-import type { VisitBookingView } from './visit-booking-view.type';
+import type { VisitBookingDetailView } from './visit-booking-detail-view.type';
 import { VisitBookingBooker } from './visit-booking-booker';
 import { VisitBookingViews } from './visit-booking-views';
 import { visitPaymentMethodOf } from './visit-payment-method-of';
@@ -80,7 +80,7 @@ export class PayVisitBookingUseCase {
   async execute(
     command: PayVisitBookingCommand,
     lang: Language,
-  ): Promise<VisitBookingView> {
+  ): Promise<VisitBookingDetailView> {
     const known = await this.bookings.find(command.bookingId);
     if (known === null || known.userId !== command.userId)
       throw new AppError(ErrorCode.NOT_FOUND);

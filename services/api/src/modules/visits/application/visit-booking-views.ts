@@ -4,10 +4,15 @@ import type { PaymentsConfig } from '@config/payments-config.type';
 import { paymentsConfig } from '@config/payments.config';
 import { PAYMENT_REPOSITORY, type PaymentRepository } from '@modules/payments';
 import {
+  RESERVED_ANIMALS,
+  type ReservedAnimalRepository,
+} from '../domain/ports/reserved-animal-repository.port';
+import {
   VISIT_BOOKING_PARTIES,
   type VisitBookingParties,
 } from '../domain/ports/visit-booking-parties.port';
 import type { VisitBooking } from '../domain/visit-booking.type';
+import type { VisitBookingDetailView } from './visit-booking-detail-view.type';
 import type { VisitBookingView } from './visit-booking-view.type';
 import { visitBookingMomentOf } from './visit-booking-moment-of';
 import type { VisitPaymentView } from './visit-payment-view.type';
@@ -27,6 +32,8 @@ export class VisitBookingViews {
     private readonly payments: Pick<PaymentRepository, 'listOfVisitBooking'>,
     @Inject(paymentsConfig.KEY) private readonly config: PaymentsConfig,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(RESERVED_ANIMALS)
+    private readonly animals: Pick<ReservedAnimalRepository, 'listForBooking'>,
   ) {}
 
   async load(bookings: readonly VisitBooking[]): Promise<VisitBookingView[]> {
@@ -56,9 +63,13 @@ export class VisitBookingViews {
     });
   }
 
-  async one(booking: VisitBooking): Promise<VisitBookingView> {
-    const [view] = await this.load([booking]);
-    return view;
+  /** The detail, with the booking's animals (animals.md §4.5); lists use `load`, without them. */
+  async one(booking: VisitBooking): Promise<VisitBookingDetailView> {
+    const [[view], animals] = await Promise.all([
+      this.load([booking]),
+      this.animals.listForBooking(booking.id),
+    ]);
+    return { ...view, animals };
   }
 
   private nextAction(

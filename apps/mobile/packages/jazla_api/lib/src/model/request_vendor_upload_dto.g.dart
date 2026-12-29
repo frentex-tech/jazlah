@@ -42,6 +42,8 @@ const _$RequestVendorUploadDtoPurposeEnumEnumMap = {
   RequestVendorUploadDtoPurposeEnum.freshnessPeriodMedia: 'freshness.media',
   RequestVendorUploadDtoPurposeEnum.freshnessPeriodVetStamp:
       'freshness.vet-stamp',
+  RequestVendorUploadDtoPurposeEnum.visitsPeriodAnimalPhoto:
+      'visits.animal-photo',
   RequestVendorUploadDtoPurposeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

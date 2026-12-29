@@ -5,6 +5,10 @@ import { CLOCK, type Clock } from '@common/time/clock.port';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { parseOccasionNumber } from '../domain/parse-occasion-number';
 import {
+  OCCASION_ANIMAL_RELEASE,
+  type OccasionAnimalRelease,
+} from '../domain/ports/occasion-animal-release.port';
+import {
   OCCASION_ORDERS,
   type OccasionOrders,
 } from '../domain/ports/occasion-orders.port';
@@ -53,6 +57,8 @@ export class ListAdminOccasionsUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(OCCASION_ORDERS)
     private readonly orders: Pick<OccasionOrders, 'numbersOf' | 'numbered'>,
+    @Inject(OCCASION_ANIMAL_RELEASE)
+    private readonly release: OccasionAnimalRelease,
   ) {}
 
   async execute(
@@ -81,6 +87,7 @@ export class ListAdminOccasionsUseCase {
     const sources = {
       requests: this.requests,
       notices: this.notices,
+      release: this.release,
       transactions: this.transactions,
     };
     const items = [];

@@ -60,6 +60,14 @@ export class InMemoryOccasionRequests implements OccasionRequestRepository {
     );
   }
 
+  listNeedsQuoteIdsOf(userId: string): Promise<readonly string[]> {
+    return Promise.resolve(
+      this.requests
+        .filter((r) => r.userId === userId && r.status === 'needs_quote')
+        .map((r) => r.id),
+    );
+  }
+
   findForAdmin(id: string): Promise<OccasionRequest | null> {
     return Promise.resolve(this.requests.find((r) => r.id === id) ?? null);
   }

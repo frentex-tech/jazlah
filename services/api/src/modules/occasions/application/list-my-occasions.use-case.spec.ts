@@ -11,6 +11,7 @@ function setUp() {
     kit.pickupPoints,
     kit.orders,
     kit.operations,
+    kit.linkedAnimals,
   );
   return { ...kit, useCase };
 }

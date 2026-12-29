@@ -46,6 +46,7 @@ export class PrismaNotificationDeliveryRepository implements NotificationDeliver
         feedSellerApplicationId:
           target.route === 'feed_seller' ? target.id : null,
         feedUserId: target.route === 'feed' ? target.id : null,
+        reservedAnimalId: target.route === 'animal' ? target.id : null,
         visitBookingId: target.route === 'visit' ? target.id : null,
         conversationId: target.conversationId ?? null,
       },

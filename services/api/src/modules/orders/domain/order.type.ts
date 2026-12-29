@@ -22,6 +22,12 @@ export type Order = Readonly<{
   status: OrderStatus;
   /** Recorded on the guarded move to preparing; null until supplied. */
   slaughteredAt: Date | null;
+  /** The reserved animal it slaughters (animals.md); null for every other order. */
+  reservedAnimalId: string | null;
+  /** The animal's deposit, already paid and subtracted from the total; zero for every other order. */
+  deposit: Money;
+  /** The visit fee credited to the animal, subtracted from the total; zero for every other order. */
+  visitFeeCredit: Money;
   expiresAt: Date | null;
   /** The saved address used at checkout; null for pickup or after its deletion. */
   savedAddressId: string | null;

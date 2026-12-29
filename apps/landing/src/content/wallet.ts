@@ -59,6 +59,8 @@ export const walletCopy: Record<Locale, WalletDictionary> = {
       charity_payment: "مساهمة سهم الخير",
       visit_payment: "دفع رسوم زيارة",
       visit_refund: "استرداد رسوم زيارة",
+      animal_deposit_payment: "دفع عربون حيوان",
+      animal_deposit_refund: "استرداد عربون حيوان",
     },
   },
   en: {
@@ -92,6 +94,8 @@ export const walletCopy: Record<Locale, WalletDictionary> = {
       charity_payment: "Sahm Al-Khair contribution",
       visit_payment: "Visit fee payment",
       visit_refund: "Visit fee refund",
+      animal_deposit_payment: "Animal deposit payment",
+      animal_deposit_refund: "Animal deposit refund",
     },
   },
 };

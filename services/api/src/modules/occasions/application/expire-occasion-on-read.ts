@@ -1,6 +1,7 @@
 import type { TransactionRunner } from '@infra/database/transaction-runner';
 import { isQuoteExpired } from '../domain/is-quote-expired';
 import type { OccasionRequest } from '../domain/occasion-request.type';
+import type { OccasionAnimalRelease } from '../domain/ports/occasion-animal-release.port';
 import type { OccasionNotices } from '../domain/ports/occasion-notices.port';
 import type { OccasionOrderDesk } from '../domain/ports/occasion-order-desk.port';
 import type { OccasionOrders } from '../domain/ports/occasion-orders.port';
@@ -12,7 +13,7 @@ import { expireWaitingOccasionOrder } from './expire-waiting-occasion-order';
  * (`isQuoteExpired`) and that the job has not reached yet is expired first, by the same
  * conditional update as the job, with its `expired` timeline row and the
  * `occasion_expired` notification in one transaction; only the call that expired it
- * notifies. With `orders` and `desk` (the customer's and the admin's detail), an
+ * notifies; its linked animal goes back with it (`release`, animals.md C10). With `orders` and `desk` (the customer's and the admin's detail), an
  * `accepted` request whose order still waits is expired as the job does it
  * (`expireWaitingOccasionOrder`). Answers the request as it is now. Used by every customer
  * and admin read and by accept-quote.
@@ -24,6 +25,7 @@ export async function expireOccasionOnRead(
       'expireIfDue' | 'findForAdmin' | 'expireWithOrderIfDue'
     >;
     notices: OccasionNotices;
+    release: OccasionAnimalRelease;
     transactions: Pick<TransactionRunner, 'run'>;
     orders?: Pick<OccasionOrders, 'lock'>;
     desk?: Pick<OccasionOrderDesk, 'cancelUnpaid'>;
@@ -31,7 +33,7 @@ export async function expireOccasionOnRead(
   request: OccasionRequest,
   now: Date,
 ): Promise<OccasionRequest> {
-  const { orders, desk, requests, notices } = sources;
+  const { orders, desk, requests, notices, release } = sources;
   const { orderId } = request;
   if (
     orderId !== null &&
@@ -43,7 +45,7 @@ export async function expireOccasionOnRead(
   ) {
     const expired = await sources.transactions.run(() =>
       expireWaitingOccasionOrder(
-        { requests, orders, desk, notices },
+        { requests, orders, desk, notices, release },
         request.id,
         orderId,
         now,
@@ -54,7 +56,10 @@ export async function expireOccasionOnRead(
   if (!isQuoteExpired(request, now)) return request;
   const expired = await sources.transactions.run(async () => {
     const done = await sources.requests.expireIfDue(request.id, now);
-    if (done !== null) await sources.notices.expired(done);
+    if (done !== null) {
+      await release.release(done.id);
+      await sources.notices.expired(done);
+    }
     return done;
   });
   return (

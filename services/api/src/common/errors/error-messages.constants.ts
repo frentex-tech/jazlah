@@ -668,4 +668,28 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'الزيارات غير مفعّلة لمتجرك',
     en: "Visits aren't enabled for your store.",
   },
+  [ErrorCode.ANIMAL_STATUS_CONFLICT]: {
+    ar: 'ما تقدر تسوي هذا الحين، حالة الحيوان تغيّرت. حدّث الصفحة.',
+    en: "You can't do this now; the animal's status changed. Refresh.",
+  },
+  [ErrorCode.ANIMAL_DEPOSIT_EXPIRED]: {
+    ar: 'انتهت مهلة دفع العربون.',
+    en: 'The deposit time has run out.',
+  },
+  [ErrorCode.ANIMAL_DEPOSIT_TOO_HIGH]: {
+    ar: 'العربون لازم يكون أقل من السعر المتفق عليه أو يساويه.',
+    en: "The deposit can't be more than the agreed price.",
+  },
+  [ErrorCode.ANIMAL_TAG_TAKEN]: {
+    ar: 'رقم الأذن مستخدم لحيوان ثاني.',
+    en: 'This tag number is already used for another animal.',
+  },
+  [ErrorCode.ANIMAL_NOT_LINKABLE]: {
+    ar: 'ما تقدر تربط هذا الحيوان بهذا الطلب.',
+    en: "This animal can't be linked to that request.",
+  },
+  [ErrorCode.OCCASION_QUOTE_ANIMAL_MISSING]: {
+    ar: 'العرض لازم يشمل الحيوان المرتبط بالطلب.',
+    en: 'The quote must include the animal linked to the request.',
+  },
 };

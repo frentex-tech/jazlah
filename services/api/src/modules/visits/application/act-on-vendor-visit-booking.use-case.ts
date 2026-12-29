@@ -10,7 +10,7 @@ import {
 import type { VisitBookingVendorAction } from '../domain/visit-booking-vendor-action.type';
 import { visitBookingVendorActions } from '../domain/visit-booking-vendor-actions';
 import type { VisitBooking } from '../domain/visit-booking.type';
-import type { VisitBookingView } from './visit-booking-view.type';
+import type { VisitBookingDetailView } from './visit-booking-detail-view.type';
 import { visitBookingMomentOf } from './visit-booking-moment-of';
 import { VisitBookingCanceller } from './visit-booking-canceller';
 import { VisitBookingViews } from './visit-booking-views';
@@ -53,7 +53,7 @@ export class ActOnVendorVisitBookingUseCase {
     bookingId: string,
     action: VisitBookingVendorAction,
     reason: string | null = null,
-  ): Promise<VisitBookingView> {
+  ): Promise<VisitBookingDetailView> {
     const booking = await this.transactions.run(async () => {
       const locked = await this.bookings.lockForWrite(bookingId);
       if (

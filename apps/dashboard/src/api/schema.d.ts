@@ -750,7 +750,7 @@ export interface paths {
         put?: never;
         /**
          * Get a ticket to upload one file
-         * @description Called by the vendor dashboard to upload the store logo and product images. The confirmed ids go in the vendor profile `logoMediaId` and a product `imageMediaIds`.
+         * @description Called by the vendor dashboard to upload the store logo and product images. The confirmed ids go in the vendor profile `logoMediaId` and a product `imageMediaIds`. A reserved animal's photo (`visits.animal-photo`) goes in `POST /v1/vendor/visits/{bookingId}/animals` `photoMediaId`; while the `visits` flag is off it answers 404 FEATURE_DISABLED (`details.feature: "visits"`) and creates nothing.
          *
          *     Step 1 of 3 of a file upload. The file never passes through this API: this returns a ticket for a direct upload to storage.
          *
@@ -774,6 +774,7 @@ export interface paths {
          *     - `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
          *     - `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
          *     - `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).
+         *     - `visits.animal-photo`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API); only while the `visits` feature is on (else FEATURE_DISABLED).
          */
         post: operations["vendorRequestMediaUpload"];
         delete?: never;
@@ -5013,7 +5014,7 @@ export interface paths {
         put?: never;
         /**
          * Quote an occasion request
-         * @description Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). The customer is notified; audited.
+         * @description Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). OCCASION_QUOTE_ANIMAL_MISSING when a linked animal (`linkedAnimal`) is not one line of its product and size, quantity 1, at its agreed price. The customer is notified; audited.
          */
         post: operations["adminQuoteOccasion"];
         delete?: never;
@@ -7362,6 +7363,286 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customer/animals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My animals
+         * @description Customer app, «مواشيّ»: the animals vendors registered for the customer, newest first, optionally of one status.
+         */
+        get: operations["customerListReservedAnimals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/animals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * An animal
+         * @description Customer app, the animal’s detail with `allowedActions` (show only these); also polled after the deposit payment page closes. NOT_FOUND for an unknown id or another customer’s.
+         */
+        get: operations["customerGetReservedAnimal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/animals/{id}/pay-deposit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay the deposit
+         * @description Customer app, «ادفع العربون», only while `reserved` (else ANIMAL_STATUS_CONFLICT) and before `depositDueAt` (else ANIMAL_DEPOSIT_EXPIRED). `mada` or `card` start a hosted payment (`payment.nextAction`); the animal stays `reserved` with `paymentPending` until the capture. `wallet` pays the whole deposit at once (no split; WALLET_INSUFFICIENT below it, FEATURE_DISABLED while the `wallet` flag is off) and answers `payment` null with the animal `deposit_paid`. The same Idempotency-Key reopens the same attempt; a new key while one is `initiated` cancels that attempt first.
+         */
+        post: operations["customerPayAnimalDeposit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/animals/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel my animal
+         * @description Customer app, while `reserved` or `deposit_paid` (else ANIMAL_STATUS_CONFLICT). A paid deposit is not refunded: confirm first («العربون غير مسترد بعد الدفع. متأكد تبي تلغي؟»). A pending deposit payment is cancelled at the provider.
+         */
+        post: operations["customerCancelReservedAnimal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/animals/{id}/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Days for the slaughter
+         * @description Customer app, the schedule screen, while `reserved` or `deposit_paid` (else ANIMAL_STATUS_CONFLICT): the carcass days of the animal’s vendor in the checkout days’ shape; a day with no carcass left is `FULL`, and `slots` is always empty. `deliveryAddressId` is required for delivery; NOT_FOUND for another customer’s address.
+         */
+        get: operations["customerListAnimalDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/animals/{id}/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Slaughter choices
+         * @description Customer app, the schedule screen, only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT): the cuts, packagings with their prices and "without" items of the animal’s product and size, the fulfilment methods, and the pickup point.
+         */
+        get: operations["customerGetAnimalOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/animals/{id}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Price the slaughter order
+         * @description Customer app, the schedule summary, only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT): agreed + packaging + delivery − deposit − visit-fee credit, the VAT inside the whole sale, whether the day can be taken now (`isAvailable`, `reason`), and the payment methods for the total. Nothing is held or created.
+         */
+        post: operations["customerQuoteAnimalOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/animals/{id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Schedule the slaughter
+         * @description Customer app, «تأكيد الموعد», only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT): creates a carcass order of one line (agreed + packaging) for the animal’s vendor, takes one carcass of the day’s capacity, and the animal becomes `scheduled`. Paid as place-order (same methods, wallet part and cash rules; no coupon or points); pay it again with customerCreateOrderPayment. A total of 0 creates the order `new` with `payment` null. Unpaid within 15 minutes or cancelled before slaughter, the animal goes back to `deposit_paid`. The same Idempotency-Key answers the same order. NOT_FOUND carries `details.resource`: `animal` (not this customer’s, or gone) or `address` (`fulfilment.addressId` is not one of the customer’s addresses).
+         */
+        post: operations["customerScheduleAnimal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer/animals/{id}/link-occasion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link my animal to an occasion request
+         * @description Customer app, only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT) and the `occasions` flag is on (else FEATURE_DISABLED, `details.feature: "occasions"`): the animal becomes `linked_occasion`, and its deposit and credit count as paid toward the request. ANIMAL_NOT_LINKABLE (`details.reason`: `vendor_not_platform`, `occasion_not_open`, `occasion_has_animal`). NOT_FOUND for an unknown request or another customer’s.
+         */
+        post: operations["customerLinkAnimalOccasion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/visits/{bookingId}/animals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register a reserved animal
+         * @description Vendor dashboard, from a visit booking that is `checked_in` or `completed` (else VISIT_ACTION_NOT_ALLOWED, `details { status, action: "register_animal" }`): the animal the customer chose becomes theirs, `reserved` with `depositDueAt` = now + the deposit hours, or `deposit_paid` at once with a deposit of 0. The first live animal of a booking takes its visit-fee credit. Several animals may come from one booking. The customer gets a push and inbox entry. NOT_FOUND for another vendor’s booking, or a product or size that isn’t this vendor’s active carcass product; ANIMAL_TAG_TAKEN; ANIMAL_DEPOSIT_TOO_HIGH above the agreed price; MEDIA_NOT_FOUND for a photo that isn’t the vendor’s own confirmed `visits.animal-photo` upload.
+         */
+        post: operations["vendorRegisterReservedAnimal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/animals/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Products an animal can be
+         * @description Vendor dashboard, the register form: this vendor’s active carcass products and their sizes, in the catalog’s order, not paged.
+         */
+        get: operations["vendorListAnimalProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/animals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reserved animals
+         * @description Vendor dashboard: the vendor’s animals, newest registered first, optionally of one status or one booking.
+         */
+        get: operations["vendorListReservedAnimals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/animals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A reserved animal
+         * @description Vendor dashboard, the animal’s detail with its customer and `vendorAllowedActions`. NOT_FOUND for an unknown id or another vendor’s.
+         */
+        get: operations["vendorGetReservedAnimal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/vendor/animals/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a reserved animal
+         * @description Vendor dashboard, while `reserved` or `deposit_paid` (else ANIMAL_STATUS_CONFLICT, `details.status`): the animal becomes `cancelled` (`vendor_cancelled`) with the note shown to the customer. A paid deposit is refunded in full to the original method (wallet at once, card or mada through the provider; `refundStatus` shows it). The customer gets a push and inbox entry. NOT_FOUND for an unknown id or another vendor’s.
+         */
+        post: operations["vendorCancelReservedAnimal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/visits/settings": {
         parameters: {
             query?: never;
@@ -7879,7 +8160,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "OCCASION_BALANCE_UNPAID" | "OCCASION_COOKING_MIXED" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "COOKING_JOB_TRANSITION_NOT_ALLOWED" | "KITCHEN_FULL" | "KITCHEN_PAUSED" | "KITCHEN_ZONE_NOT_SERVED" | "KITCHEN_DISH_NOT_COOKED" | "ORDER_READY_BY_KITCHEN" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED" | "FEED_BANNED" | "REPORT_OWN_CONTENT" | "REPORT_ACTION_NOT_ALLOWED" | "SELLER_APPLICATION_NOT_PENDING" | "LISTING_ACTION_NOT_ALLOWED" | "FEED_BAN_UNCHANGED" | "FEED_SELLER_REQUIRED" | "FEED_ALREADY_SELLER" | "FEED_TYPE_HIDDEN" | "FEED_TYPE_CODE_TAKEN" | "FEED_LISTING_NOT_FOUND" | "FEED_LISTING_ACTION_NOT_ALLOWED" | "FEED_LISTING_NOT_AVAILABLE" | "FEED_LISTING_LIMIT" | "FEED_BUY_REQUEST_NOT_FOUND" | "FEED_BUY_REQUEST_ACTION_NOT_ALLOWED" | "FEED_BUY_REQUEST_CLOSED" | "FEED_BUY_REQUEST_LIMIT" | "USER_BLOCKED" | "CONVERSATION_SELF" | "CONVERSATION_READ_ONLY" | "SLOT_FULL" | "VISIT_SLOT_NOT_AVAILABLE" | "VISIT_VISITORS_LIMIT" | "VISIT_ALREADY_BOOKED" | "VISIT_ACTION_NOT_ALLOWED" | "VISITS_NOT_ENABLED";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "OCCASION_BALANCE_UNPAID" | "OCCASION_COOKING_MIXED" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "COOKING_JOB_TRANSITION_NOT_ALLOWED" | "KITCHEN_FULL" | "KITCHEN_PAUSED" | "KITCHEN_ZONE_NOT_SERVED" | "KITCHEN_DISH_NOT_COOKED" | "ORDER_READY_BY_KITCHEN" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED" | "FEED_BANNED" | "REPORT_OWN_CONTENT" | "REPORT_ACTION_NOT_ALLOWED" | "SELLER_APPLICATION_NOT_PENDING" | "LISTING_ACTION_NOT_ALLOWED" | "FEED_BAN_UNCHANGED" | "FEED_SELLER_REQUIRED" | "FEED_ALREADY_SELLER" | "FEED_TYPE_HIDDEN" | "FEED_TYPE_CODE_TAKEN" | "FEED_LISTING_NOT_FOUND" | "FEED_LISTING_ACTION_NOT_ALLOWED" | "FEED_LISTING_NOT_AVAILABLE" | "FEED_LISTING_LIMIT" | "FEED_BUY_REQUEST_NOT_FOUND" | "FEED_BUY_REQUEST_ACTION_NOT_ALLOWED" | "FEED_BUY_REQUEST_CLOSED" | "FEED_BUY_REQUEST_LIMIT" | "USER_BLOCKED" | "CONVERSATION_SELF" | "CONVERSATION_READ_ONLY" | "SLOT_FULL" | "VISIT_SLOT_NOT_AVAILABLE" | "VISIT_VISITORS_LIMIT" | "VISIT_ALREADY_BOOKED" | "VISIT_ACTION_NOT_ALLOWED" | "VISITS_NOT_ENABLED" | "ANIMAL_STATUS_CONFLICT" | "ANIMAL_DEPOSIT_TOO_HIGH" | "ANIMAL_DEPOSIT_EXPIRED" | "ANIMAL_TAG_TAKEN" | "ANIMAL_NOT_LINKABLE" | "OCCASION_QUOTE_ANIMAL_MISSING";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -9060,10 +9341,11 @@ export interface components {
              *     - `catalog.product-image`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); public (anyone can read it at a stable URL).
              *     - `freshness.media`: image/jpeg, image/png, image/webp, video/mp4, video/quicktime; 1 byte to 30 MiB (31457280 bytes); private (read only through a short-lived link from the API).
              *     - `freshness.vet-stamp`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API).
+             *     - `visits.animal-photo`: image/jpeg, image/png, image/webp; 1 byte to 5 MiB (5242880 bytes); private (read only through a short-lived link from the API); only while the `visits` feature is on (else FEATURE_DISABLED).
              * @example stories.media
              * @enum {string}
              */
-            purpose: "stories.media" | "vendor.logo" | "vendor.cover" | "catalog.product-image" | "freshness.media" | "freshness.vet-stamp";
+            purpose: "stories.media" | "vendor.logo" | "vendor.cover" | "catalog.product-image" | "freshness.media" | "freshness.vet-stamp" | "visits.animal-photo";
         };
         RequestAdminUploadDto: {
             /**
@@ -9650,6 +9932,11 @@ export interface components {
          * @enum {string}
          */
         PaymentMethod: "mada" | "card" | "applepay" | "cod" | "wallet";
+        /**
+         * @description Where the order came from (animals.md D2): `animal` for a reserved animal’s slaughter order, `occasion` for an occasion request’s order (also with a linked animal), otherwise `cart`. Always sent by the API; optional in the schema only so clients built before it still compile.
+         * @enum {string}
+         */
+        OrderSource: "cart" | "occasion" | "animal";
         OrderSummaryResponseDto: {
             /**
              * Format: uuid
@@ -9724,6 +10011,27 @@ export interface components {
              * @example 2026-11-22T10:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description Where the order came from (animals.md D2): `animal` for a reserved animal’s slaughter order, `occasion` for an occasion request’s order (also with a linked animal), otherwise `cart`. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example cart
+             */
+            source?: components["schemas"]["OrderSource"];
+            /**
+             * Format: uuid
+             * @description The reserved animal the order slaughters (GET …/animals/{id}); null for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example null
+             */
+            reservedAnimalId?: string | null;
+            /**
+             * @description The reserved animal’s deposit, already paid and subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 0
+             */
+            depositHalalas?: number;
+            /**
+             * @description The farm-visit fee credited to the reserved animal, subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 0
+             */
+            visitFeeCreditHalalas?: number;
         };
         OrderPageResponseDto: {
             /** @description The orders on this page. */
@@ -10245,6 +10553,27 @@ export interface components {
              * @example null
              */
             occasionRequestId: string | null;
+            /**
+             * @description Where the order came from (animals.md D2): `animal` for a reserved animal’s slaughter order, `occasion` for an occasion request’s order (also with a linked animal), otherwise `cart`. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example cart
+             */
+            source?: components["schemas"]["OrderSource"];
+            /**
+             * Format: uuid
+             * @description The reserved animal the order slaughters (GET …/animals/{id}); null for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example null
+             */
+            reservedAnimalId?: string | null;
+            /**
+             * @description The reserved animal’s deposit, already paid and subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 0
+             */
+            depositHalalas?: number;
+            /**
+             * @description The farm-visit fee credited to the reserved animal, subtracted from the total, halalas; 0 for every other order. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 0
+             */
+            visitFeeCreditHalalas?: number;
             /**
              * @description What was paid so far, in halalas: the wallet part, the card part and the cash collected (payment.walletPaidHalalas + payment.cardOrCashPaidHalalas). An occasion order with only its deposit captured shows the deposit.
              * @example 196500
@@ -11318,7 +11647,7 @@ export interface components {
              * @example order
              * @enum {string}
              */
-            route: "order" | "charity" | "campaign" | "occasion" | "feed_listing" | "feed_buy_request" | "feed_seller" | "feed" | "visit";
+            route: "order" | "charity" | "campaign" | "occasion" | "feed_listing" | "feed_buy_request" | "feed_seller" | "feed" | "animal" | "visit";
             /**
              * Format: uuid
              * @description Order id for `order`, charity sacrifice id for `charity`, campaign id for `campaign`, occasion request id for `occasion`, listing id for `feed_listing`, buy request id for `feed_buy_request`, application id for `feed_seller`, the recipient’s own user id for `feed`, visit booking id for `visit`; never empty. The target endpoint still enforces ownership.
@@ -13877,7 +14206,7 @@ export interface components {
              * @example admin_credit
              * @enum {string}
              */
-            kind: "admin_credit" | "admin_debit" | "order_payment" | "payment_restored" | "order_refund" | "charity_payment" | "visit_payment" | "visit_refund";
+            kind: "admin_credit" | "admin_debit" | "order_payment" | "payment_restored" | "order_refund" | "charity_payment" | "visit_payment" | "visit_refund" | "animal_deposit_payment" | "animal_deposit_refund";
             /**
              * @description How much, in halalas: positive added, negative taken.
              * @example 5000
@@ -16605,6 +16934,66 @@ export interface components {
              */
             expiresAt: string;
         };
+        OccasionAnimalRefResponseDto: {
+            /**
+             * Format: uuid
+             * @description The product or size (UUID).
+             * @example c7d8e9f0-1a2b-4c3d-8e4f-5a6b7c8d9e0f
+             */
+            id: string;
+            /**
+             * @description Its Arabic name.
+             * @example نعيمي
+             */
+            nameAr: string;
+            /**
+             * @description Its English name.
+             * @example Naimi
+             */
+            nameEn: string;
+        };
+        OccasionLinkedAnimalResponseDto: {
+            /**
+             * Format: uuid
+             * @description The animal (UUID; GET /v1/customer/animals/{id}).
+             * @example 0b5c2a4e-8f1d-4c3b-9a7e-6d2f1e0c9b8a
+             */
+            id: string;
+            /**
+             * @description A readable reference: `AN-` and 6 digits.
+             * @example AN-000123
+             */
+            number: string;
+            /** @description Its product. */
+            product: components["schemas"]["OccasionAnimalRefResponseDto"];
+            /** @description Its size. */
+            size: components["schemas"]["OccasionAnimalRefResponseDto"];
+            /**
+             * @description The ear tag number.
+             * @example A-1042
+             */
+            tagNumber: string;
+            /**
+             * @description The agreed price, halalas; the quote’s animal line carries it.
+             * @example 210000
+             */
+            agreedPriceHalalas: number;
+            /**
+             * @description The deposit paid for the animal, halalas.
+             * @example 50000
+             */
+            depositHalalas: number;
+            /**
+             * @description The farm-visit fee credited to the animal, halalas.
+             * @example 5000
+             */
+            visitFeeCreditHalalas: number;
+            /**
+             * @description Already paid toward the occasion: deposit + credit, halalas.
+             * @example 55000
+             */
+            prepaidHalalas: number;
+        };
         /**
          * @description How the balance is paid: `online` or `cod` (cash); null until chosen.
          * @enum {string}
@@ -16871,6 +17260,23 @@ export interface components {
              * @example 211750
              */
             balanceHalalas: number | null;
+            /** @description The reserved animal linked to the request (animals.md §4.4); null without one. Always sent by the API; optional in the schema only so clients built before it still compile. */
+            linkedAnimal?: components["schemas"]["OccasionLinkedAnimalResponseDto"] | null;
+            /**
+             * @description Already paid toward the occasion by the linked animal (its deposit + visit-fee credit), halalas; 0 without one. Comes off the deposit first, then the balance. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 0
+             */
+            prepaidHalalas?: number;
+            /**
+             * @description The deposit still to pay: `depositHalalas` less `prepaidHalalas`, never below 0, halalas; null until quoted. Equal to `depositHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 90750
+             */
+            depositDueHalalas?: number | null;
+            /**
+             * @description The balance still to pay: `balanceHalalas` less what `prepaidHalalas` leaves after the deposit, never below 0, halalas; null until quoted. Equal to `balanceHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 211750
+             */
+            balanceDueHalalas?: number | null;
             /**
              * Format: date-time
              * @description When the balance can first be paid: the deposit’s capture (UTC); null before.
@@ -17487,6 +17893,23 @@ export interface components {
              * @example 211750
              */
             balanceHalalas: number | null;
+            /** @description The reserved animal linked to the request (animals.md §4.4); null without one. Always sent by the API; optional in the schema only so clients built before it still compile. */
+            linkedAnimal?: components["schemas"]["OccasionLinkedAnimalResponseDto"] | null;
+            /**
+             * @description Already paid toward the occasion by the linked animal (its deposit + visit-fee credit), halalas; 0 without one. Comes off the deposit first, then the balance. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 0
+             */
+            prepaidHalalas?: number;
+            /**
+             * @description The deposit still to pay: `depositHalalas` less `prepaidHalalas`, never below 0, halalas; null until quoted. Equal to `depositHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 90750
+             */
+            depositDueHalalas?: number | null;
+            /**
+             * @description The balance still to pay: `balanceHalalas` less what `prepaidHalalas` leaves after the deposit, never below 0, halalas; null until quoted. Equal to `balanceHalalas` without a linked animal. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 211750
+             */
+            balanceDueHalalas?: number | null;
             /**
              * Format: date-time
              * @description When the balance can first be paid: the deposit’s capture (UTC); null before.
@@ -23077,6 +23500,865 @@ export interface components {
              */
             nextCursor: string | null;
         };
+        /** @enum {string} */
+        ReservedAnimalStatus: "reserved" | "deposit_paid" | "scheduled" | "linked_occasion" | "slaughtered" | "cancelled";
+        ReservedAnimalVendorResponseDto: {
+            /**
+             * Format: uuid
+             * @description The id (UUID).
+             * @example 0b9c8d7e-6f5a-4b3c-9d2e-1f0a9b8c7d6e
+             */
+            id: string;
+            /**
+             * @description The Arabic name.
+             * @example مزرعة الخير
+             */
+            nameAr: string;
+            /**
+             * @description The English name.
+             * @example Al Khair Farm
+             */
+            nameEn: string;
+            /**
+             * @description Whether it is Jazlah’s own store; only its animals can link to an occasion.
+             * @example false
+             */
+            isPlatform: boolean;
+        };
+        ReservedAnimalProductResponseDto: {
+            /**
+             * Format: uuid
+             * @description The id (UUID).
+             * @example 5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a
+             */
+            id: string;
+            /**
+             * @description The Arabic name.
+             * @example نعيمي
+             */
+            nameAr: string;
+            /**
+             * @description The English name.
+             * @example Naimi
+             */
+            nameEn: string;
+            /**
+             * @description The product’s first image; null when it has none.
+             * @example https://cdn.jazla-sa.com/products/naimi.webp
+             */
+            imageUrl: string | null;
+        };
+        ReservedAnimalSizeResponseDto: {
+            /**
+             * Format: uuid
+             * @description The id (UUID).
+             * @example 9e8d7c6b-5a4f-4e3d-8c1b-0a9f8e7d6c5b
+             */
+            id: string;
+            /**
+             * @description The Arabic name.
+             * @example جذع
+             */
+            nameAr: string;
+            /**
+             * @description The English name.
+             * @example Jadha
+             */
+            nameEn: string;
+        };
+        ReservedAnimalPhotoResponseDto: {
+            /**
+             * Format: uuid
+             * @description The media file (UUID).
+             * @example c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f
+             */
+            id: string;
+            /**
+             * @description A presigned GET that lives 15 minutes; read the animal again for a new one.
+             * @example https://storage.jazla-sa.com/private/animal.webp?X-Amz-Expires=900
+             */
+            url: string;
+        };
+        /**
+         * @description How the deposit was paid; null before it is paid. A wallet deposit has no payment record.
+         * @enum {string}
+         */
+        AnimalDepositMethod: "mada" | "card" | "wallet";
+        /**
+         * @description The refund of a paid deposit after a vendor cancel: `pending` until a card refund is confirmed, `refunded` once done; else null.
+         * @enum {string}
+         */
+        AnimalRefundStatus: "pending" | "refunded";
+        ReservedAnimalOrderResponseDto: {
+            /**
+             * Format: uuid
+             * @description The order (UUID); open it in the order screens.
+             * @example 2b1c0d9e-8f7a-4b6c-9d5e-4f3a2b1c0d9e
+             */
+            id: string;
+            /**
+             * @description The order number customers and staff quote.
+             * @example JZ-270104-0042
+             */
+            number: string;
+            /**
+             * @description The order’s status.
+             * @example pending_payment
+             */
+            status: components["schemas"]["OrderStatus"];
+            /**
+             * @description The delivery or pickup day, Riyadh calendar `yyyy-MM-dd`.
+             * @example 2027-01-04
+             */
+            fulfilmentDate: string;
+            /**
+             * Format: date-time
+             * @description The end of the payment window while `pending_payment`; else null.
+             * @example 2026-12-29T10:15:00.000Z
+             */
+            expiresAt: string | null;
+        };
+        /**
+         * @description Why it was cancelled (`deposit_expired`, `customer_cancelled`, `vendor_cancelled`); null unless `cancelled`.
+         * @enum {string}
+         */
+        ReservedAnimalCancelReason: "deposit_expired" | "customer_cancelled" | "vendor_cancelled";
+        /**
+         * @description What the customer can do now, in display order, computed on the server: show only these.
+         * @enum {string}
+         */
+        ReservedAnimalCustomerAction: "pay_deposit" | "schedule" | "link_occasion" | "cancel";
+        ReservedAnimalResponseDto: {
+            /**
+             * Format: uuid
+             * @description The animal (UUID).
+             * @example 3f6d1c2a-9b1e-4c3e-a7c0-1e2f3a4b5c6d
+             */
+            id: string;
+            /**
+             * @description A readable reference: `AN-` and 6 digits, sequential.
+             * @example AN-000123
+             */
+            number: string;
+            /**
+             * @description `reserved` (deposit due), `deposit_paid`, `scheduled` (an order exists), `linked_occasion`, `slaughtered` or `cancelled`; the last two are final.
+             * @example deposit_paid
+             */
+            status: components["schemas"]["ReservedAnimalStatus"];
+            /**
+             * Format: uuid
+             * @description The visit booking (UUID) it was chosen in.
+             * @example 8a1b2c3d-0000-4e5f-8a9b-0c1d2e3f4a5b
+             */
+            bookingId: string;
+            /** @description The vendor (farm). */
+            vendor: components["schemas"]["ReservedAnimalVendorResponseDto"];
+            /** @description The carcass product. */
+            product: components["schemas"]["ReservedAnimalProductResponseDto"];
+            /** @description The size. */
+            size: components["schemas"]["ReservedAnimalSizeResponseDto"];
+            /**
+             * @description The ear tag number.
+             * @example SA-4471
+             */
+            tagNumber: string;
+            /**
+             * @description The weight in kg, one decimal; null when the vendor didn’t enter it.
+             * @example 38.5
+             */
+            weightKg: number | null;
+            /**
+             * @description The age in months; null when the vendor didn’t enter it.
+             * @example 14
+             */
+            ageMonths: number | null;
+            /** @description The photo; null without one. */
+            photo: components["schemas"]["ReservedAnimalPhotoResponseDto"] | null;
+            /**
+             * @description The agreed price in halalas, VAT included; it includes slaughter and cutting.
+             * @example 210000
+             */
+            agreedPriceHalalas: number;
+            /**
+             * @description The deposit in halalas; 0 when there is no deposit step.
+             * @example 50000
+             */
+            depositHalalas: number;
+            /**
+             * @description The visit fee credited to this animal, in halalas, fixed at registration: only the first live animal of a booking takes it, capped at agreed − deposit; else 0.
+             * @example 5000
+             */
+            visitFeeCreditHalalas: number;
+            /**
+             * @description agreed − deposit − credit, never below 0, in halalas; packaging and delivery come on top when it is scheduled.
+             * @example 155000
+             */
+            remainingBeforeFeesHalalas: number;
+            /**
+             * Format: date-time
+             * @description When an unpaid deposit expires and the animal is cancelled (UTC); null with no deposit step.
+             * @example 2026-12-30T09:00:00.000Z
+             */
+            depositDueAt: string | null;
+            /** @description The latest deposit payment attempt; null before any, and for a wallet deposit. */
+            depositPayment: components["schemas"]["PaymentResponseDto"] | null;
+            /**
+             * @description How the deposit was paid; null before it is paid. A wallet deposit has no payment record.
+             * @example mada
+             */
+            depositPaidWith: components["schemas"]["AnimalDepositMethod"] | null;
+            /**
+             * @description True while the deposit payment is `initiated`: show «جاري تأكيد الدفع» / "Confirming your payment".
+             * @example false
+             */
+            paymentPending: boolean;
+            /**
+             * @description The refund of a paid deposit after a vendor cancel: `pending` until a card refund is confirmed, `refunded` once done; else null.
+             * @example null
+             */
+            refundStatus: components["schemas"]["AnimalRefundStatus"] | null;
+            /** @description The deposit’s methods (`mada`, `card`, and `wallet` while the wallet is on, unavailable with INSUFFICIENT_BALANCE below the deposit), `totalHalalas` = the deposit; null unless `reserved`. */
+            paymentMethods: components["schemas"]["PaymentMethodListResponseDto"] | null;
+            /** @description The current schedule order; null when there is none. */
+            order: components["schemas"]["ReservedAnimalOrderResponseDto"] | null;
+            /**
+             * Format: uuid
+             * @description The linked occasion request (UUID) while `linked_occasion`; else null.
+             * @example null
+             */
+            occasionRequestId: string | null;
+            /**
+             * @description Why it was cancelled (`deposit_expired`, `customer_cancelled`, `vendor_cancelled`); null unless `cancelled`.
+             * @example null
+             */
+            cancelReason: components["schemas"]["ReservedAnimalCancelReason"] | null;
+            /**
+             * @description The vendor’s note on a vendor cancel; else null.
+             * @example null
+             */
+            cancelNote: string | null;
+            /**
+             * @description What the customer can do now, in display order, computed on the server: show only these.
+             * @example [
+             *       "schedule",
+             *       "cancel"
+             *     ]
+             */
+            allowedActions: components["schemas"]["ReservedAnimalCustomerAction"][];
+            /**
+             * Format: date-time
+             * @description When the vendor registered it (UTC).
+             * @example 2026-12-28T09:00:00.000Z
+             */
+            registeredAt: string;
+            /**
+             * Format: date-time
+             * @description When the deposit was paid (UTC); null before.
+             * @example 2026-12-28T10:06:12.000Z
+             */
+            depositPaidAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was last scheduled (UTC); null before.
+             * @example null
+             */
+            scheduledAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was slaughtered (UTC); null before.
+             * @example null
+             */
+            slaughteredAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was cancelled (UTC); null unless cancelled.
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it last changed (UTC).
+             * @example 2026-12-28T10:06:12.000Z
+             */
+            updatedAt: string;
+        };
+        ReservedAnimalPageResponseDto: {
+            /** @description The animals on this page. */
+            items: components["schemas"]["ReservedAnimalResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMi0yOFQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        /**
+         * @description Hosted payment return channel. Omit for the app WebView.
+         * @enum {string}
+         */
+        PaymentChannel: "app" | "web";
+        /**
+         * @description Payment page language. Defaults to Arabic.
+         * @enum {string}
+         */
+        PaymentLocale: "ar" | "en";
+        PayAnimalDepositDto: {
+            /**
+             * @description `mada` or `card` online, or `wallet` for the whole deposit (no split; WALLET_INSUFFICIENT below it, FEATURE_DISABLED while the `wallet` flag is off). Never cash.
+             * @example mada
+             */
+            method: components["schemas"]["AnimalDepositMethod"];
+            /**
+             * @description Hosted payment return channel. Omit for the app WebView.
+             * @example app
+             */
+            channel?: components["schemas"]["PaymentChannel"];
+            /**
+             * @description Payment page language. Defaults to Arabic.
+             * @example ar
+             */
+            locale?: components["schemas"]["PaymentLocale"];
+        };
+        AnimalWithPaymentResponseDto: {
+            /** @description The animal, as the next GET answers it. */
+            animal: components["schemas"]["ReservedAnimalResponseDto"];
+            /** @description The payment attempt with its `nextAction`; null for a wallet deposit (no payment record; the animal is already `deposit_paid`). */
+            payment: components["schemas"]["PaymentResponseDto"] | null;
+        };
+        AnimalCuttingStyleResponseDto: {
+            /**
+             * Format: uuid
+             * @description The id (UUID).
+             * @example 1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e
+             */
+            id: string;
+            /**
+             * @description The Arabic name.
+             * @example تقطيع مفطّح
+             */
+            nameAr: string;
+            /**
+             * @description The English name.
+             * @example Mafatah cut
+             */
+            nameEn: string;
+            /**
+             * @description Whether it is the product’s default cut.
+             * @example true
+             */
+            isDefault: boolean;
+        };
+        /**
+         * @description The packaging, sent back as `packaging`.
+         * @enum {string}
+         */
+        ProductPackaging: "trays" | "bags" | "vacuum" | "none";
+        AnimalPackagingResponseDto: {
+            /**
+             * @description The packaging, sent back as `packaging`.
+             * @example vacuum
+             */
+            packaging: components["schemas"]["ProductPackaging"];
+            /**
+             * @description The Arabic name.
+             * @example تفريغ هواء
+             */
+            nameAr: string;
+            /**
+             * @description The English name.
+             * @example Vacuum
+             */
+            nameEn: string;
+            /**
+             * @description Its price in halalas, VAT included, added to the order line.
+             * @example 1500
+             */
+            priceHalalas: number;
+            /**
+             * @description Whether it is the product’s default packaging.
+             * @example false
+             */
+            isDefault: boolean;
+        };
+        AnimalExclusionItemResponseDto: {
+            /**
+             * Format: uuid
+             * @description The id (UUID).
+             * @example 4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f7a
+             */
+            id: string;
+            /**
+             * @description The Arabic name.
+             * @example بدون رأس
+             */
+            nameAr: string;
+            /**
+             * @description The English name.
+             * @example No head
+             */
+            nameEn: string;
+        };
+        AnimalOptionsResponseDto: {
+            /** @description The cutting styles offered. */
+            cuttingStyles: components["schemas"]["AnimalCuttingStyleResponseDto"][];
+            /** @description The packagings offered, with their prices. */
+            packagings: components["schemas"]["AnimalPackagingResponseDto"][];
+            /** @description The "without" items offered. */
+            exclusionItems: components["schemas"]["AnimalExclusionItemResponseDto"][];
+            /**
+             * @description How it can be received.
+             * @example [
+             *       "delivery",
+             *       "pickup"
+             *     ]
+             */
+            fulfilmentMethods: components["schemas"]["FulfilmentMethod"][];
+            /** @description The vendor’s pickup point in the cart’s shape, `hours` null until a day is chosen; null when pickup isn’t offered. */
+            pickupPoint: components["schemas"]["PickupPointResponseDto"] | null;
+        };
+        AnimalFulfilmentInputDto: {
+            /**
+             * @description `delivery` or `pickup`, one of the options’ `fulfilmentMethods`.
+             * @example delivery
+             */
+            method: components["schemas"]["FulfilmentMethod"];
+            /**
+             * Format: uuid
+             * @description Delivery only, and required for it: the customer’s address (UUID).
+             * @example a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+             */
+            addressId?: string;
+            /**
+             * @description The day, Riyadh calendar `yyyy-MM-dd`, from GET /v1/customer/animals/{id}/days.
+             * @example 2027-01-04
+             */
+            date: string;
+        };
+        AnimalQuoteRequestDto: {
+            /** @description How and on which day it is received. */
+            fulfilment: components["schemas"]["AnimalFulfilmentInputDto"];
+            /**
+             * Format: uuid
+             * @description The cutting style (`cuttingStyles[].id` of the options); null or left out: none.
+             * @example 1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e
+             */
+            cuttingStyleId?: string | null;
+            /**
+             * @description The packaging (`packagings[].packaging` of the options); null or left out: none.
+             * @example vacuum
+             */
+            packaging?: components["schemas"]["ProductPackaging"] | null;
+            /**
+             * @description The "without" items (`exclusionItems[].id` of the options), each once, at most 20; left out: none.
+             * @example [
+             *       "4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f7a"
+             *     ]
+             */
+            exclusionItemIds?: string[];
+            /**
+             * @description A note for the store, up to 500 characters; null or left out: none.
+             * @example بدون رأس
+             */
+            notes?: string | null;
+        };
+        /**
+         * @description Why the day can’t be taken (the checkout days’ codes); null when available.
+         * @enum {string}
+         */
+        DayUnavailableReason: "PAST_CUTOFF" | "CLOSED" | "FULL" | "OUTSIDE_HORIZON" | "VENDOR_CLOSED" | "CUT_NOT_ALLOWED" | "COOKING_NOT_ALLOWED" | "NOT_SEASON_DAY";
+        AnimalQuoteResponseDto: {
+            /**
+             * @description The agreed price in halalas (includes slaughter and cutting).
+             * @example 210000
+             */
+            agreedPriceHalalas: number;
+            /**
+             * @description The chosen packaging’s price in halalas; 0 without one.
+             * @example 1500
+             */
+            packagingHalalas: number;
+            /**
+             * @description The delivery fee in halalas, by the normal rule; 0 for pickup.
+             * @example 2500
+             */
+            deliveryFeeHalalas: number;
+            /**
+             * @description The deposit already paid, in halalas, subtracted from the total.
+             * @example 50000
+             */
+            depositHalalas: number;
+            /**
+             * @description The visit-fee credit in halalas, subtracted from the total.
+             * @example 5000
+             */
+            visitFeeCreditHalalas: number;
+            /**
+             * @description What is paid now, in halalas: agreed + packaging + delivery − deposit − credit.
+             * @example 159000
+             */
+            totalHalalas: number;
+            /**
+             * @description The VAT inside the whole sale (total + deposit + credit), in halalas.
+             * @example 27913
+             */
+            vatHalalas: number;
+            /**
+             * @description Whether the chosen day can be taken now; false with `reason`.
+             * @example true
+             */
+            isAvailable: boolean;
+            /**
+             * @description Why the day can’t be taken (the checkout days’ codes); null when available.
+             * @example null
+             */
+            reason: components["schemas"]["DayUnavailableReason"] | null;
+            /** @description The methods for the total, in the checkout shape and by checkout’s rules. */
+            paymentMethods: components["schemas"]["PaymentMethodListResponseDto"];
+        };
+        ScheduleAnimalDto: {
+            /** @description How and on which day it is received. */
+            fulfilment: components["schemas"]["AnimalFulfilmentInputDto"];
+            /**
+             * Format: uuid
+             * @description The cutting style (`cuttingStyles[].id` of the options); null or left out: none.
+             * @example 1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e
+             */
+            cuttingStyleId?: string | null;
+            /**
+             * @description The packaging (`packagings[].packaging` of the options); null or left out: none.
+             * @example vacuum
+             */
+            packaging?: components["schemas"]["ProductPackaging"] | null;
+            /**
+             * @description The "without" items (`exclusionItems[].id` of the options), each once, at most 20; left out: none.
+             * @example [
+             *       "4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f7a"
+             *     ]
+             */
+            exclusionItemIds?: string[];
+            /**
+             * @description A note for the store, up to 500 characters; null or left out: none.
+             * @example بدون رأس
+             */
+            notes?: string | null;
+            /**
+             * @description The method, from the quote’s `paymentMethods`, by checkout’s rules. Still required and kept when the total is 0.
+             * @example mada
+             */
+            paymentMethod: components["schemas"]["PaymentMethod"];
+            /**
+             * @description Part of the total to take from the wallet with another method, in halalas; left out: 0. With `wallet` leave it out: the whole total is taken. More than the balance: WALLET_INSUFFICIENT.
+             * @example 0
+             */
+            walletAmountHalalas?: number;
+            /**
+             * @description Hosted payment return channel. Omit for the app WebView.
+             * @example app
+             */
+            channel?: components["schemas"]["PaymentChannel"];
+            /**
+             * @description Payment page language. Defaults to Arabic.
+             * @example ar
+             */
+            locale?: components["schemas"]["PaymentLocale"];
+        };
+        LinkAnimalOccasionDto: {
+            /**
+             * Format: uuid
+             * @description The customer’s own occasion request (UUID), still `needs_quote` and with no other animal.
+             * @example 6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b
+             */
+            occasionRequestId: string;
+        };
+        RegisterReservedAnimalDto: {
+            /**
+             * Format: uuid
+             * @description The product (UUID): one of this vendor’s active carcass products, from GET /v1/vendor/animals/products.
+             * @example 5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a
+             */
+            productId: string;
+            /**
+             * Format: uuid
+             * @description The size (UUID): one of that product’s `sizes[].id`.
+             * @example 9e8d7c6b-5a4f-4e3d-8c1b-0a9f8e7d6c5b
+             */
+            sizeId: string;
+            /**
+             * @description The ear tag number, 1 to 32 characters after trimming; unique among this vendor’s animals that are not cancelled (ANIMAL_TAG_TAKEN).
+             * @example SA-4471
+             */
+            tagNumber: string;
+            /**
+             * @description The weight in kg, 0.1 to 2000 with at most one decimal; null or left out: not entered.
+             * @example 38.5
+             */
+            weightKg?: number | null;
+            /**
+             * @description The age in months, 0 to 240; null or left out: not entered.
+             * @example 14
+             */
+            ageMonths?: number | null;
+            /**
+             * Format: uuid
+             * @description A photo: the vendor’s own confirmed upload of purpose `visits.animal-photo` (MEDIA_NOT_FOUND otherwise); null or left out: none.
+             * @example c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f
+             */
+            photoMediaId?: string | null;
+            /**
+             * @description The agreed price in halalas, VAT included, 1 to 100,000,000; it includes slaughter and cutting («شامل الذبح والتقطيع»).
+             * @example 210000
+             */
+            agreedPriceHalalas: number;
+            /**
+             * @description The deposit in halalas, 0 to the agreed price (ANIMAL_DEPOSIT_TOO_HIGH above it). 0 skips the deposit step: the animal starts `deposit_paid`.
+             * @example 50000
+             */
+            depositHalalas: number;
+        };
+        ReservedAnimalCustomerResponseDto: {
+            /**
+             * Format: uuid
+             * @description The customer (UUID).
+             * @example 0c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+             */
+            id: string;
+            /**
+             * @description The profile’s full name; null when not set.
+             * @example عبدالله الحربي
+             */
+            name: string | null;
+            /**
+             * @description The customer’s mobile, in full for the booking’s vendor.
+             * @example +966500000001
+             */
+            phone: string;
+        };
+        VendorAnimalDepositPaymentResponseDto: {
+            /**
+             * Format: uuid
+             * @description The payment (UUID).
+             * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
+             */
+            id: string;
+            /**
+             * @description How it is paid.
+             * @example mada
+             */
+            method: components["schemas"]["PaymentMethod"];
+            /**
+             * @description Where it is.
+             * @example initiated
+             */
+            status: components["schemas"]["PaymentStatus"];
+            /**
+             * @description How much this attempt charges, in halalas (the order total less the wallet part).
+             * @example 191500
+             */
+            amountHalalas: number;
+            /**
+             * Format: date-time
+             * @description When it was started (UTC).
+             * @example 2026-11-22T10:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description The part of an occasion request it pays (`deposit`, `balance`, or `full`); null for every other payment.
+             * @example null
+             */
+            occasionPart?: components["schemas"]["PaymentOccasionPart"] | null;
+        };
+        /**
+         * @description What the vendor can do now: `cancel` while `reserved` or `deposit_paid`, else empty.
+         * @enum {string}
+         */
+        ReservedAnimalVendorAction: "cancel";
+        VendorReservedAnimalResponseDto: {
+            /**
+             * Format: uuid
+             * @description The animal (UUID).
+             * @example 3f6d1c2a-9b1e-4c3e-a7c0-1e2f3a4b5c6d
+             */
+            id: string;
+            /**
+             * @description A readable reference: `AN-` and 6 digits, sequential.
+             * @example AN-000123
+             */
+            number: string;
+            /**
+             * @description `reserved` (deposit due), `deposit_paid`, `scheduled` (an order exists), `linked_occasion`, `slaughtered` or `cancelled`; the last two are final.
+             * @example deposit_paid
+             */
+            status: components["schemas"]["ReservedAnimalStatus"];
+            /**
+             * Format: uuid
+             * @description The visit booking (UUID) it was chosen in.
+             * @example 8a1b2c3d-0000-4e5f-8a9b-0c1d2e3f4a5b
+             */
+            bookingId: string;
+            /** @description The customer it is reserved for. */
+            customer: components["schemas"]["ReservedAnimalCustomerResponseDto"];
+            /** @description The vendor (farm). */
+            vendor: components["schemas"]["ReservedAnimalVendorResponseDto"];
+            /** @description The carcass product. */
+            product: components["schemas"]["ReservedAnimalProductResponseDto"];
+            /** @description The size. */
+            size: components["schemas"]["ReservedAnimalSizeResponseDto"];
+            /**
+             * @description The ear tag number.
+             * @example SA-4471
+             */
+            tagNumber: string;
+            /**
+             * @description The weight in kg, one decimal; null when the vendor didn’t enter it.
+             * @example 38.5
+             */
+            weightKg: number | null;
+            /**
+             * @description The age in months; null when the vendor didn’t enter it.
+             * @example 14
+             */
+            ageMonths: number | null;
+            /** @description The photo; null without one. */
+            photo: components["schemas"]["ReservedAnimalPhotoResponseDto"] | null;
+            /**
+             * @description The agreed price in halalas, VAT included; it includes slaughter and cutting.
+             * @example 210000
+             */
+            agreedPriceHalalas: number;
+            /**
+             * @description The deposit in halalas; 0 when there is no deposit step.
+             * @example 50000
+             */
+            depositHalalas: number;
+            /**
+             * @description The visit fee credited to this animal, in halalas, fixed at registration: only the first live animal of a booking takes it, capped at agreed − deposit; else 0.
+             * @example 5000
+             */
+            visitFeeCreditHalalas: number;
+            /**
+             * @description agreed − deposit − credit, never below 0, in halalas; packaging and delivery come on top when it is scheduled.
+             * @example 155000
+             */
+            remainingBeforeFeesHalalas: number;
+            /**
+             * Format: date-time
+             * @description When an unpaid deposit expires and the animal is cancelled (UTC); null with no deposit step.
+             * @example 2026-12-30T09:00:00.000Z
+             */
+            depositDueAt: string | null;
+            /** @description The latest deposit payment attempt; null before any, and for a wallet deposit. */
+            depositPayment: components["schemas"]["VendorAnimalDepositPaymentResponseDto"] | null;
+            /**
+             * @description How the deposit was paid; null before it is paid. A wallet deposit has no payment record.
+             * @example mada
+             */
+            depositPaidWith: components["schemas"]["AnimalDepositMethod"] | null;
+            /**
+             * @description The refund of a paid deposit after a vendor cancel: `pending` until a card refund is confirmed, `refunded` once done; else null.
+             * @example null
+             */
+            refundStatus: components["schemas"]["AnimalRefundStatus"] | null;
+            /** @description The current schedule order; null when there is none. */
+            order: components["schemas"]["ReservedAnimalOrderResponseDto"] | null;
+            /**
+             * Format: uuid
+             * @description The linked occasion request (UUID) while `linked_occasion`; else null.
+             * @example null
+             */
+            occasionRequestId: string | null;
+            /**
+             * @description Why it was cancelled (`deposit_expired`, `customer_cancelled`, `vendor_cancelled`); null unless `cancelled`.
+             * @example null
+             */
+            cancelReason: components["schemas"]["ReservedAnimalCancelReason"] | null;
+            /**
+             * @description The vendor’s note on a vendor cancel; else null.
+             * @example null
+             */
+            cancelNote: string | null;
+            /**
+             * @description What the vendor can do now: `cancel` while `reserved` or `deposit_paid`, else empty.
+             * @example [
+             *       "cancel"
+             *     ]
+             */
+            vendorAllowedActions: components["schemas"]["ReservedAnimalVendorAction"][];
+            /**
+             * Format: date-time
+             * @description When the vendor registered it (UTC).
+             * @example 2026-12-28T09:00:00.000Z
+             */
+            registeredAt: string;
+            /**
+             * Format: date-time
+             * @description When the deposit was paid (UTC); null before.
+             * @example 2026-12-28T10:06:12.000Z
+             */
+            depositPaidAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was last scheduled (UTC); null before.
+             * @example null
+             */
+            scheduledAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was slaughtered (UTC); null before.
+             * @example null
+             */
+            slaughteredAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it was cancelled (UTC); null unless cancelled.
+             * @example null
+             */
+            cancelledAt: string | null;
+            /**
+             * Format: date-time
+             * @description When it last changed (UTC).
+             * @example 2026-12-28T10:06:12.000Z
+             */
+            updatedAt: string;
+        };
+        VendorAnimalProductResponseDto: {
+            /**
+             * Format: uuid
+             * @description The id (UUID).
+             * @example 5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a
+             */
+            id: string;
+            /**
+             * @description The Arabic name.
+             * @example نعيمي
+             */
+            nameAr: string;
+            /**
+             * @description The English name.
+             * @example Naimi
+             */
+            nameEn: string;
+            /** @description Its sizes. */
+            sizes: components["schemas"]["ReservedAnimalSizeResponseDto"][];
+        };
+        VendorAnimalProductsResponseDto: {
+            /** @description The products. */
+            items: components["schemas"]["VendorAnimalProductResponseDto"][];
+        };
+        VendorReservedAnimalPageResponseDto: {
+            /** @description The animals on this page. */
+            items: components["schemas"]["VendorReservedAnimalResponseDto"][];
+            /**
+             * @description Send as `cursor` for the next page; null on the last.
+             * @example eyJjIjoiMjAyNi0xMi0yOFQwOTowMDowMC4wMDBaIn0
+             */
+            nextCursor: string | null;
+        };
+        CancelReservedAnimalByVendorDto: {
+            /**
+             * @description The reason, 3 to 300 characters after trimming; the customer sees it as `cancelNote`.
+             * @example الحيوان مرض
+             */
+            note: string;
+        };
         VisitSlotResponseDto: {
             /**
              * @description Start, Riyadh time, `HH:mm`.
@@ -23680,6 +24962,34 @@ export interface components {
          * @enum {string}
          */
         VisitBookingCustomerAction: "pay" | "cancel";
+        VisitBookingAnimalResponseDto: {
+            /**
+             * Format: uuid
+             * @description The animal (UUID).
+             * @example 3f6d1c2a-9b1e-4c3e-a7c0-1e2f3a4b5c6d
+             */
+            id: string;
+            /**
+             * @description A readable reference: `AN-` and 6 digits, sequential.
+             * @example AN-000123
+             */
+            number: string;
+            /**
+             * @description `reserved` (deposit due), `deposit_paid`, `scheduled` (an order exists), `linked_occasion`, `slaughtered` or `cancelled`; the last two are final.
+             * @example deposit_paid
+             */
+            status: components["schemas"]["ReservedAnimalStatus"];
+            /**
+             * @description The ear tag number.
+             * @example SA-4471
+             */
+            tagNumber: string;
+            /**
+             * @description The agreed price in halalas, VAT included; it includes slaughter and cutting.
+             * @example 210000
+             */
+            agreedPriceHalalas: number;
+        };
         VisitBookingResponseDto: {
             /**
              * Format: uuid
@@ -23840,6 +25150,8 @@ export interface components {
              *     ]
              */
             allowedActions: components["schemas"]["VisitBookingCustomerAction"][];
+            /** @description The animals registered from this booking, oldest first, cancelled ones included; `[]` before any. Always sent on the booking detail; absent in list rows. Optional in the schema only so clients built before it still compile. */
+            animals?: components["schemas"]["VisitBookingAnimalResponseDto"][];
         };
         PayVisitBookingDto: {
             /**
@@ -24049,6 +25361,8 @@ export interface components {
              *     ]
              */
             allowedActions: components["schemas"]["VisitBookingVendorAction"][];
+            /** @description The animals registered from this booking, oldest first, cancelled ones included; `[]` before any. Always sent on the booking detail; absent in list rows. Optional in the schema only so clients built before it still compile. */
+            animals?: components["schemas"]["VisitBookingAnimalResponseDto"][];
         };
         VendorVisitBookingPageResponseDto: {
             /** @description The bookings on this page. */
@@ -24216,6 +25530,8 @@ export interface components {
              *     ]
              */
             allowedActions: components["schemas"]["VisitBookingVendorAction"][];
+            /** @description The animals registered from this booking, oldest first, cancelled ones included; `[]` before any. Always sent on the booking detail; absent in list rows. Optional in the schema only so clients built before it still compile. */
+            animals?: components["schemas"]["VisitBookingAnimalResponseDto"][];
             /** @description The vendor visited. */
             vendor: components["schemas"]["VisitBookingVendorResponseDto"];
             /** @description The latest online attempt; null for a free or wallet booking. */
@@ -26868,6 +28184,15 @@ export interface operations {
             };
             /** @description Error. code: FORBIDDEN, VENDOR_SUSPENDED. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -48556,6 +49881,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
+            /** @description Error. code: OCCASION_QUOTE_ANIMAL_MISSING. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
             /** @description Error. code: RATE_LIMITED. */
             429: {
                 headers: {
@@ -60450,6 +61784,1369 @@ export interface operations {
                 };
             };
             /** @description Error. code: FEED_BAN_UNCHANGED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListReservedAnimals: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only animals in this status; omit for all. */
+                status?: components["schemas"]["ReservedAnimalStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of animals. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedAnimalPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetReservedAnimal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The animal. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedAnimalResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerPayAnimalDeposit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first result again, the same key with another body is IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayAnimalDepositDto"];
+            };
+        };
+        responses: {
+            /** @description The animal and its deposit payment attempt. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimalWithPaymentResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ANIMAL_STATUS_CONFLICT, ANIMAL_DEPOSIT_EXPIRED, WALLET_INSUFFICIENT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: PAYMENT_METHOD_NOT_AVAILABLE, IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerCancelReservedAnimal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The animal, `cancelled`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedAnimalResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ANIMAL_STATUS_CONFLICT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerListAnimalDays: {
+        parameters: {
+            query: {
+                /** @description `delivery` or `pickup`. */
+                method: components["schemas"]["FulfilmentMethod"];
+                /** @description Delivery only, and required for it, as in checkout: the customer’s address (UUID) whose zone is weighed. */
+                deliveryAddressId?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The days. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutDayListResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ANIMAL_STATUS_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerGetAnimalOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The choices. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimalOptionsResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ANIMAL_STATUS_CONFLICT, PRODUCT_UNAVAILABLE. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerQuoteAnimalOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnimalQuoteRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The price. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimalQuoteResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ANIMAL_STATUS_CONFLICT, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ADDRESS_NOT_COVERED, FULFILMENT_NOT_SUPPORTED, OPTION_REQUIRED, OPTION_NOT_IN_PRODUCT, INCOMPATIBLE_CUTTING_PACKAGING. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerScheduleAnimal: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A UUID the app makes once per attempt and sends again on a retry of the same attempt: the same key and body answer the first result again, the same key with another body is IDEMPOTENCY_KEY_REUSED. Missing or not a UUID: VALIDATION_FAILED on `Idempotency-Key`. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleAnimalDto"];
+            };
+        };
+        responses: {
+            /** @description The order and its payment attempt, as place-order answers. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderWithPaymentResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ANIMAL_STATUS_CONFLICT, PRODUCT_UNAVAILABLE, SIZE_UNAVAILABLE, PROFILE_INCOMPLETE, DAY_FULL, DAY_NOT_AVAILABLE, WALLET_INSUFFICIENT, ORDERING_PAUSED, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ADDRESS_NOT_COVERED, FULFILMENT_NOT_SUPPORTED, OPTION_REQUIRED, OPTION_NOT_IN_PRODUCT, INCOMPATIBLE_CUTTING_PACKAGING, PAYMENT_METHOD_NOT_AVAILABLE, IDEMPOTENCY_KEY_REUSED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    customerLinkAnimalOccasion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkAnimalOccasionDto"];
+            };
+        };
+        responses: {
+            /** @description The animal, `linked_occasion`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReservedAnimalResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FORBIDDEN, ACCOUNT_DISABLED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ANIMAL_STATUS_CONFLICT, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ANIMAL_NOT_LINKABLE. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorRegisterReservedAnimal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The visit booking (UUID) the animal was chosen in; another value is VALIDATION_FAILED on `bookingId`. */
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterReservedAnimalDto"];
+            };
+        };
+        responses: {
+            /** @description The animal, as the next GET answers it. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorReservedAnimalResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, MEDIA_NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISIT_ACTION_NOT_ALLOWED, ANIMAL_TAG_TAKEN, TRANSACTION_CONFLICT. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ANIMAL_DEPOSIT_TOO_HIGH. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorListAnimalProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The products. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorAnimalProductsResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorListReservedAnimals: {
+        parameters: {
+            query?: {
+                /** @description The `nextCursor` of the previous page; omit it for the first page. Opaque: never build or change it. */
+                cursor?: string;
+                /** @description How many items to return, 1 to 50. */
+                limit?: number;
+                /** @description Only animals in this status; omit for all. */
+                status?: components["schemas"]["ReservedAnimalStatus"];
+                /** @description Only animals registered from this visit booking (UUID); omit for all. */
+                bookingId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of animals. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorReservedAnimalPageResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorGetReservedAnimal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The animal. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorReservedAnimalResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    vendorCancelReservedAnimal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelReservedAnimalByVendorDto"];
+            };
+        };
+        responses: {
+            /** @description The animal, `cancelled`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorReservedAnimalResponseDto"];
+                };
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: UNAUTHORIZED, ACCESS_TOKEN_EXPIRED. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: VISITS_NOT_ENABLED, FORBIDDEN, VENDOR_SUSPENDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: NOT_FOUND, FEATURE_DISABLED. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: ANIMAL_STATUS_CONFLICT, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;

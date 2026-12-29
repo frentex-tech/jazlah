@@ -5,7 +5,7 @@ import {
   VISIT_BOOKINGS,
   type VisitBookingRepository,
 } from '../domain/ports/visit-bookings.port';
-import type { VisitBookingView } from './visit-booking-view.type';
+import type { VisitBookingDetailView } from './visit-booking-detail-view.type';
 import { VisitBookingViews } from './visit-booking-views';
 
 /** One of the customer's bookings (visits.md §5.2); NOT_FOUND for an unknown id or another customer's. */
@@ -18,7 +18,10 @@ export class GetMyVisitBookingUseCase {
     private readonly views: Pick<VisitBookingViews, 'one'>,
   ) {}
 
-  async execute(userId: string, bookingId: string): Promise<VisitBookingView> {
+  async execute(
+    userId: string,
+    bookingId: string,
+  ): Promise<VisitBookingDetailView> {
     const booking = await this.bookings.find(bookingId);
     if (booking === null || booking.userId !== userId)
       throw new AppError(ErrorCode.NOT_FOUND);
