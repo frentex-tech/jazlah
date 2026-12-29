@@ -9,6 +9,8 @@ import type { ReservedAnimalCatalog } from '../domain/ports/reserved-animal-cata
  * ASSUMPTION: the catalog has no `carcass` product type (products are `ready_meat`,
  * `cooked` or `adha`); a whole animal sold by size is a `ready_meat` product, so the
  * "carcass products" of animals.md §4.1 are a vendor's published `ready_meat` ones.
+ * "Active" (§4.1, #1061) also means switched on: only the product's switched-on sizes are
+ * offered.
  */
 const ANIMAL_ORDER_TYPE = 'ready_meat';
 
@@ -27,12 +29,15 @@ export class CatalogReservedAnimalCatalog implements ReservedAnimalCatalog {
   ) {}
 
   async carcassProductsOf(vendorId: string): Promise<readonly AnimalProduct[]> {
+    const products = await this.products.execute({
+      vendorId,
+      orderType: ANIMAL_ORDER_TYPE,
+      status: 'published',
+    });
     return this.withImages(
-      await this.products.execute({
-        vendorId,
-        orderType: ANIMAL_ORDER_TYPE,
-        status: 'published',
-      }),
+      products
+        .filter((p) => p.isAvailable)
+        .map((p) => ({ ...p, sizes: p.sizes.filter((s) => s.isAvailable) })),
     );
   }
 
