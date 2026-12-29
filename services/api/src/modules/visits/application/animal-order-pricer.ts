@@ -19,7 +19,8 @@ import type { QuoteAnimalOrderCommand } from './quote-animal-order-command.type'
  *   them (`PricingService.quoteLines`), the first refusal thrown as its code
  *   (PRODUCT_UNAVAILABLE, OPTION_NOT_IN_PRODUCT, SIZE_UNAVAILABLE,
  *   INCOMPATIBLE_CUTTING_PACKAGING, OPTION_REQUIRED); FULFILMENT_NOT_SUPPORTED when the
- *   product isn't offered for the method.
+ *   product isn't offered for the method. The product's and size's switch is ignored: the
+ *   animal is already set aside (#1061); a product no longer for sale is PRODUCT_UNAVAILABLE.
  * - The line is the agreed price plus the packaging's (D1: the agreed price includes
  *   slaughter and cutting, so the cut's extra is not added), quantity 1.
  * - Delivery: the address must be the customer's (NOT_FOUND, `details.resource =
@@ -45,17 +46,20 @@ export class AnimalOrderPricer {
     animal: ReservedAnimal,
     choice: QuoteAnimalOrderCommand,
   ): Promise<PricedAnimalOrder> {
-    const [quote] = await this.catalog.quoteLines([
-      {
-        productId: animal.productId,
-        sizeId: animal.sizeId,
-        cuttingStyleId: choice.cuttingStyleId,
-        packaging: choice.packaging,
-        exclusionItemIds: choice.exclusionItemIds,
-        cookDishId: null,
-        quantity: 1,
-      },
-    ]);
+    const [quote] = await this.catalog.quoteLines(
+      [
+        {
+          productId: animal.productId,
+          sizeId: animal.sizeId,
+          cuttingStyleId: choice.cuttingStyleId,
+          packaging: choice.packaging,
+          exclusionItemIds: choice.exclusionItemIds,
+          cookDishId: null,
+          quantity: 1,
+        },
+      ],
+      { ignoreAvailability: true },
+    );
     const refusal = quote?.priced.errors[0];
     if (refusal !== undefined) throw new AppError(ErrorCode[refusal]);
     const product = quote?.product;

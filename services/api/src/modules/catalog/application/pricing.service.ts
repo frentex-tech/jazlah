@@ -41,6 +41,10 @@ const UNAVAILABLE: PricedLine = {
  * with what each line shows: names, first image, store, order type, the chosen options'
  * names (the cook option's dish too). Cook options are those `findPublic` offers: none
  * while the `kitchens` flag is off (KIT-API-1).
+ *
+ * `ignoreAvailability` prices a product or size the vendor switched off as if on (a
+ * reserved animal is already set aside, #1061); a product no longer for sale stays
+ * PRODUCT_UNAVAILABLE.
  */
 @Injectable()
 export class PricingService {
@@ -66,7 +70,10 @@ export class PricingService {
   }
 
   /** Each line priced now and described, in the order given. */
-  async quoteLines(lines: readonly LineQuoteRequest[]): Promise<LineQuote[]> {
+  async quoteLines(
+    lines: readonly LineQuoteRequest[],
+    options: Readonly<{ ignoreAvailability?: boolean }> = {},
+  ): Promise<LineQuote[]> {
     const ids = [...new Set(lines.map((line) => line.productId))];
     const found = await Promise.all(
       ids.map((id) => this.products.findPublic(id)),
@@ -99,6 +106,10 @@ export class PricingService {
       const priced = priceLine(
         {
           ...product,
+          ...(options.ignoreAvailability === true && {
+            isAvailable: true,
+            sizes: product.sizes.map((s) => ({ ...s, isAvailable: true })),
+          }),
           incompatiblePairs: rules.filter((rule) =>
             offered.has(rule.cuttingStyleId),
           ),

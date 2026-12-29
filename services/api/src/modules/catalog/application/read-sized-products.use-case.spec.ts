@@ -12,9 +12,17 @@ describe('ReadSizedProductsUseCase', () => {
     vendorId,
     status,
     orderType: 'ready_meat',
+    isAvailable: true,
     name: { ar: id, en: id },
     coverMediaId: null,
-    sizes: [{ id: `${id}-s`, approxWeightGrams: 20_000, tag: null }],
+    sizes: [
+      {
+        id: `${id}-s`,
+        approxWeightGrams: 20_000,
+        isAvailable: true,
+        tag: null,
+      },
+    ],
   });
 
   it('reads by vendor, ids, order type and status', async () => {
