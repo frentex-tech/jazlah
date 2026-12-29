@@ -498,6 +498,17 @@ void main() {
       expect(find.text('عرض طلب المناسبة'), findsOneWidget);
     });
 
+    testWidgets('a request that already has an animal is not offered again', (t) async {
+      final repo = FakeAnimals();
+      repo.animals.firstWhere((a) => a['id'] != 'a1')
+        ..['status'] = 'linked_occasion'
+        ..['occasionRequestId'] = 'oc-1042';
+      await pumpAnimals(t, detail, repo, occasions: await waitingOccasion());
+      await tapText(t, 'اربطه بطلب مناسبة');
+      expect(find.byType(JRadio), findsNothing);
+      expect(find.text('اطلب مناسبة'), findsOneWidget);
+    });
+
     testWidgets('a quoted request cannot be linked: make a new one', (t) async {
       await pumpAnimals(
         t,
