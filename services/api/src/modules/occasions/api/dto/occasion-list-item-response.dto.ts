@@ -88,7 +88,7 @@ export class OccasionListItemResponseDto {
   @ApiPropertyOptional({
     example: false,
     description:
-      'Whether any line is cooked (has a cook dish). A cooked request takes no animal: leave it out of the «link animal» sheet (link-occasion answers ANIMAL_NOT_LINKABLE `occasion_cooked`). Always sent by the API; optional in the schema only so clients built before it still parse.',
+      'Whether any line is cooked (has a cook dish). A cooked request takes no animal: leave it out of the «link animal» sheet (link-occasion answers 409 ANIMAL_OCCASION_COOKED). Always sent by the API; optional in the schema only so clients built before it still parse.',
   })
   hasCooking?: boolean;
 }

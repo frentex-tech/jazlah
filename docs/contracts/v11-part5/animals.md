@@ -409,7 +409,7 @@ Effect:
 - **The quote adds the animal as a line of its own (A2, P5U2-1):** when the admin quotes, the API adds one line for the animal: its product and size, quantity 1, at `agreedPriceHalalas`, with no cutting, packaging, exclusions or dish. The admin's `carcassUnitHalalas` prices only the lines the customer chose. quoted = carcassUnit × the customer's carcasses + the animal's agreed price + cook extras + services + delivery.
   - The line comes back in `lines[]` with `reservedAnimalId` = the animal's id (null on the customer's lines). It is added once, and dropped on a later quote if the animal is no longer linked (released at expiry).
   - The order, the breakdown («1 × …») and the day's carcass count include it like any other line.
-- **A cooked request takes no animal (manager decision, 2026-12-30):** link-occasion refuses a request with a cooked line (`422 ANIMAL_NOT_LINKABLE`, `details.reason` `occasion_cooked`), and such a request is not offered (no `link_occasion` while every open request is cooked). Cooking the customer's own animal needs a dish choice and a kitchen job: follow-up issue.
+- **A cooked request takes no animal (manager decision, 2026-12-30):** link-occasion refuses a request with a cooked line (`409 ANIMAL_OCCASION_COOKED`, «ما ينفع تربط الحيوان بطلب طبخ.»), and such a request is not offered (no `link_occasion` while every open request is cooked). The customer list item has `hasCooking` for the app's link sheet. Cooking the customer's own animal needs a dish choice and a kitchen job: follow-up issue.
   - `OCCASION_QUOTE_ANIMAL_MISSING` is no longer returned (the code stays reserved).
   - The admin occasion detail shows the animal from `linkedAnimal` and `prepaidHalalas` (already in the response).
 - **No match between the animal and the request's lines:** link-occasion checks only the platform vendor and `needs_quote`. A lamb can be linked to a request for goats; the admin sees the animal in the detail and its line in the quote, and can reject the request.
@@ -507,6 +507,7 @@ Notices: push + inbox through the outbox (`notifications.transactional`). They c
 | `ANIMAL_DEPOSIT_EXPIRED` | 409 | انتهت مهلة دفع العربون. | The deposit time has run out. |
 | `ANIMAL_DEPOSIT_TOO_HIGH` | 422 | العربون لازم يكون أقل من السعر المتفق عليه أو يساويه. | The deposit can't be more than the agreed price. |
 | `ANIMAL_TAG_TAKEN` | 409 | رقم الأذن مستخدم لحيوان ثاني. | This tag number is already used for another animal. |
+| `ANIMAL_OCCASION_COOKED` | 409 | ما ينفع تربط الحيوان بطلب طبخ. | You can't link the animal to a cooked request. |
 | `OCCASION_QUOTE_ANIMAL_MISSING` | 422 | العرض لازم يشمل الحيوان المرتبط بالطلب. | The quote must include the animal linked to the request. No longer returned since P5U2-1 (the quote adds the animal itself); kept reserved. |
 | `OCCASION_QUOTE_COVERED_BY_ANIMAL` | 422 | مبلغ العرض ما يزيد عن المدفوع مسبقًا للحيوان، أضف باقي بنود المناسبة. | The quote doesn't exceed what the animal already paid. Add the occasion's other items. |
 | `ANIMAL_NOT_LINKABLE` | 422 | ما تقدر تربط هذا الحيوان بهذا الطلب. | This animal can't be linked to that request. |

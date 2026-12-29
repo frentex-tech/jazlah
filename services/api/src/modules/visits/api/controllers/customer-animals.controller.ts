@@ -390,7 +390,7 @@ export class CustomerAnimalsController {
     operationId: 'customerLinkAnimalOccasion',
     summary: 'Link my animal to an occasion request',
     description:
-      'Customer app, only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT) and the `occasions` flag is on (else FEATURE_DISABLED, `details.feature: "occasions"`): the animal becomes `linked_occasion`, and its deposit and credit count as paid toward the request. ANIMAL_NOT_LINKABLE (`details.reason`: `vendor_not_platform`, `occasion_not_open`, `occasion_cooked` (a request with a cooked line), `occasion_has_animal`). NOT_FOUND for an unknown request or another customer’s.',
+      'Customer app, only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT) and the `occasions` flag is on (else FEATURE_DISABLED, `details.feature: "occasions"`): the animal becomes `linked_occasion`, and its deposit and credit count as paid toward the request. ANIMAL_NOT_LINKABLE (`details.reason`: `vendor_not_platform`, `occasion_not_open`, `occasion_has_animal`); ANIMAL_OCCASION_COOKED (409) for a request with a cooked line (filter on the list’s `hasCooking`). NOT_FOUND for an unknown request or another customer’s.',
   })
   @ApiOkResponse({
     type: ReservedAnimalResponseDto,
@@ -399,6 +399,7 @@ export class CustomerAnimalsController {
   @ApiErrorResponses(
     ...ONE_ANIMAL_ERRORS,
     ErrorCode.ANIMAL_NOT_LINKABLE,
+    ErrorCode.ANIMAL_OCCASION_COOKED,
     ErrorCode.TRANSACTION_CONFLICT,
   )
   async linkAnimalOccasion(

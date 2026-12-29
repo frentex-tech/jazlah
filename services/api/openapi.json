@@ -49394,7 +49394,7 @@
     },
     "/v1/customer/animals/{id}/link-occasion": {
       "post": {
-        "description": "Customer app, only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT) and the `occasions` flag is on (else FEATURE_DISABLED, `details.feature: \"occasions\"`): the animal becomes `linked_occasion`, and its deposit and credit count as paid toward the request. ANIMAL_NOT_LINKABLE (`details.reason`: `vendor_not_platform`, `occasion_not_open`, `occasion_cooked` (a request with a cooked line), `occasion_has_animal`). NOT_FOUND for an unknown request or another customer’s.",
+        "description": "Customer app, only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT) and the `occasions` flag is on (else FEATURE_DISABLED, `details.feature: \"occasions\"`): the animal becomes `linked_occasion`, and its deposit and credit count as paid toward the request. ANIMAL_NOT_LINKABLE (`details.reason`: `vendor_not_platform`, `occasion_not_open`, `occasion_has_animal`); ANIMAL_OCCASION_COOKED (409) for a request with a cooked line (filter on the list’s `hasCooking`). NOT_FOUND for an unknown request or another customer’s.",
         "operationId": "customerLinkAnimalOccasion",
         "parameters": [
           {
@@ -49471,7 +49471,7 @@
             }
           },
           "409": {
-            "description": "Error. code: ANIMAL_STATUS_CONFLICT, TRANSACTION_CONFLICT.",
+            "description": "Error. code: ANIMAL_STATUS_CONFLICT, ANIMAL_OCCASION_COOKED, TRANSACTION_CONFLICT.",
             "content": {
               "application/json": {
                 "schema": {
@@ -54085,6 +54085,7 @@
           "ANIMAL_DEPOSIT_EXPIRED",
           "ANIMAL_TAG_TAKEN",
           "ANIMAL_NOT_LINKABLE",
+          "ANIMAL_OCCASION_COOKED",
           "OCCASION_QUOTE_ANIMAL_MISSING",
           "OCCASION_QUOTE_COVERED_BY_ANIMAL"
         ],
@@ -70516,7 +70517,7 @@
           "hasCooking": {
             "type": "boolean",
             "example": false,
-            "description": "Whether any line is cooked (has a cook dish). A cooked request takes no animal: leave it out of the «link animal» sheet (link-occasion answers ANIMAL_NOT_LINKABLE `occasion_cooked`). Always sent by the API; optional in the schema only so clients built before it still parse."
+            "description": "Whether any line is cooked (has a cook dish). A cooked request takes no animal: leave it out of the «link animal» sheet (link-occasion answers 409 ANIMAL_OCCASION_COOKED). Always sent by the API; optional in the schema only so clients built before it still parse."
           }
         },
         "required": [
