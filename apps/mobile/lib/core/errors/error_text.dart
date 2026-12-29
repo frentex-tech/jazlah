@@ -46,6 +46,9 @@ String errorText(BuildContext context, Object error) {
         'ADHA_CUT_NOT_ALLOWED' => l10n.adhaErrCutNotAllowed,
         'ADHA_COOKING_NOT_ALLOWED' => l10n.adhaErrCookingNotAllowed,
         'ADHA_CANCEL_WINDOW_CLOSED' => l10n.adhaErrCancelWindowClosed,
+        'ANIMAL_STATUS_CONFLICT' => l10n.animalErrStatus,
+        'ANIMAL_DEPOSIT_EXPIRED' => l10n.animalCancelledExpired,
+        'ANIMAL_NOT_LINKABLE' => l10n.animalErrNotLinkable,
         _ => l10n.errorGeneric,
       };
 }

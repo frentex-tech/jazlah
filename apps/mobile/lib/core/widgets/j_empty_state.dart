@@ -19,6 +19,7 @@ enum JEmptyStateKind {
   rejected,
   chats,
   chat,
+  animals,
 
   /// Farm visits: no farms, no times, no bookings.
   visits,
@@ -59,6 +60,7 @@ class JEmptyState extends StatelessWidget {
       JEmptyStateKind.rejected => (JIcons.xCircle, JColors.ink2, JColors.sand),
       JEmptyStateKind.chats => (JIcons.chatsCircle, JColors.ink2, JColors.sand),
       JEmptyStateKind.chat => (JIcons.chatCircleText, JColors.ink2, JColors.sand),
+      JEmptyStateKind.animals => (JIcons.pawPrint, JColors.ink2, JColors.sand),
       JEmptyStateKind.visits => (JIcons.calendarX, JColors.ink2, JColors.sand),
     };
     final primary = kind == JEmptyStateKind.error || kind == JEmptyStateKind.offline;

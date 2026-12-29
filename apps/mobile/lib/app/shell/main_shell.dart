@@ -44,7 +44,9 @@ class MainShell extends ConsumerWidget {
             ref.watch(adhaVisibleProvider))
           t,
     ];
-    final active = tabs.lastIndexWhere((t) => location.startsWith(_path(t))).clamp(0, tabs.length - 1);
+    // «مواشيّ» sits under the orders tab (Figma 131-73517), though its path is an account page.
+    final at = location == Routes.animals ? Routes.orders : location;
+    final active = tabs.lastIndexWhere((t) => at.startsWith(_path(t))).clamp(0, tabs.length - 1);
     return Scaffold(
       // Managed pop-ups (CMS-MOB-1), once per app run, behind `content`.
       body: CmsPopupGate(child: child),

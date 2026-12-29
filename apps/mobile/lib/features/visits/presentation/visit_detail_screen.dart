@@ -8,6 +8,8 @@ import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/animals/animals_entry.dart';
+import 'package:jazlah/features/animals/presentation/animals_widgets.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
 import 'package:jazlah/features/payment/domain/payment_method.dart';
@@ -129,6 +131,32 @@ class _VisitDetailScreenState extends ConsumerState<VisitDetailScreen> {
         ),
       ),
       for (final n in notes) ...[gap, n],
+      if (b.animals.isNotEmpty) ...[
+        gap,
+        Text(l10n.menuAnimals, style: JText.h3),
+        for (final a in b.animals) ...[
+          gap,
+          JCard(
+            onTap: () async {
+              await openAnimal(context, a.id);
+              if (mounted) ref.invalidate(visitBookingProvider(widget.id)); // paid or cancelled there
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: JSpace.s4,
+              children: [
+                // Both isolated, so «12-A» is not reversed in Arabic.
+                Text(
+                  l10n.animalName('\u2066${a.number}\u2069', '\u2066${a.tagNumber}\u2069'),
+                  style: JText.labelM,
+                ),
+                VisitRow(l10n.animalPrice, visitPrice(l10n, a.agreedPriceHalalas)),
+                Text(animalStatusLabel(context, a.status), style: JText.bodyM.copyWith(color: JColors.ink2)),
+              ],
+            ),
+          ),
+        ],
+      ],
       // With the farm's phone the call is the main button and Directions sits here (Figma); without it,
       // Directions is the main button. Drawn off once the visit is lost.
       if (farm != null && (phone != null || !_active(b) || b.can(VisitAction.pay))) ...[

@@ -2296,6 +2296,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletKindVisitRefund => 'Visit fee refund';
 
   @override
+  String get walletKindAnimalDeposit => 'Animal deposit payment';
+
+  @override
+  String get walletKindAnimalDepositRefund => 'Animal deposit refund';
+
+  @override
   String get walletKindOther => 'Movement';
 
   @override
@@ -5069,6 +5075,228 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatReportDone => 'Done';
+
+  @override
+  String get animalDetailTitle => 'Animal details';
+
+  @override
+  String animalName(String name, String tag) {
+    return '$name · $tag';
+  }
+
+  @override
+  String animalAge(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+      zero: 'Under a month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String animalAged(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months old',
+      one: '1 month old',
+      zero: 'Under a month old',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get animalStatusReserved => 'Deposit due';
+
+  @override
+  String get animalStatusDepositPaid => 'Deposit paid';
+
+  @override
+  String animalStatusScheduled(String date) {
+    return 'Scheduled: $date';
+  }
+
+  @override
+  String get animalStatusScheduledNoDay => 'Scheduled';
+
+  @override
+  String get animalStatusLinked => 'Linked to an occasion';
+
+  @override
+  String get animalStatusSlaughtered => 'Slaughtered';
+
+  @override
+  String get animalStatusCancelled => 'Cancelled';
+
+  @override
+  String get animalStatusUnknown => 'In progress';
+
+  @override
+  String get animalsEmptyTitle => 'No animals yet';
+
+  @override
+  String get animalsEmptyBody =>
+      'After you visit the farm and choose your animal, it shows here with its deposit and date.';
+
+  @override
+  String get animalsBookVisitEmpty => 'Book a visit';
+
+  @override
+  String get animalsBookVisit => 'Book a visit';
+
+  @override
+  String get animalsLoadError => 'Couldn\'t load your animals';
+
+  @override
+  String get animalLoadError => 'Couldn\'t load the details';
+
+  @override
+  String get animalCheckConnection => 'Check your connection, then try again.';
+
+  @override
+  String get animalWeight => 'Weight';
+
+  @override
+  String get animalAgeLabel => 'Age';
+
+  @override
+  String get animalPrice => 'Price';
+
+  @override
+  String get animalDeposit => 'Deposit';
+
+  @override
+  String animalDepositDue(String amount) {
+    return '$amount · due';
+  }
+
+  @override
+  String animalDepositPaid(String amount) {
+    return '$amount · paid';
+  }
+
+  @override
+  String get animalDepositPaidLine => 'Deposit paid';
+
+  @override
+  String get animalVisitCredit => 'Visit fee credit';
+
+  @override
+  String get animalRemaining => 'Remaining before fees';
+
+  @override
+  String get animalSlaughterDay => 'Slaughter day';
+
+  @override
+  String get animalPayFirstTitle => 'Pay the deposit to open the days';
+
+  @override
+  String animalPayFirstBody(String time) {
+    return 'The animal is held for you until $time.';
+  }
+
+  @override
+  String get animalPendingTitle => 'Confirming your payment';
+
+  @override
+  String get animalPendingBody => 'Pull down to refresh the status.';
+
+  @override
+  String get animalPickDayTitle => 'Choose the slaughter day';
+
+  @override
+  String get animalPickDayBody => 'Next you choose the cut and packaging, then pay the rest.';
+
+  @override
+  String animalScheduledTitle(String day) {
+    return 'Slaughter on $day';
+  }
+
+  @override
+  String animalOrderNumber(String number) {
+    return 'Order $number';
+  }
+
+  @override
+  String get animalUnpaidTitle => 'Finish the payment to confirm the day';
+
+  @override
+  String animalUnpaidBody(String time) {
+    return 'The day is released if the payment isn\'t finished by $time.';
+  }
+
+  @override
+  String get animalLinkedBody => 'The deposit is taken off the occasion request.';
+
+  @override
+  String animalPayDeposit(String amount) {
+    return 'Pay the deposit $amount SAR';
+  }
+
+  @override
+  String get occAnimalPrepaid => 'Already paid for the linked animal';
+
+  @override
+  String get animalPayDepositShort => 'Pay the deposit';
+
+  @override
+  String get animalConfirmDay => 'Confirm the slaughter day';
+
+  @override
+  String get animalDayConfirmed => 'The day is confirmed';
+
+  @override
+  String get animalLinkOccasion => 'Link to an occasion request';
+
+  @override
+  String get animalLinkBody => 'Choose the occasion request this animal is for. The link can\'t be undone in the app.';
+
+  @override
+  String get animalLinkEmpty =>
+      'No occasion request is waiting for a price. Make a request first, then link the animal.';
+
+  @override
+  String get animalLinkConfirm => 'Link the animal';
+
+  @override
+  String get animalViewOccasion => 'View the occasion request';
+
+  @override
+  String get animalCancel => 'Cancel the reservation';
+
+  @override
+  String get animalCancelTitle => 'Cancel this reservation?';
+
+  @override
+  String get animalCancelBody => 'The animal becomes available to others.';
+
+  @override
+  String get animalCancelPaidBody =>
+      'The deposit isn\'t refunded once paid, and the animal becomes available to others.';
+
+  @override
+  String get animalCancelledExpired => 'The deposit wasn\'t paid in time';
+
+  @override
+  String get animalCancelledCustomer => 'You cancelled it';
+
+  @override
+  String get animalCancelledVendor => 'The seller cancelled it';
+
+  @override
+  String get animalRefundPending => 'Your deposit is being refunded.';
+
+  @override
+  String get animalRefunded => 'Your deposit was refunded.';
+
+  @override
+  String get animalErrStatus => 'The animal\'s status changed. Check it, then try again.';
+
+  @override
+  String get animalErrNotLinkable => 'The animal can\'t be linked to this request. Choose another one.';
 
   @override
   String get menuVisits => 'My visits';

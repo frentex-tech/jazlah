@@ -5,6 +5,7 @@ import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
+import 'package:jazlah/features/animals/domain/animal.dart' show AnimalStatus;
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/checkout/presentation/checkout_widgets.dart' show DayStrip;
 import 'package:jazlah/features/payment/domain/payment_method.dart';
@@ -91,6 +92,45 @@ class _SlotFullRepo extends MockVisitsRepository {
     String? method,
     String? locale,
   }) async => throw const ApiError(code: 'SLOT_FULL', details: {'remaining': 0});
+}
+
+/// The visit with one animal registered from it (animals.md §4.5).
+class _WithAnimal extends MockVisitsRepository {
+  _WithAnimal() : super(now: () => visitsNow, delay: Duration.zero);
+
+  int reads = 0;
+
+  @override
+  Future<VisitBooking> booking(String id) async {
+    reads++;
+    final b = await super.booking(id);
+    return VisitBooking(
+      id: b.id,
+      number: b.number,
+      status: VisitStatus.completed,
+      vendorId: b.vendorId,
+      vendorName: b.vendorName,
+      isPlatform: b.isPlatform,
+      date: b.date,
+      start: b.start,
+      end: b.end,
+      startsAt: b.startsAt,
+      visitors: b.visitors,
+      feeHalalas: b.feeHalalas,
+      feeCreditAvailable: b.feeCreditAvailable,
+      feeCreditHalalas: b.feeCreditHalalas,
+      createdAt: b.createdAt,
+      animals: const [
+        (
+          id: 'a1',
+          number: 'AN-000123',
+          status: AnimalStatus.reserved,
+          tagNumber: 'SA-4471',
+          agreedPriceHalalas: 210000,
+        ),
+      ],
+    );
+  }
 }
 
 void main() {
@@ -250,6 +290,22 @@ void main() {
       await t.pumpAndSettle();
       return launched;
     }
+
+    testWidgets('the animals reserved on the visit open their pages, and the visit is read again after', (t) async {
+      final repo = _WithAnimal();
+      final b = await seedBooking(repo);
+      await pump(t, repo, b.id);
+      expect(find.text('مواشيّ'), findsOneWidget);
+      expect(find.text('عربون مستحق'), findsOneWidget);
+      expect(find.text('2,100.00 ر.س'), findsOneWidget);
+      final reads = repo.reads;
+      await t.tap(find.textContaining('SA-4471'));
+      await t.pumpAndSettle();
+      expect(find.text('route:${Routes.animal('a1')}'), findsOneWidget);
+      Navigator.of(t.element(find.text('route:${Routes.animal('a1')}'))).pop();
+      await t.pumpAndSettle();
+      expect(repo.reads, reads + 1);
+    });
 
     testWidgets('booked: number, status, instructions, call and maps', (t) async {
       final repo = visitsRepo();

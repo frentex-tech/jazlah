@@ -62,6 +62,7 @@ AppNotification notificationFrom(NotificationResponseDto n) => AppNotification(
     NotificationDataDtoRouteEnum.feedSeller => 'feed_seller',
     NotificationDataDtoRouteEnum.feed => 'feed',
     NotificationDataDtoRouteEnum.visit => 'visit',
+    NotificationDataDtoRouteEnum.animal => 'animal',
     _ => null,
   },
   targetId: n.data.id,

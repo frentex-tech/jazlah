@@ -2,6 +2,7 @@ import 'package:jazla_api/jazla_api.dart' as api;
 
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/geo/geo_point.dart';
+import 'package:jazlah/features/animals/domain/animal.dart' show AnimalStatus;
 import 'package:jazlah/features/cart/data/api_cart_repository.dart' show text;
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/checkout/data/api_order_repository.dart' show paymentActionFrom;
@@ -197,6 +198,16 @@ VisitBooking visitBookingFrom(api.VisitBookingResponseDto b) => VisitBooking(
     final r => r.value,
   },
   createdAt: b.createdAt,
+  animals: [
+    for (final a in b.animals ?? const <api.VisitBookingAnimalResponseDto>[])
+      (
+        id: a.id,
+        number: a.number,
+        status: AnimalStatus.values.firstWhere((s) => s.code == a.status.value, orElse: () => AnimalStatus.unknown),
+        tagNumber: a.tagNumber,
+        agreedPriceHalalas: a.agreedPriceHalalas,
+      ),
+  ],
   allowedActions: {
     for (final a in b.allowedActions)
       if (a == api.VisitBookingCustomerAction.pay)

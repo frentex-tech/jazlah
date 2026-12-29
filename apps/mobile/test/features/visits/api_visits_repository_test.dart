@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazla_api/jazla_api.dart';
+import 'package:jazlah/features/animals/domain/animal.dart' show AnimalStatus;
 import 'package:jazlah/features/visits/data/api_visits_repository.dart';
 import 'package:jazlah/features/visits/domain/visit.dart';
 
@@ -69,6 +70,35 @@ void main() {
     // One language: shown in both.
     expect(b.farm!.instructions!.en, 'البوابة الخضراء');
     expect(b.payment, isNull);
+  });
+
+  test('the animals of the visit; none on a list row (animals.md §4.5)', () {
+    final b = visitBookingFrom(
+      VisitBookingResponseDto.fromJson({
+        ...booking(),
+        'animals': [
+          {
+            'id': 'a1',
+            'number': 'AN-000123',
+            'status': 'deposit_paid',
+            'tagNumber': 'SA-4471',
+            'agreedPriceHalalas': 1,
+          },
+          {'id': 'a2', 'number': 'AN-000124', 'status': 'new_one', 'tagNumber': 'SA-4472', 'agreedPriceHalalas': 2},
+        ],
+      }),
+    );
+    expect(b.animals, [
+      (
+        id: 'a1',
+        number: 'AN-000123',
+        status: AnimalStatus.depositPaid,
+        tagNumber: 'SA-4471',
+        agreedPriceHalalas: 1,
+      ),
+      (id: 'a2', number: 'AN-000124', status: AnimalStatus.unknown, tagNumber: 'SA-4472', agreedPriceHalalas: 2),
+    ]);
+    expect(visitBookingFrom(VisitBookingResponseDto.fromJson(booking())).animals, isEmpty);
   });
 
   test('pending payment answers the hosted page; no farm stays null', () {

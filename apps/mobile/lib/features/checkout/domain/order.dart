@@ -127,6 +127,9 @@ class Order {
     this.itemCount,
     this.serviceFee = 0,
     this.occasionRequestId,
+    this.reservedAnimalId,
+    this.deposit = 0,
+    this.visitFeeCredit = 0,
     this.paid = 0,
     this.cashToCollect = 0,
   });
@@ -194,6 +197,12 @@ class Order {
   /// The occasion request the order was made for; null for every other order.
   final String? occasionRequestId;
 
+  /// A reserved animal's order (animals.md §4.3): the animal, and the deposit and visit fee already paid, both off
+  /// [total]; null and 0 for every other order.
+  final String? reservedAnimalId;
+  final int deposit;
+  final int visitFeeCredit;
+
   /// Paid so far (wallet + card + collected cash): an occasion order with only its deposit shows the deposit.
   final int paid;
 
@@ -231,6 +240,9 @@ class Order {
     itemCount: itemCount,
     serviceFee: serviceFee,
     occasionRequestId: occasionRequestId,
+    reservedAnimalId: reservedAnimalId,
+    deposit: deposit,
+    visitFeeCredit: visitFeeCredit,
     paid: paid,
     cashToCollect: cashToCollect,
   );

@@ -5,6 +5,7 @@ library;
 import 'package:flutter/foundation.dart';
 
 import 'package:jazlah/core/geo/geo_point.dart';
+import 'package:jazlah/features/animals/domain/animal.dart' show AnimalStatus;
 import 'package:jazlah/features/catalog/domain/catalog.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 
@@ -151,6 +152,7 @@ class VisitBooking {
     required this.feeCreditHalalas,
     required this.createdAt,
     this.allowedActions = const {},
+    this.animals = const [],
     this.vendorLogoUrl,
     this.farm,
     this.paidWith,
@@ -204,8 +206,14 @@ class VisitBooking {
   final DateTime createdAt;
   final Set<VisitAction> allowedActions;
 
+  /// Registered from this visit, oldest first, cancelled ones included (animals.md §4.5); only on the detail.
+  final List<VisitAnimal> animals;
+
   bool can(VisitAction a) => allowedActions.contains(a);
 }
+
+/// A visit's animal: enough to list it; its page reads the rest.
+typedef VisitAnimal = ({String id, String number, AnimalStatus status, String tagNumber, int agreedPriceHalalas});
 
 /// What `POST /customer/visits` and `…/pay` answer: the booking, and the hosted page to open (card or mada).
 typedef VisitPayResult = ({VisitBooking booking, PaymentAction? next});
