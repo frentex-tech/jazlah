@@ -6147,6 +6147,12 @@
       "notFound": {
         "title": "Booking not found",
         "body": "The link may have changed. Go back to the visits list."
+      },
+      "animals": {
+        "title": "Animals",
+        "empty": "No animal was registered from this visit.",
+        "tag": "Ear tag",
+        "price": "Agreed price"
       }
     }
   }

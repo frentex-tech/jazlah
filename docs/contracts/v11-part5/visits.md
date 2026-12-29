@@ -382,7 +382,7 @@ So for a credited animal the vendor earns `(fee − c) + subtotal`: what the cus
 - `feeCreditHalalas` is 0 once `now ≥ completedAt + 7 days`. The completion job then writes E1 for the full fee of a credit-on booking whose credit no animal took.
 - **After slaughter** (the manager's decision 2026-12-29): the animal was slaughtered for the customer, so the vendor keeps the deposit and the credit when the order is then cancelled (admin) or returned (failed delivery). The order's refund covers only what was paid on the order. If an admin cancel after slaughter was the vendor's fault, any compensation to the customer is a manual admin decision, outside #170.
 - Nothing earned is refunded later: every refund here (cancel ≥ 24 h, vendor cancel, a late capture, a vendor animal cancel) happens in a state with no entry, and the earning states are final.
-- The VAT report and ZATCA don't include E1–E3 yet: #1055, before the `visits` flag goes on.
+- The VAT report counts E1–E3 (#1055): each on the Riyadh day it was earned, every vendor's (the platform's too), VAT round-half-up(amount × 15/115), in `totalHalalas` and `vatHalalas` with the breakdown `visitEarnings`, `visitTotalHalalas` and `visitVatHalalas`. Nothing is counted twice: an amount taken into an order is not an earning, and an order cancelled or returned after slaughter was never handed over (`returned` comes only from `delivery_failed`). ZATCA e-invoicing doesn't exist yet, for orders either; the visit earnings will be added to it when it is built.
 
 ## 5. Endpoints
 

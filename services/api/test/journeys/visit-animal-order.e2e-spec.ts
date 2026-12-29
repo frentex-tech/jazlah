@@ -83,10 +83,13 @@ type Seller = {
 const D0 = '2027-03-10';
 const riyadh = (date: string, time: string) =>
   new Date(`${date}T${time}:00+03:00`);
-/** The plan's baseline: Sat–Thu 09:00–11:00 and 16:00–18:00, 10 visitors each; Fri none. */
+/**
+ * The plan's baseline: Sat–Thu 09:00–11:00 and 16:00–18:00, Fri none; 20 visitors each, not
+ * the plan's 10: the ledger cases book one store's D0 16:00 more than 10 times.
+ */
 const DAY_SLOTS = [
-  { start: '09:00', end: '11:00', capacity: 10 },
-  { start: '16:00', end: '18:00', capacity: 10 },
+  { start: '09:00', end: '11:00', capacity: 20 },
+  { start: '16:00', end: '18:00', capacity: 20 },
 ];
 const DEFAULT_SLOTS = {
   sat: DAY_SLOTS,
@@ -653,6 +656,8 @@ describe('Visit → animal → order journey (e2e)', () => {
    */
   describe('ledger (#170)', () => {
     let rate: number;
+    /** Jazlah's store, the journey's seller before the ledger cases. */
+    let platformSeller: Seller;
     const D1 = RiyadhCalendar.addDays(D0, 1);
     const D3 = RiyadhCalendar.addDays(D0, 3); // a Saturday: more than 24 h ahead
     const DAY_MS = 24 * 3_600_000;
@@ -677,6 +682,7 @@ describe('Visit → animal → order journey (e2e)', () => {
         },
       );
       ledgerVendorId = vendorId;
+      platformSeller = seller;
       seller = { vendorId, user: owner, productId, sizeId: '' };
       await visitVendor(true);
       seller.sizeId = await sizeOf(seller);
@@ -884,8 +890,145 @@ describe('Visit → animal → order journey (e2e)', () => {
       });
     }
 
+    const VAT_FIELDS = [
+      'orders',
+      'visitEarnings',
+      'visitTotalHalalas',
+      'visitVatHalalas',
+      'totalHalalas',
+      'vatHalalas',
+      'refundedHalalas',
+      'refundedVatHalalas',
+      'netVatHalalas',
+    ] as const;
+    type VatTotals = Record<(typeof VAT_FIELDS)[number], number>;
+    type VatReport = VatTotals & { rows: (VatTotals & { date: string })[] };
+    type Earning = {
+      referenceType: string;
+      referenceId: string;
+      vendorId: string;
+      grossHalalas: string;
+    };
+
+    function vatReport(range: { from: string; to: string }) {
+      return http()
+        .get('/v1/admin/reports/vat')
+        .query(range)
+        .set(...as(journey.admin))
+        .expect(200)
+        .then((res) => res.body as VatReport);
+    }
+
+    /** The `finance.visit-earnings` rows written in the range's Riyadh days, whoever's. */
+    function earningRows({ from, to }: { from: string; to: string }) {
+      return journey.prisma.outboxEvent.findMany({
+        where: {
+          topic: 'finance.visit-earnings',
+          createdAt: {
+            gte: RiyadhCalendar.startOf(from),
+            lt: RiyadhCalendar.startOf(RiyadhCalendar.addDays(to, 1)),
+          },
+        },
+      });
+    }
+
+    /** The VAT report's totals over `ranges`, added up. */
+    async function vatTotals(ranges: { from: string; to: string }[]) {
+      const reports = await Promise.all(ranges.map(vatReport));
+      return Object.fromEntries(
+        VAT_FIELDS.map((field) => [
+          field,
+          reports.reduce((sum, report) => sum + report[field], 0),
+        ]),
+      ) as VatTotals;
+    }
+
+    /**
+     * #1055: the admin VAT report from now until `change()`. The report is global, so it
+     * reads it before and after and checks the difference, over the days around D0 (the
+     * orders' history is stamped by the app's fixed clock) and around today (the outbox
+     * rows by the database's clock): every visit earning written meanwhile (the completion
+     * job also completes other cases' bookings) counted once at its own VAT (gross ×
+     * 15/115, half up), the net VAT = VAT − refunds' VAT. `change()` gives the difference,
+     * the orders' part apart, and the earnings of `ids`, sorted.
+     */
+    async function vatWatch() {
+      const around = (date: string) => ({
+        from: RiyadhCalendar.addDays(date, -1),
+        to: RiyadhCalendar.addDays(date, 1),
+      });
+      const ranges = [around(D0), around(RiyadhCalendar.dateOf(new Date()))];
+      const rows = async () =>
+        (await Promise.all(ranges.map(earningRows))).flat();
+      const before = await vatTotals(ranges);
+      const seen = new Set((await rows()).map(({ id }) => id));
+      return {
+        async change(...ids: string[]) {
+          const after = await vatTotals(ranges);
+          const written = (await rows())
+            .filter(({ id }) => !seen.has(id))
+            .map(({ payload }) => payload as Earning);
+          const delta = Object.fromEntries(
+            VAT_FIELDS.map((field) => [field, after[field] - before[field]]),
+          ) as VatTotals;
+          const gross = written.map((row) => Number(row.grossHalalas));
+          expect({
+            visitEarnings: delta.visitEarnings,
+            visitTotalHalalas: delta.visitTotalHalalas,
+            visitVatHalalas: delta.visitVatHalalas,
+            netVatHalalas: delta.netVatHalalas,
+          }).toEqual({
+            visitEarnings: written.length,
+            visitTotalHalalas: gross.reduce((sum, g) => sum + g, 0),
+            visitVatHalalas: gross.reduce((sum, g) => sum + vatOf(g), 0),
+            netVatHalalas: delta.vatHalalas - delta.refundedVatHalalas,
+          });
+          return {
+            orders: delta.orders,
+            ordersTotalHalalas: delta.totalHalalas - delta.visitTotalHalalas,
+            ordersVatHalalas: delta.vatHalalas - delta.visitVatHalalas,
+            refundedHalalas: delta.refundedHalalas,
+            earnings: written
+              .filter((row) => ids.includes(row.referenceId))
+              .map(
+                ({ referenceType, referenceId, vendorId, grossHalalas }) => ({
+                  referenceType,
+                  referenceId,
+                  vendorId,
+                  grossHalalas: Number(grossHalalas),
+                }),
+              )
+              .sort(
+                (a, b) =>
+                  a.referenceType.localeCompare(b.referenceType) ||
+                  a.referenceId.localeCompare(b.referenceId),
+              ),
+          };
+        },
+      };
+    }
+
+    /** A visit earning as the VAT watch gives it, of the case's store. */
+    function earned(referenceType: string, referenceId: string, gross: number) {
+      return {
+        referenceType,
+        referenceId,
+        vendorId: seller.vendorId,
+        grossHalalas: gross,
+      };
+    }
+
+    /** No order handed over, nothing refunded of one: the VAT watch's orders part. */
+    const NO_ORDER = {
+      orders: 0,
+      ordersTotalHalalas: 0,
+      ordersVatHalalas: 0,
+      refundedHalalas: 0,
+    };
+
     it(`FIN-03 / FIN-05 / FIN-08 credit on: one entry, the order's sale on its full subtotal ${AGREED} at delivery; nothing for the fee or the deposit, even after the credit's 7 days; the store earns (fee − credit) + subtotal = what the customer paid`, async () => {
       await visitVendor(true);
+      const vat = await vatWatch();
       const user = await customer('ledger-credit');
       const booking = await checkedInVisit(user, 1);
       const animal = await register(booking.id, 'LC', AGREED, DEPOSIT);
@@ -933,10 +1076,20 @@ describe('Visit → animal → order journey (e2e)', () => {
         recorded.commission.halalas,
       );
       await reportsMatchLedger();
+      // #1055: the order's VAT covers its full subtotal (deposit and credit in it), the
+      // fee − c of 0 writes no earning: each halala the customer paid is taxed once.
+      expect(await vat.change(booking.id, animal.id, orderId)).toEqual({
+        orders: 1,
+        ordersTotalHalalas: TOTAL_WITH_CREDIT,
+        ordersVatHalalas: vatOf(AGREED),
+        refundedHalalas: 0,
+        earnings: [],
+      });
     });
 
     it(`H1 a credited animal's order cancelled by an admin after slaughter: the credit ${CREDIT} and the paid deposit ${DEPOSIT} are earned (fee − c is 0 here), no order sale`, async () => {
       await visitVendor(true);
+      const vat = await vatWatch();
       const user = await customer('ledger-after-slaughter');
       const booking = await checkedInVisit(user, 1);
       const animal = await register(booking.id, 'LS', AGREED, DEPOSIT);
@@ -968,10 +1121,73 @@ describe('Visit → animal → order journey (e2e)', () => {
         entry('animal-deposit', animal.id, DEPOSIT),
         entry('visit-fee-credit', animal.id, CREDIT),
       ]);
+      // #1055: the order was never handed over (nor is its refund counted); E2 and E3 are.
+      expect(await vat.change(booking.id, animal.id, orderId)).toEqual({
+        ...NO_ORDER,
+        earnings: [
+          earned('animal-deposit', animal.id, DEPOSIT),
+          earned('visit-fee-credit', animal.id, CREDIT),
+        ],
+      });
+    });
+
+    it(`H1 / #1055 a credited animal's order returned after a failed delivery: the credit ${CREDIT} and the deposit ${DEPOSIT} are earned and in the VAT report, the order is not (never handed over)`, async () => {
+      await visitVendor(true);
+      const vat = await vatWatch();
+      const user = await customer('ledger-returned');
+      const booking = await checkedInVisit(user, 1);
+      const animal = await register(booking.id, 'LR', AGREED, DEPOSIT);
+      const placed = await scheduled(
+        user,
+        await payDeposit(user, animal),
+        CREDIT,
+        TOTAL_WITH_CREDIT,
+      );
+      await payOrder(user, placed);
+      const orderId = placed.order.id;
+      for (const to of [
+        'preparing',
+        'ready',
+        'picked_up',
+        'out_for_delivery',
+        'delivery_failed',
+      ])
+        await http()
+          .post(`/v1/vendor/orders/${orderId}/transition`)
+          .set(...as(seller.user))
+          .send(
+            to === 'preparing'
+              ? { to, slaughteredAt: clock.now().toISOString() }
+              : { to },
+          )
+          .expect(200);
+      // A returned order comes only from delivery_failed, by an admin.
+      await http()
+        .post(`/v1/admin/orders/${orderId}/transition`)
+        .set(...as(journey.admin))
+        .send({ to: 'returned' })
+        .expect(200);
+      const follow = journey.app.get(FollowAnimalOrderUseCase);
+      await follow.execute({ orderId, to: 'preparing' });
+      await follow.execute({ orderId, to: 'returned' });
+      await follow.execute({ orderId, to: 'returned' });
+      await runFeed();
+      expect(await ledger(booking.id, animal.id, orderId)).toEqual([
+        entry('animal-deposit', animal.id, DEPOSIT),
+        entry('visit-fee-credit', animal.id, CREDIT),
+      ]);
+      expect(await vat.change(booking.id, animal.id, orderId)).toEqual({
+        ...NO_ORDER,
+        earnings: [
+          earned('animal-deposit', animal.id, DEPOSIT),
+          earned('visit-fee-credit', animal.id, CREDIT),
+        ],
+      });
     });
 
     it(`FIN-01 credit off: the fee ${FEE} is earned when the booking becomes completed, once`, async () => {
       await visitVendor(false);
+      const vat = await vatWatch();
       const user = await customer('ledger-no-credit');
       const booking = await checkedInVisit(user, 1);
       await runFeed();
@@ -982,6 +1198,32 @@ describe('Visit → animal → order journey (e2e)', () => {
       expect(await ledger(booking.id)).toEqual([
         entry('visit-fee', booking.id, FEE),
       ]);
+      // #1055 E1: in the VAT report once, VAT 5 000 × 15/115 = 652.17 → 652.
+      expect(vatOf(FEE)).toBe(652);
+      expect(await vat.change(booking.id)).toEqual({
+        ...NO_ORDER,
+        earnings: [earned('visit-fee', booking.id, FEE)],
+      });
+    });
+
+    it(`#1055 Jazlah's own store: its visit fee ${FEE} is in the VAT report (output VAT is Jazlah's too), with no ledger entry`, async () => {
+      const ledgerSeller = seller;
+      seller = platformSeller;
+      try {
+        await visitVendor(false);
+        const vat = await vatWatch();
+        const user = await customer('vat-platform');
+        const booking = await checkedInVisit(user, 1);
+        await completeAt(riyadh(D1, '00:30'));
+        await runFeed();
+        expect(await ledger(booking.id)).toEqual([]);
+        expect(await vat.change(booking.id)).toEqual({
+          ...NO_ORDER,
+          earnings: [earned('visit-fee', booking.id, FEE)],
+        });
+      } finally {
+        seller = ledgerSeller;
+      }
     });
 
     it(`FIN-01 credit on, no animal: the credit is 0 from completedAt + 7 days and the job earns the fee ${FEE} then, once`, async () => {
@@ -1007,6 +1249,7 @@ describe('Visit → animal → order journey (e2e)', () => {
 
     it('FIN-01 / FIN-04 / FIN-06 a credit capped below the fee: fee − c at registration; the customer cancels after paying → c (credit lapses) and the forfeited deposit; the credit is not given again; a vendor cancel of a paid animal earns nothing', async () => {
       await visitVendor(true);
+      const vat = await vatWatch();
       const user = await customer('ledger-capped');
       const booking = await checkedInVisit(user, 1);
       // A1: credit ≤ agreed − deposit.
@@ -1033,6 +1276,146 @@ describe('Visit → animal → order journey (e2e)', () => {
         entry('visit-fee-credit', first.id, 2_000),
       ]);
       await reportsMatchLedger();
+      // #1055 E3 (forfeited at the customer's cancel), E1 fee − c and the lapsed c; the vendor's cancel nothing.
+      expect(await vat.change(booking.id, first.id, second.id)).toEqual({
+        ...NO_ORDER,
+        earnings: [
+          earned('animal-deposit', first.id, DEPOSIT),
+          earned('visit-fee', booking.id, FEE - 2_000),
+          earned('visit-fee-credit', first.id, 2_000),
+        ],
+      });
+    });
+
+    it(`#1055 a capped credit taken into a delivered order: fee − c once in the VAT report, the order's VAT on its full subtotal, nothing else`, async () => {
+      await visitVendor(true);
+      const vat = await vatWatch();
+      const user = await customer('vat-capped-order');
+      const booking = await checkedInVisit(user, 1);
+      const agreed = DEPOSIT + 2_000;
+      const animal = await register(booking.id, 'VC', agreed, DEPOSIT);
+      expect(animal.visitFeeCreditHalalas).toBe(2_000);
+      await payDeposit(user, animal);
+      // agreed − deposit − c is 0: nothing to pay, the order is new. Cash on delivery, the
+      // only method the vendor may confirm from new: a card order of 0 can't leave new.
+      clock.set(riyadh(D0, '17:00'));
+      const placed = (
+        await http()
+          .post(`/v1/customer/animals/${animal.id}/schedule`)
+          .set(...as(user))
+          .set('Idempotency-Key', randomUUID())
+          .send({
+            ...(await choice(user, animal.id)),
+            paymentMethod: 'cod',
+            channel: 'app',
+            locale: 'ar',
+          })
+          .expect(201)
+      ).body as Scheduled;
+      expect(placed.order).toMatchObject({
+        status: 'new',
+        subtotalHalalas: agreed,
+        visitFeeCreditHalalas: 2_000,
+        totalHalalas: 0,
+        vatHalalas: vatOf(agreed),
+      });
+      const orderId = placed.order.id;
+      await http()
+        .post(`/v1/vendor/orders/${orderId}/transition`)
+        .set(...as(seller.user))
+        .send({ to: 'confirmed' })
+        .expect(200);
+      await deliver(orderId);
+      await completeAt(riyadh(D1, '00:30'));
+      await completeAt(new Date(riyadh(D1, '00:30').getTime() + 8 * DAY_MS));
+      await runFeed();
+      expect(await ledger(booking.id, animal.id, orderId)).toEqual([
+        entry('order-sale', orderId, agreed, orderId),
+        entry('visit-fee', booking.id, FEE - 2_000),
+      ]);
+      expect(await vat.change(booking.id, animal.id, orderId)).toEqual({
+        orders: 1,
+        ordersTotalHalalas: 0,
+        ordersVatHalalas: vatOf(agreed),
+        refundedHalalas: 0,
+        earnings: [earned('visit-fee', booking.id, FEE - 2_000)],
+      });
+    });
+
+    it('#1055 the Riyadh day of an earning: 20:59:59.999Z is that Riyadh day, 21:00:00Z the next, each entry its own VAT, in the report and its CSV', async () => {
+      // A day no suite's clock or the database's reaches; rows written straight to the outbox, done.
+      const day = '2031-02-11';
+      const next = RiyadhCalendar.addDays(day, 1);
+      const row = (key: string, createdAt: string, gross: number) => ({
+        sourceKey: `vat-boundary:${journey.run}:${key}`,
+        topic: 'finance.visit-earnings',
+        payload: {
+          referenceType: 'visit-fee',
+          referenceId: randomUUID(),
+          vendorId: seller.vendorId,
+          grossHalalas: String(gross),
+          reference: `VAT-${key}`,
+        },
+        createdAt: new Date(createdAt),
+        processedAt: new Date(createdAt),
+      });
+      await journey.prisma.outboxEvent.createMany({
+        data: [
+          row('last', `${day}T20:59:59.999Z`, 4),
+          row('first', `${day}T21:00:00.000Z`, 1_001),
+          row('same', `${next}T20:59:59.999Z`, 1_001),
+        ],
+      });
+      const range = { from: day, to: next };
+      const zero = {
+        orders: 0,
+        refundedHalalas: 0,
+        refundedVatHalalas: 0,
+      };
+      // 4 × 15/115 = 0.52 → 1; 1 001 × 15/115 = 130.57 → 131, per entry: 262 for the day.
+      expect(await vatReport(range)).toEqual({
+        rows: [
+          {
+            date: day,
+            ...zero,
+            visitEarnings: 1,
+            visitTotalHalalas: 4,
+            visitVatHalalas: 1,
+            totalHalalas: 4,
+            vatHalalas: 1,
+            netVatHalalas: 1,
+          },
+          {
+            date: next,
+            ...zero,
+            visitEarnings: 2,
+            visitTotalHalalas: 2_002,
+            visitVatHalalas: 262,
+            totalHalalas: 2_002,
+            vatHalalas: 262,
+            netVatHalalas: 262,
+          },
+        ],
+        ...zero,
+        visitEarnings: 3,
+        visitTotalHalalas: 2_006,
+        visitVatHalalas: 263,
+        totalHalalas: 2_006,
+        vatHalalas: 263,
+        netVatHalalas: 263,
+      });
+      const csv = await http()
+        .get('/v1/admin/reports/vat/export')
+        .query({ ...range, lang: 'en' })
+        .set(...as(journey.admin))
+        .expect(200);
+      expect((csv.body as { content: string }).content.split('\r\n')).toEqual([
+        '\uFEFFDay,Orders,Visit fees & deposits,Total incl. VAT (SAR),VAT (SAR),Of which visits & deposits incl. VAT (SAR),Of which visits & deposits VAT (SAR),Refunded incl. VAT (SAR),Refunds VAT (SAR),Net VAT (SAR)',
+        `${day},0,1,0.04,0.01,0.04,0.01,0.00,0.00,0.01`,
+        `${next},0,2,20.02,2.62,20.02,2.62,0.00,0.00,2.62`,
+        'Total,0,3,20.06,2.63,20.06,2.63,0.00,0.00,2.63',
+        '',
+      ]);
     });
 
     it(`FIN-01 / FIN-06 a credited animal cancelled by the vendor (deposit paid, refunded) or by the deposit expiry: the credit ${CREDIT} is earned then, no deposit entry`, async () => {
@@ -1147,6 +1530,9 @@ describe('Visit → animal → order journey (e2e)', () => {
       await prisma.$executeRaw`
         DELETE FROM "outbox_events" WHERE "payload"::text LIKE ${`%${id}%`}`;
     }
+    await prisma.outboxEvent.deleteMany({
+      where: { sourceKey: { startsWith: `vat-boundary:${journey.run}:` } },
+    });
     await prisma.notification.deleteMany({
       where: {
         OR: [

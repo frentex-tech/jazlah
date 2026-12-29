@@ -5,6 +5,9 @@ import type { VatReportDay } from './vat-report-day.type';
 export type VatReport = Readonly<{
   rows: readonly VatReportDay[];
   orders: number;
+  visitEarnings: number;
+  visitTotal: Money;
+  visitVat: Money;
   total: Money;
   vat: Money;
   refunded: Money;

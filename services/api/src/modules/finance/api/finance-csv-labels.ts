@@ -57,8 +57,11 @@ export const FINANCE_CSV_LABELS: Record<
     vatHeader: [
       'اليوم',
       'الطلبات',
+      'رسوم الزيارات والعربون',
       'الإجمالي شامل الضريبة (ر.س)',
       'ضريبة القيمة المضافة (ر.س)',
+      'منها الزيارات والعربون شامل الضريبة (ر.س)',
+      'منها ضريبة الزيارات والعربون (ر.س)',
       'المسترد شامل الضريبة (ر.س)',
       'ضريبة المسترد (ر.س)',
       'صافي الضريبة (ر.س)',
@@ -114,8 +117,11 @@ export const FINANCE_CSV_LABELS: Record<
     vatHeader: [
       'Day',
       'Orders',
+      'Visit fees & deposits',
       'Total incl. VAT (SAR)',
       'VAT (SAR)',
+      'Of which visits & deposits incl. VAT (SAR)',
+      'Of which visits & deposits VAT (SAR)',
       'Refunded incl. VAT (SAR)',
       'Refunds VAT (SAR)',
       'Net VAT (SAR)',

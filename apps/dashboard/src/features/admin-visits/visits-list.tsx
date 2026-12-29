@@ -95,7 +95,7 @@ export function VisitsList() {
       {
         id: 'day',
         header: t('cols.day'),
-        meta: { width: 230, skeleton: 120 },
+        meta: { width: 180, skeleton: 120 },
         cell: ({ row: { original: v } }) => (
           <span className="flex flex-col">
             {longDay(v.date, locale)}
@@ -106,7 +106,7 @@ export function VisitsList() {
       {
         id: 'vendor',
         header: t('cols.vendor'),
-        meta: { width: 170, skeleton: 90 },
+        meta: { width: 150, skeleton: 90 },
         cell: ({ row: { original: v } }) => (
           <span className="flex flex-wrap items-center gap-s4">
             {nameOf(v.vendor.name, locale)}
@@ -117,7 +117,7 @@ export function VisitsList() {
       {
         id: 'customer',
         header: t('cols.customer'),
-        meta: { width: 170, skeleton: 100 },
+        meta: { width: 150, skeleton: 100 },
         cell: ({ row: { original: v } }) => (
           <span className="flex flex-col">
             {v.customer.name ?? '—'}
@@ -125,13 +125,13 @@ export function VisitsList() {
           </span>
         ),
       },
-      { id: 'visitors', header: t('cols.visitors'), meta: { width: 100, skeleton: 50 }, cell: ({ row }) => t('visitors', { count: row.original.visitors }) },
-      { id: 'fee', header: t('cols.fee'), meta: { width: 120, skeleton: 70 }, cell: ({ row }) => feeOf(row.original.feeHalalas, t, locale) },
-      { id: 'payment', header: t('cols.payment'), meta: { width: 110, skeleton: 60 }, cell: ({ row }) => (row.original.paidWith ? t(`paidWith.${row.original.paidWith}`) : '—') },
+      { id: 'visitors', header: t('cols.visitors'), meta: { width: 90, skeleton: 50 }, cell: ({ row }) => t('visitors', { count: row.original.visitors }) },
+      { id: 'fee', header: t('cols.fee'), meta: { width: 110, skeleton: 70 }, cell: ({ row }) => feeOf(row.original.feeHalalas, t, locale) },
+      { id: 'payment', header: t('cols.payment'), meta: { width: 100, skeleton: 60 }, cell: ({ row }) => (row.original.paidWith ? t(`paidWith.${row.original.paidWith}`) : '—') },
       {
         id: 'status',
         header: t('cols.status'),
-        meta: { width: 190, skeleton: 80 },
+        meta: { width: 170, skeleton: 80 },
         cell: ({ row: { original: v } }) => {
           const refund = refundOf(v);
           return (
