@@ -14,6 +14,7 @@ import { longDay } from '@/lib/calendar';
 import { at } from '@/lib/date';
 import { sar } from '@/lib/money';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
+import { feeCreditOf } from '../visits/fee-credit';
 import { AnimalBadge } from '../visits/parts';
 import { feeOf, refundOf, slotOf, STATUS_BADGE, timelineOf } from './format';
 import { type AdminVisit, FEATURE_DISABLED } from './types';
@@ -57,6 +58,7 @@ export function VisitDetail({ id }: { id: string }) {
   if (v === 'error') return <>{header(t('detail.title'))}<StateCard kind="error" title={ts('error.title')} body={ts('error.body')} action={<Button onClick={() => void load()}>{ts('error.action')}</Button>} /></>;
 
   const refund = refundOf(v);
+  const credit = feeCreditOf(v);
   // §2: no moment is stored for the expiry (the type has no `paymentExpiresAt`), so its step shows without a time.
   const steps: { key: string; at?: string }[] = [...timelineOf(v), ...(v.status === 'expired' ? [{ key: 'expiredAt' }] : [])];
   const final = ['cancelled', 'no_show', 'expired'].includes(v.status);
@@ -111,7 +113,8 @@ export function VisitDetail({ id }: { id: string }) {
             <h2 id="vis-money" className="text-h3 text-ink">{t('detail.money')}</h2>
             <dl className="flex flex-col gap-s12">
               <Kv k={t('detail.fee')} v={feeOf(v.feeHalalas, t, locale)} />
-              {v.feeHalalas > 0 && <Kv k={t('detail.feeCredit')} v={v.feeCreditAvailable ? (v.feeCreditHalalas > 0 ? sar(v.feeCreditHalalas, locale) : t('detail.creditLater')) : t('detail.noCredit')} />}
+              {/* P5U2-3: the vendor detail's states (fee-credit.ts), so a used or void credit no longer reads "after check-in". */}
+              {v.feeHalalas > 0 && <Kv k={t('detail.feeCredit')} v={credit === 'now' ? `${sar(v.feeCreditHalalas, locale)} · ${t('detail.credit.now')}` : t(`detail.credit.${credit}`)} />}
               <Kv k={t('detail.paidWith')} v={v.paidWith ? t(`paidWith.${v.paidWith}`) : '—'} />
               {v.feePaidAt && <Kv k={t('detail.feePaidAt')} v={at(v.feePaidAt, locale)} />}
               {v.payment && <Kv k={t('detail.payment')} v={`${sar(v.payment.amountHalalas, locale)} · ${t(`paymentStatus.${v.payment.status}`)}`} />}

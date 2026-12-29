@@ -81,7 +81,15 @@ test('the list: startsAt ascending, contract labels, Riyadh times, plural visito
   await page.getByRole('button', { name: UI.next }).click();
   await expect(page).toHaveURL(/cursor=/);
   await expect(dataRows(page)).toHaveCount(4);
-  await expect(row(page, 'خالد المطيري')).toBeVisible();
+  await expect(row(page, 'خالد بن عبدالرحمن بن سعود المطيري')).toBeVisible();
+  // P5U2-4: a long name stays on one line, so name + phone fit inside the row with its padding.
+  expect(await row(page, 'خالد بن عبدالرحمن بن سعود المطيري').evaluate((r) => {
+    const box = r.getBoundingClientRect();
+    return [...r.querySelectorAll('[role="cell"] *')].every((n) => {
+      const b = n.getBoundingClientRect();
+      return b.height === 0 || (b.top >= box.top + 4 && b.bottom <= box.bottom - 4);
+    });
+  })).toBe(true);
   await expect(row(page, 'ماجد الشمري')).toContainText('استرداد 50.00 ر.س · قيد الاسترداد');
   await expect(row(page, 'ريم السبيعي')).toContainText('تم الاسترداد');
   await expect(row(page, 'نورة القحطاني')).toHaveCount(0);
@@ -133,6 +141,7 @@ test('the detail: read only, every field, back to the list', async ({ page, cont
   await expect(main).toContainText('تم الاسترداد');
   await expect(main).toContainText('أُنشئ الحجز');
   await expect(main).toContainText('أُلغي الحجز');
+  await expect(main).toContainText('لا يُطبّق على هذا الحجز'); // P5U2-3: a cancelled booking's credit
   // §11: no admin actions; the only button is back.
   await expect(main.getByRole('button')).toHaveText(['رجوع']);
   await follow(page, main.getByRole('button', { name: 'رجوع' }), /\/admin\/visits\?status=cancelled/);
@@ -141,7 +150,7 @@ test('the detail: read only, every field, back to the list', async ({ page, cont
   await expect(page.getByRole('heading', { level: 1, name: /VS-4821/ })).toBeVisible();
   await expect(main).toContainText('محمد العتيبي');
   await expect(main).toContainText('مدفوع'); // payment captured
-  await expect(main).toContainText('متاح بعد الحضور'); // fee credit, not yet earned
+  await expect(main).toContainText('يُتاح بعد تسجيل الحضور'); // booked: the fee credit is not earned yet
 
   // P5U-8: the booking's animals, read only (no cancel for the admin).
   await page.goto('/admin/visits/0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c02');
@@ -152,6 +161,7 @@ test('the detail: read only, every field, back to the list', async ({ page, cont
   await expect(animals.first()).toContainText('SA-1024');
   await expect(animals.first()).toContainText('عربون مدفوع');
   await expect(animals.nth(1)).toContainText('عربون مستحق');
+  await expect(main).toContainText('استُخدم مع أول حيوان مسجّل'); // P5U2-3: the first animal took the credit
   await expect(main.getByRole('button')).toHaveText(['رجوع']);
   await page.goto(`/admin/visits/${BOOKING}`);
   await expect(main.getByRole('region', { name: 'الحيوانات' })).toContainText('لم يُسجّل حيوان من هذه الزيارة.');

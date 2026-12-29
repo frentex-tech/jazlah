@@ -63,7 +63,7 @@ function seed(): AdminVisit[] {
       ...FREE, status: 'no_show', vendor: WADI, customer: { id: crypto.randomUUID(), name: null, phone: '+966501234507' }, visitors: 3, noShowAt: '2027-01-05T21:00:00.000Z',
     }),
     b(8, '2027-01-11', '09:00', '12:00', {
-      ...FREE, status: 'booked', vendor: WADI, customer: { id: crypto.randomUUID(), name: 'خالد المطيري', phone: '+966501234508' }, visitors: 6,
+      ...FREE, status: 'booked', vendor: WADI, customer: { id: crypto.randomUUID(), name: 'خالد بن عبدالرحمن بن سعود المطيري', phone: '+966501234508' }, visitors: 6,
     }),
   ];
 }

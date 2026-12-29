@@ -6135,8 +6135,6 @@
       "money": "Fee and payment",
       "fee": "Visit fee",
       "feeCredit": "Fee off the animal price",
-      "creditLater": "After check-in",
-      "noCredit": "Not offered",
       "paidWith": "Paid with",
       "feePaidAt": "Paid at",
       "payment": "Payment",
@@ -6159,6 +6157,14 @@
         "empty": "No animal was registered from this visit.",
         "tag": "Ear tag",
         "price": "Agreed price"
+      },
+      "credit": {
+        "off": "Not offered by this store",
+        "none": "Does not apply to this booking",
+        "used": "Used by the first animal registered",
+        "now": "Off the first animal registered",
+        "later": "Available after check-in",
+        "ended": "Expired"
       }
     }
   }
