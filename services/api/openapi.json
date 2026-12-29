@@ -67622,22 +67622,37 @@
             "type": "string",
             "format": "date",
             "example": "2026-12-11",
-            "description": "The Riyadh day the orders were delivered or collected."
+            "description": "The Riyadh day the orders were delivered or collected and the visit earnings earned."
           },
           "orders": {
             "type": "integer",
             "example": 42,
             "description": "Orders delivered or collected that day."
           },
+          "visitEarnings": {
+            "type": "integer",
+            "example": 3,
+            "description": "Visit fees, lapsed visit-fee credits and forfeited animal deposits earned that day (#1055, visits.md §4.4), every vendor’s."
+          },
+          "visitTotalHalalas": {
+            "type": "integer",
+            "example": 57500,
+            "description": "Their amounts, VAT included: the part of `totalHalalas` that is visits, not orders."
+          },
+          "visitVatHalalas": {
+            "type": "integer",
+            "example": 7500,
+            "description": "Their VAT, each round-half-up(amount × 15 / 115): the part of `vatHalalas` that is visits."
+          },
           "totalHalalas": {
             "type": "integer",
             "example": 4715000,
-            "description": "Their totals, VAT included."
+            "description": "The orders’ totals, VAT included, plus `visitTotalHalalas`."
           },
           "vatHalalas": {
             "type": "integer",
             "example": 615000,
-            "description": "Their output VAT (each order’s VAT as charged)."
+            "description": "The orders’ output VAT (each order’s VAT as charged) plus `visitVatHalalas`."
           },
           "refundedHalalas": {
             "type": "integer",
@@ -67658,6 +67673,9 @@
         "required": [
           "date",
           "orders",
+          "visitEarnings",
+          "visitTotalHalalas",
+          "visitVatHalalas",
           "totalHalalas",
           "vatHalalas",
           "refundedHalalas",
@@ -67680,15 +67698,30 @@
             "example": 42,
             "description": "Orders in the range."
           },
+          "visitEarnings": {
+            "type": "integer",
+            "example": 3,
+            "description": "Visit fees, lapsed visit-fee credits and forfeited animal deposits earned in the range (#1055, visits.md §4.4), every vendor’s."
+          },
+          "visitTotalHalalas": {
+            "type": "integer",
+            "example": 57500,
+            "description": "Their amounts, VAT included: the part of `totalHalalas` that is visits, not orders."
+          },
+          "visitVatHalalas": {
+            "type": "integer",
+            "example": 7500,
+            "description": "Their VAT, each round-half-up(amount × 15 / 115): the part of `vatHalalas` that is visits."
+          },
           "totalHalalas": {
             "type": "integer",
             "example": 4715000,
-            "description": "Their totals, VAT included."
+            "description": "The orders’ totals, VAT included, plus `visitTotalHalalas`."
           },
           "vatHalalas": {
             "type": "integer",
             "example": 615000,
-            "description": "Their VAT."
+            "description": "The orders’ VAT plus `visitVatHalalas`."
           },
           "refundedHalalas": {
             "type": "integer",
@@ -67709,6 +67742,9 @@
         "required": [
           "rows",
           "orders",
+          "visitEarnings",
+          "visitTotalHalalas",
+          "visitVatHalalas",
           "totalHalalas",
           "vatHalalas",
           "refundedHalalas",

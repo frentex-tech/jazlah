@@ -15814,7 +15814,7 @@ export interface components {
         VatReportRowResponseDto: {
             /**
              * Format: date
-             * @description The Riyadh day the orders were delivered or collected.
+             * @description The Riyadh day the orders were delivered or collected and the visit earnings earned.
              * @example 2026-12-11
              */
             date: string;
@@ -15824,12 +15824,27 @@ export interface components {
              */
             orders: number;
             /**
-             * @description Their totals, VAT included.
+             * @description Visit fees, lapsed visit-fee credits and forfeited animal deposits earned that day (#1055, visits.md §4.4), every vendor’s.
+             * @example 3
+             */
+            visitEarnings: number;
+            /**
+             * @description Their amounts, VAT included: the part of `totalHalalas` that is visits, not orders.
+             * @example 57500
+             */
+            visitTotalHalalas: number;
+            /**
+             * @description Their VAT, each round-half-up(amount × 15 / 115): the part of `vatHalalas` that is visits.
+             * @example 7500
+             */
+            visitVatHalalas: number;
+            /**
+             * @description The orders’ totals, VAT included, plus `visitTotalHalalas`.
              * @example 4715000
              */
             totalHalalas: number;
             /**
-             * @description Their output VAT (each order’s VAT as charged).
+             * @description The orders’ output VAT (each order’s VAT as charged) plus `visitVatHalalas`.
              * @example 615000
              */
             vatHalalas: number;
@@ -15858,12 +15873,27 @@ export interface components {
              */
             orders: number;
             /**
-             * @description Their totals, VAT included.
+             * @description Visit fees, lapsed visit-fee credits and forfeited animal deposits earned in the range (#1055, visits.md §4.4), every vendor’s.
+             * @example 3
+             */
+            visitEarnings: number;
+            /**
+             * @description Their amounts, VAT included: the part of `totalHalalas` that is visits, not orders.
+             * @example 57500
+             */
+            visitTotalHalalas: number;
+            /**
+             * @description Their VAT, each round-half-up(amount × 15 / 115): the part of `vatHalalas` that is visits.
+             * @example 7500
+             */
+            visitVatHalalas: number;
+            /**
+             * @description The orders’ totals, VAT included, plus `visitTotalHalalas`.
              * @example 4715000
              */
             totalHalalas: number;
             /**
-             * @description Their VAT.
+             * @description The orders’ VAT plus `visitVatHalalas`.
              * @example 615000
              */
             vatHalalas: number;
