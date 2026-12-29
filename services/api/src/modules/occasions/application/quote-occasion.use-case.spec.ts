@@ -1,3 +1,4 @@
+import { linkedAnimal } from '../domain/fakes/linked-animal.fake';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
@@ -23,6 +24,7 @@ function setup() {
     kit.transactions,
     kit.audit,
     kit.clock,
+    kit.linkedAnimals,
   );
   return { kit, useCase };
 }
@@ -105,4 +107,49 @@ it('expires a quote that ran out before quoting it again', async () => {
     { kind: 'occasion_expired', requestId: request.id },
     { kind: 'occasion_quoted', requestId: request.id },
   ]);
+});
+
+describe('a request with a linked animal (animals.md §4.4, A2)', () => {
+  async function linked(quantity: number) {
+    const { kit, useCase } = setup();
+    const opened = await kit.open(8);
+    const request = {
+      ...opened,
+      lines: opened.lines.map((line) => ({ ...line, quantity })),
+    };
+    kit.requests.requests = kit.requests.requests.map((r) =>
+      r.id === request.id ? request : r,
+    );
+    kit.linkedAnimals.animals.set(
+      request.id,
+      linkedAnimal(50_000, 5_000, { agreedPrice: Money.of(118_000) }),
+    );
+    return { kit, useCase, request };
+  }
+
+  it('quotes it with the animal’s line, quantity 1, at the agreed price', async () => {
+    const { useCase, request } = await linked(1);
+    const view = await useCase.execute('admin-1', request.id, QUOTE);
+    expect(view.request.status).toBe('quoted');
+  });
+
+  it('refuses OCCASION_QUOTE_ANIMAL_MISSING at another price or quantity, saving nothing', async () => {
+    const one = await linked(1);
+    expect(
+      await codeOf(
+        one.useCase.execute('admin-1', one.request.id, {
+          ...QUOTE,
+          carcassUnit: Money.of(117_999),
+        }),
+      ),
+    ).toBe(ErrorCode.OCCASION_QUOTE_ANIMAL_MISSING);
+    const eight = await linked(8);
+    expect(
+      await codeOf(eight.useCase.execute('admin-1', eight.request.id, QUOTE)),
+    ).toBe(ErrorCode.OCCASION_QUOTE_ANIMAL_MISSING);
+    expect(eight.kit.notices.sent).toEqual([]);
+    expect(
+      (await eight.kit.requests.findForAdmin(eight.request.id))?.status,
+    ).toBe('needs_quote');
+  });
 });

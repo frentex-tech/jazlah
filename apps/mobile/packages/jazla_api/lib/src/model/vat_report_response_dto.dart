@@ -23,6 +23,12 @@ class VatReportResponseDto {
 
     required  this.orders,
 
+    required  this.visitEarnings,
+
+    required  this.visitTotalHalalas,
+
+    required  this.visitVatHalalas,
+
     required  this.totalHalalas,
 
     required  this.vatHalalas,
@@ -60,7 +66,46 @@ class VatReportResponseDto {
 
 
 
-      /// Their totals, VAT included.
+      /// Visit fees, lapsed visit-fee credits and forfeited animal deposits earned in the range (#1055, visits.md §4.4), every vendor’s.
+  @JsonKey(
+    
+    name: r'visitEarnings',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int visitEarnings;
+
+
+
+      /// Their amounts, VAT included: the part of `totalHalalas` that is visits, not orders.
+  @JsonKey(
+    
+    name: r'visitTotalHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int visitTotalHalalas;
+
+
+
+      /// Their VAT, each round-half-up(amount × 15 / 115): the part of `vatHalalas` that is visits.
+  @JsonKey(
+    
+    name: r'visitVatHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int visitVatHalalas;
+
+
+
+      /// The orders’ totals, VAT included, plus `visitTotalHalalas`.
   @JsonKey(
     
     name: r'totalHalalas',
@@ -73,7 +118,7 @@ class VatReportResponseDto {
 
 
 
-      /// Their VAT.
+      /// The orders’ VAT plus `visitVatHalalas`.
   @JsonKey(
     
     name: r'vatHalalas',
@@ -131,6 +176,9 @@ class VatReportResponseDto {
     bool operator ==(Object other) => identical(this, other) || other is VatReportResponseDto &&
       other.rows == rows &&
       other.orders == orders &&
+      other.visitEarnings == visitEarnings &&
+      other.visitTotalHalalas == visitTotalHalalas &&
+      other.visitVatHalalas == visitVatHalalas &&
       other.totalHalalas == totalHalalas &&
       other.vatHalalas == vatHalalas &&
       other.refundedHalalas == refundedHalalas &&
@@ -141,6 +189,9 @@ class VatReportResponseDto {
     int get hashCode =>
         rows.hashCode +
         orders.hashCode +
+        visitEarnings.hashCode +
+        visitTotalHalalas.hashCode +
+        visitVatHalalas.hashCode +
         totalHalalas.hashCode +
         vatHalalas.hashCode +
         refundedHalalas.hashCode +

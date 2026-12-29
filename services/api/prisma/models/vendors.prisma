@@ -98,6 +98,23 @@ model Vendor {
   /// added up (average = total / count). Hiding a comment keeps its stars.
   ratingCount                  Int          @default(0) @map("rating_count")
   ratingStarsTotal             Int          @default(0) @map("rating_stars_total")
+  /// Farm visits (VIS-API-1): only an admin switches it. Offered publicly only with a farm.
+  visitsEnabled                Boolean      @default(false) @map("visits_enabled")
+  /// The visit fee, 0 (free) to 100000 halalas (check `vendors_visit_fee_check`).
+  visitFeeHalalas              Int          @default(0) @map("visit_fee_halalas")
+  /// Whether a paid visit fee comes off the animal price, once (#167).
+  feeCreditAvailable           Boolean      @default(false) @map("fee_credit_available")
+  /// Nullable: null until the farm is set. Both coordinates or neither (check `vendors_farm_check`).
+  farmLatitude                 Float?       @map("farm_latitude")
+  /// Nullable: null until the farm is set.
+  farmLongitude                Float?       @map("farm_longitude")
+  /// Nullable: free text, 2 to 200 characters, or none.
+  farmAddress                  String?      @map("farm_address")
+  /// Nullable: the vendor's Arabic arrival notes, 1 to 500 characters (check
+  /// `vendors_farm_instructions_check`). Both languages null means no instructions.
+  farmInstructionsAr           String?      @map("farm_instructions_ar")
+  /// Nullable: see farmInstructionsAr.
+  farmInstructionsEn           String?      @map("farm_instructions_en")
   createdAt                    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -111,6 +128,9 @@ model Vendor {
   carts            Cart[]
   dayCapacities    DayCapacity[]
   adhaSlotBookings AdhaSlotBooking[]
+  visitOverrides   VendorVisitOverride[]
+  visitBookings    VisitBooking[]
+  visitSlotLoads   VisitSlotLoad[]
   capacity         VendorCapacity?
   orders           Order[]
   complaints       Complaint[]
@@ -118,6 +138,8 @@ model Vendor {
   ratings          Rating[]
   financeAccount   VendorAccount?
   payouts          VendorPayout[]
+
+  reservedAnimals ReservedAnimal[]
 
   @@unique([applicationId], map: "vendors_application_id_key")
   /// One vendor per commercial registration number (null for the platform vendor).
@@ -137,6 +159,8 @@ model Vendor {
 /// `vendor_applications_review_check`).
 model VendorApplication {
   id                           String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Shown as `V-<number>`; existing applications numbered in creation order from 1001.
+  number                       Int                     @unique @default(autoincrement())
   applicantId                  String                  @map("applicant_id") @db.Uuid
   nameAr                       String                  @map("name_ar")
   nameEn                       String                  @map("name_en")
@@ -157,6 +181,14 @@ model VendorApplication {
   ibanKeyId                    String                  @map("iban_key_id")
   ibanLast4                    String                  @map("iban_last4")
   accountHolderName            String                  @map("account_holder_name")
+  /// Nullable: null when the applicant gave none (optional). Stored lowercase (check
+  /// constraint `vendor_applications_contact_email_check`); copied to the vendor on approval.
+  contactEmail                 String?                 @map("contact_email")
+  /// Nullable: null when the applicant gave none (optional). butcher, slaughterhouse or
+  /// farm (check constraint `vendor_applications_business_type_check`).
+  businessType                 String?                 @map("business_type")
+  /// Nullable: null when the applicant gave none (optional). 2 to 100 characters.
+  bankName                     String?                 @map("bank_name")
   /// Degrees, -90 to 90 (check constraint `vendor_applications_location_check`).
   latitude                     Float
   /// Degrees, -180 to 180.

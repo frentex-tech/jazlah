@@ -14,6 +14,7 @@ import { InMemoryVendorPayouts } from '../domain/fakes/in-memory-vendor-payouts.
 import type { FinanceVendor } from '../domain/finance-vendor.type';
 import type { OrderSale } from '../domain/order-sale.type';
 import { AccrueOrderSaleUseCase } from './accrue-order-sale.use-case';
+import { AccrueVisitEarningUseCase } from './accrue-visit-earning.use-case';
 import { GetCodReportUseCase } from './get-cod-report.use-case';
 import { GetFinanceSettingsUseCase } from './get-finance-settings.use-case';
 import { GetFinanceSummaryUseCase } from './get-finance-summary.use-case';
@@ -116,6 +117,7 @@ export function buildFinanceUseCases() {
   const record = new RecordLedgerEntryUseCase(ledger, transactions);
   const cap = new CapUnpaidPayoutsUseCase(ledger, payouts, audit);
   const accrue = new AccrueOrderSaleUseCase(orders, vendors, record);
+  const accrueVisit = new AccrueVisitEarningUseCase(vendors, record);
   const reverse = new ReverseOrderRefundUseCase(
     orders,
     ledger,
@@ -137,8 +139,15 @@ export function buildFinanceUseCases() {
     transactions,
     record,
     accrue,
+    accrueVisit,
     reverse,
-    process: new ProcessFinanceFeedUseCase(feed, accrue, reverse, transactions),
+    process: new ProcessFinanceFeedUseCase(
+      feed,
+      accrue,
+      reverse,
+      accrueVisit,
+      transactions,
+    ),
     summary: new GetFinanceSummaryUseCase(ledger, vendors),
     balances: new ListVendorBalancesUseCase(ledger, vendors),
     list: new ListLedgerEntriesUseCase(ledger, vendors, payouts),

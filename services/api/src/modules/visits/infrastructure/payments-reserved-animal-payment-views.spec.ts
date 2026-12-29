@@ -1,0 +1,104 @@
+import { Money } from '@common/money/money';
+import { InMemoryAnimalPayments } from '../application/in-memory-animal-payments.fake';
+import { PaymentsReservedAnimalPaymentViews } from './payments-reserved-animal-payment-views';
+
+describe('PaymentsReservedAnimalPaymentViews', () => {
+  function setup(
+    options: { walletOn?: boolean; balance?: number; base?: string } = {},
+  ) {
+    const payments = new InMemoryAnimalPayments();
+    const views = new PaymentsReservedAnimalPaymentViews(
+      payments,
+      { publicBaseUrl: 'base' in options ? options.base : 'https://api.test' },
+      { isEnabled: () => Promise.resolve(options.walletOn ?? false) },
+      { execute: () => Promise.resolve(Money.of(options.balance ?? 0)) },
+    );
+    const pay = (animalId: string) =>
+      payments.create({
+        orderId: null,
+        reservedAnimalId: animalId,
+        provider: 'fake',
+        method: 'mada',
+        amount: Money.of(50_000),
+        createdAt: new Date('2026-12-28T09:00:00.000Z'),
+      });
+    return { payments, views, pay };
+  }
+
+  it('maps each animal’s latest attempt, with its kept page while initiated', async () => {
+    const { payments, views, pay } = setup();
+    const old = await pay('animal-1');
+    await payments.move(old, 'cancelled');
+    const latest = await pay('animal-1');
+    await payments.storeIntent(latest.id, 'ref-1', 'https://pay.test/1');
+    await pay('animal-2');
+
+    const map = await views.latestDepositsOf(['animal-1', 'animal-2', 'none']);
+
+    expect([...map.keys()]).toEqual(['animal-1', 'animal-2']);
+    expect(map.get('animal-1')).toMatchObject({
+      id: latest.id,
+      status: 'initiated',
+      method: 'mada',
+      nextAction: {
+        type: 'redirect',
+        redirectUrl: 'https://pay.test/1',
+        returnUrl:
+          'https://api.test/v1/webhooks/payments/fake/return/animal/animal-1',
+      },
+    });
+    // No page kept yet: nothing to open.
+    expect(map.get('animal-2')?.nextAction).toBeNull();
+  });
+
+  it('shows no page once the attempt is no longer initiated, or without a base URL', async () => {
+    const { payments, views, pay } = setup();
+    const attempt = await pay('animal-1');
+    await payments.storeIntent(attempt.id, 'ref-1', 'https://pay.test/1');
+    await payments.move(attempt, 'captured');
+    expect(
+      (await views.latestDepositsOf(['animal-1'])).get('animal-1'),
+    ).toMatchObject({ status: 'captured', nextAction: null });
+
+    const noBase = setup({ base: undefined });
+    const open = await noBase.pay('animal-1');
+    await noBase.payments.storeIntent(open.id, 'ref-1', 'https://pay.test/1');
+    expect(
+      (await noBase.views.latestDepositsOf(['animal-1'])).get('animal-1')
+        ?.nextAction,
+    ).toBeNull();
+  });
+
+  it('lists mada and card only while the wallet is off', async () => {
+    const { views } = setup({ walletOn: false, balance: 999_999 });
+
+    const methods = await views.depositMethodsFor('user-1', Money.of(50_000));
+
+    expect(methods.items.map((i) => i.method)).toEqual(['mada', 'card']);
+    expect(methods.walletBalance.halalas).toBe(0);
+    expect(methods.total.halalas).toBe(50_000);
+  });
+
+  it('offers the wallet when its balance covers the deposit, else INSUFFICIENT_BALANCE', async () => {
+    const enough = await setup({
+      walletOn: true,
+      balance: 50_000,
+    }).views.depositMethodsFor('user-1', Money.of(50_000));
+    expect(enough.items[2]).toEqual({
+      method: 'wallet',
+      isAvailable: true,
+      reason: null,
+    });
+    expect(enough.walletBalance.halalas).toBe(50_000);
+
+    const short = await setup({
+      walletOn: true,
+      balance: 49_999,
+    }).views.depositMethodsFor('user-1', Money.of(50_000));
+    expect(short.items[2]).toEqual({
+      method: 'wallet',
+      isAvailable: false,
+      reason: 'INSUFFICIENT_BALANCE',
+    });
+  });
+});

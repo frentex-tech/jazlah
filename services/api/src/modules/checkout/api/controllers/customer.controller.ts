@@ -108,7 +108,7 @@ export class CustomerCheckoutController {
     operationId: 'customerListPaymentMethods',
     summary: 'How I can pay',
     description:
-      'Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. Never `cod` for an Eid al-Adha cart (#131). While the wallet is on: its balance, and for the cart `wallet` (unavailable with INSUFFICIENT_BALANCE below the total); off: a balance of 0 and no `wallet`. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.',
+      'Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. Never `cod` for an Eid al-Adha cart (#131). While the wallet is on: its balance, and for the cart `wallet` (unavailable with INSUFFICIENT_BALANCE below the total); off: a balance of 0 and no `wallet`. An empty cart is not an error (#1060): the online methods, the wallet judged against 0, `totalHalalas: 0` and never `cod`, for paying a visit fee, an animal deposit or Sahm Al-Khair. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.',
   })
   @ApiOkResponse({
     type: PaymentMethodListResponseDto,
@@ -118,7 +118,6 @@ export class CustomerCheckoutController {
     ErrorCode.VALIDATION_FAILED,
     ErrorCode.NOT_FOUND,
     ErrorCode.ORDER_NOT_PAYABLE,
-    ErrorCode.CART_EMPTY,
     ErrorCode.SERVICE_UNAVAILABLE,
     ...CUSTOMER_AUTH_ERRORS,
   )

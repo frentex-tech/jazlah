@@ -357,4 +357,28 @@ export enum ErrorCode {
   CONVERSATION_SELF = 'CONVERSATION_SELF',
   /** The conversation is read-only: its listing or request is no longer available, or the other account is disabled. Details: `{ reason }`: `context_unavailable` or `counterpart_deactivated` (chat.md §2.1). */
   CONVERSATION_READ_ONLY = 'CONVERSATION_READ_ONLY',
+  /** The visit slot has fewer free seats than asked. Details: `{ date, start, remaining }` (visits.md §5.2). */
+  SLOT_FULL = 'SLOT_FULL',
+  /** The visit slot can't be booked. Details: `{ reason }`: `not_offered`, `closed`, `no_slot`, `too_soon` or `out_of_range` (visits.md §5.2). */
+  VISIT_SLOT_NOT_AVAILABLE = 'VISIT_SLOT_NOT_AVAILABLE',
+  /** Too many visitors for one booking. Details: `{ max }` (visits.md §5.2). */
+  VISIT_VISITORS_LIMIT = 'VISIT_VISITORS_LIMIT',
+  /** The customer already has an active booking at this vendor slot. Details: `{ bookingId }` (visits.md D9). */
+  VISIT_ALREADY_BOOKED = 'VISIT_ALREADY_BOOKED',
+  /** The booking's status doesn't allow this action. Details: `{ status, action }` (visits.md §2). */
+  VISIT_ACTION_NOT_ALLOWED = 'VISIT_ACTION_NOT_ALLOWED',
+  /** The vendor doesn't have visits enabled by the admin (visits.md §5.3). */
+  VISITS_NOT_ENABLED = 'VISITS_NOT_ENABLED',
+  /** The animal's status doesn't allow this action. Details: `{ status }` (animals.md §2.1). */
+  ANIMAL_STATUS_CONFLICT = 'ANIMAL_STATUS_CONFLICT',
+  /** The deposit is above the agreed price (animals.md §4.1). */
+  ANIMAL_DEPOSIT_TOO_HIGH = 'ANIMAL_DEPOSIT_TOO_HIGH',
+  /** The deposit wasn't paid by `depositDueAt`; the expiry job cancels the animal (animals.md §4.2). */
+  ANIMAL_DEPOSIT_EXPIRED = 'ANIMAL_DEPOSIT_EXPIRED',
+  /** The tag number is used by another of this vendor's animals that isn't cancelled (animals.md §4.1). */
+  ANIMAL_TAG_TAKEN = 'ANIMAL_TAG_TAKEN',
+  /** The animal can't be linked to that occasion request. Details: `{ reason }`: `vendor_not_platform`, `occasion_not_open` or `occasion_has_animal` (animals.md §4.4). */
+  ANIMAL_NOT_LINKABLE = 'ANIMAL_NOT_LINKABLE',
+  /** The admin's quote of a request with a linked animal has no line for that animal at its agreed price (animals.md §4.4). */
+  OCCASION_QUOTE_ANIMAL_MISSING = 'OCCASION_QUOTE_ANIMAL_MISSING',
 }

@@ -50,7 +50,7 @@ export class VendorMediaController {
     operationId: 'vendorRequestMediaUpload',
     summary: 'Get a ticket to upload one file',
     description: [
-      'Called by the vendor dashboard to upload the store logo and product images. The confirmed ids go in the vendor profile `logoMediaId` and a product `imageMediaIds`.',
+      'Called by the vendor dashboard to upload the store logo and product images. The confirmed ids go in the vendor profile `logoMediaId` and a product `imageMediaIds`. A reserved animal\'s photo (`visits.animal-photo`) goes in `POST /v1/vendor/visits/{bookingId}/animals` `photoMediaId`; while the `visits` flag is off it answers 404 FEATURE_DISABLED (`details.feature: "visits"`) and creates nothing.',
       '',
       MEDIA_OPERATION_DESCRIPTIONS.requestUpload,
       '',
@@ -66,6 +66,7 @@ export class VendorMediaController {
   @ApiErrorResponses(
     ...VENDOR_AUTH_ERRORS,
     ErrorCode.VALIDATION_FAILED,
+    ErrorCode.FEATURE_DISABLED,
     ErrorCode.MEDIA_CONTENT_TYPE_NOT_ALLOWED,
     ErrorCode.SERVICE_UNAVAILABLE,
   )

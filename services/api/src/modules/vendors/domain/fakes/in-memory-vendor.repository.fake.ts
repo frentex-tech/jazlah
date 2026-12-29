@@ -59,7 +59,7 @@ export class InMemoryVendorRepository implements VendorRepository {
       null,
       null,
       null,
-      null,
+      details.contactEmail,
       details.vatNumber,
       details.city,
       false,

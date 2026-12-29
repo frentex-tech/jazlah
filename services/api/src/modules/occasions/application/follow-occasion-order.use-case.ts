@@ -5,6 +5,10 @@ import { TransactionRunner } from '@infra/database/transaction-runner';
 import { followOccasionOrder } from '../domain/follow-occasion-order';
 import { OCCASION_RELEASE_FROM } from '../domain/occasion-release-from.constants';
 import {
+  OCCASION_ANIMAL_RELEASE,
+  type OccasionAnimalRelease,
+} from '../domain/ports/occasion-animal-release.port';
+import {
   OCCASION_DAY_BOOKINGS,
   type OccasionDayBookings,
 } from '../domain/ports/occasion-day-bookings.port';
@@ -46,6 +50,8 @@ export class FollowOccasionOrderUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(OCCASION_ORDERS)
     private readonly orders: Pick<OccasionOrders, 'closeReasonOf'>,
+    @Inject(OCCASION_ANIMAL_RELEASE)
+    private readonly release: OccasionAnimalRelease,
   ) {}
 
   execute(change: OccasionOrderChange): Promise<void> {
@@ -64,6 +70,10 @@ export class FollowOccasionOrderUseCase {
       );
       if (moved !== null)
         await this.requests.save(moved.request, [moved.event]);
+      // ASSUMPTION: a cancelled occasion order is "before slaughter" for its animal (C10)
+      // unless the animal is already `slaughtered`, which the release leaves alone.
+      if (moved !== null && change.to === 'cancelled')
+        await this.release.release(request.id);
       if (
         change.to === 'cancelled' &&
         OCCASION_RELEASE_FROM.includes(change.from)

@@ -180,7 +180,8 @@ export class PrismaVendorLedgerRepository implements VendorLedgerRepository {
     );
     const orders = await this.query(() =>
       this.db.client.vendorLedgerEntry.count({
-        where: { ...where, kind: 'sale' },
+        // Visit fees and animal deposits are sales with no order.
+        where: { ...where, kind: 'sale', orderId: { not: null } },
       }),
     );
     return {
@@ -296,7 +297,7 @@ export class PrismaVendorLedgerRepository implements VendorLedgerRepository {
         { key: string; orders: number; sales: bigint; commission: bigint }[]
       >`
         SELECT ${key} AS "key",
-               (count(*) FILTER (WHERE e."kind" = 'sale'))::int AS "orders",
+               (count(*) FILTER (WHERE e."kind" = 'sale' AND e."order_id" IS NOT NULL))::int AS "orders",
                coalesce(sum(e."sales_halalas"), 0)::bigint AS "sales",
                coalesce(sum(e."commission_halalas"), 0)::bigint AS "commission"
         FROM "vendor_ledger_entries" e

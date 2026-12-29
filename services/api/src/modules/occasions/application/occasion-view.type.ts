@@ -1,3 +1,4 @@
+import type { OccasionLinkedAnimal } from '../domain/occasion-linked-animal.type';
 import type { OccasionOrderState } from '../domain/occasion-order-state.type';
 import type { OccasionPickupPoint } from '../domain/occasion-pickup-point.type';
 import type { OccasionRequest } from '../domain/occasion-request.type';
@@ -11,6 +12,8 @@ export type OccasionView = Readonly<{
   actorNames: ReadonlyMap<string, string>;
   /** Its order with its payments and refunds; null until the first payment makes it. */
   order: OccasionOrderState | null;
+  /** The reserved animal linked to it (animals.md §4.4); null for none. */
+  linkedAnimal: OccasionLinkedAnimal | null;
   /** The balance may be paid in cash now (`isCodBalanceAllowed`); false without an order. */
   codBalance: boolean;
   /** When it was read: what `allowedActions` and the payment parts are judged at. */

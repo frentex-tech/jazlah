@@ -17,7 +17,7 @@ import 'package:jazlah/features/addresses/presentation/addresses_screen.dart' sh
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart' show newIdempotencyKey;
 import 'package:jazlah/features/checkout/domain/fulfilment.dart' show calendarDate;
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show CheckoutSteps, dayText;
+import 'package:jazlah/features/checkout/presentation/checkout_widgets.dart' show CheckoutSteps, dayText;
 import 'package:jazlah/features/occasions/domain/occasion.dart';
 import 'package:jazlah/features/occasions/presentation/occasion_detail_widgets.dart' show occasionWindowText;
 import 'package:jazlah/features/occasions/presentation/occasion_wizard_widgets.dart';

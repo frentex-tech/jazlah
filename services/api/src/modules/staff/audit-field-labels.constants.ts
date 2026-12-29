@@ -176,4 +176,12 @@ export const AUDIT_FIELD_LABELS: Readonly<Record<string, LocalizedText>> = {
   adha: { ar: 'الأضحى', en: 'Eid al-Adha' },
   feed: { ar: 'سوق الأعلاف', en: 'Feed marketplace' },
   chat: { ar: 'المحادثات', en: 'Chat' },
+  visits: { ar: 'زيارات المزارع', en: 'Farm visits' },
+  visitsEnabled: { ar: 'تفعيل الزيارات', en: 'Visits enabled' },
+  visitFeeHalalas: { ar: 'رسوم الزيارة', en: 'Visit fee' },
+  feeCreditAvailable: {
+    ar: 'خصم الرسوم من سعر الذبيحة',
+    en: 'Fee credit on the animal',
+  },
+  farm: { ar: 'موقع المزرعة', en: 'Farm location' },
 };

@@ -6,7 +6,7 @@ import {
 } from './finance-use-cases.fake';
 
 describe('ProcessFinanceFeedUseCase', () => {
-  it('records sales, then refunds, marking each recorded', async () => {
+  it('records sales, then visit earnings, then refunds, marking each recorded', async () => {
     const { process, feed, orders, ledger } = buildFinanceUseCases();
     orders.sales.set(orderSale().orderId, orderSale());
     feed.refunds = [
@@ -19,14 +19,25 @@ describe('ProcessFinanceFeedUseCase', () => {
       },
     ];
     feed.sales = [{ id: 's', orderId: orderSale().orderId }];
+    feed.visitEarnings = [
+      {
+        id: 'v',
+        referenceType: 'animal-deposit',
+        referenceId: '44444444-4444-4444-8444-444444444444',
+        vendorId: FINANCE_VENDOR_ID,
+        gross: Money.of(5000),
+        reference: 'AN-000123',
+      },
+    ];
 
     await process.execute();
 
-    expect(ledger.entries.map((entry) => entry.kind)).toEqual([
-      'sale',
-      'refund',
+    expect(ledger.entries.map((entry) => entry.referenceType)).toEqual([
+      'order-sale',
+      'animal-deposit',
+      'order-refund',
     ]);
-    expect(feed.completed).toEqual(['s', 'r']);
+    expect(feed.completed).toEqual(['s', 'v', 'r']);
   });
 
   it('applies each entry once when run twice', async () => {

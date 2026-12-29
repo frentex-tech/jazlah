@@ -50,3 +50,27 @@ describe('RejectVendorApplicationUseCase', () => {
     expect(kit.audit.rows).toHaveLength(1);
   });
 });
+
+describe('RejectVendorApplicationUseCase: the rejected email', () => {
+  it('writes one `rejected` outbox entry, and nothing more on a second rejection', async () => {
+    const kit = buildVendorsUseCases();
+    const application = await submitted(kit);
+    const input = {
+      applicationId: application.id,
+      reviewerId: ADMIN,
+      reason: 'السجل منتهي',
+    };
+    await kit.rejectApplication.execute(input);
+    await expect(kit.rejectApplication.execute(input)).rejects.toMatchObject({
+      code: ErrorCode.VENDOR_APPLICATION_NOT_PENDING,
+    });
+
+    expect(kit.outbox.rows.slice(1)).toEqual([
+      {
+        sourceKey: `vendor-application:${application.id}:rejected`,
+        topic: 'vendors.application-messages',
+        payload: { applicationId: application.id, kind: 'rejected' },
+      },
+    ]);
+  });
+});

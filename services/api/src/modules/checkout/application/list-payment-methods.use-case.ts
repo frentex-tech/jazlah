@@ -25,7 +25,9 @@ import {
  * allowed (`paymentMethodsFor`), the online methods, and while the wallet is on its
  * balance and `wallet` (unavailable, INSUFFICIENT_BALANCE, below the total); off, a
  * balance of 0 and no `wallet`. With `orderId` (paying again): the online methods and the
- * balance, for a part. CART_EMPTY for an empty cart. Reads only.
+ * balance, for a part. An empty cart (a visit fee, an animal deposit, Sahm Al-Khair pay from
+ * this list) gets the online methods, the wallet against 0 and a total of 0, never cash
+ * (#1060). Reads only.
  */
 @Injectable()
 export class ListPaymentMethodsUseCase {
@@ -74,14 +76,13 @@ export class ListPaymentMethodsUseCase {
       };
     }
     const cart = await this.carts.cartOf(userId);
-    if (cart.vendorId === null) {
-      throw new AppError(ErrorCode.CART_EMPTY);
-    }
+    const empty = cart.vendorId === null;
+    const total = empty ? Money.zero() : cart.total;
     const wallet: PaymentMethodOption[] =
       balance === null
         ? []
         : [
-            balance.isLessThan(cart.total)
+            balance.isLessThan(total)
               ? {
                   method: 'wallet',
                   isAvailable: false,
@@ -91,12 +92,12 @@ export class ListPaymentMethodsUseCase {
           ];
     return {
       items: [
-        ...paymentMethodsFor(cart, await this.settings.cod()),
+        ...(empty ? [] : paymentMethodsFor(cart, await this.settings.cod())),
         ...online,
         ...wallet,
       ],
       walletBalance: balance ?? Money.zero(),
-      total: cart.total,
+      total,
     };
   }
 }

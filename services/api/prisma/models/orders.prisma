@@ -111,6 +111,12 @@ model Order {
   /// is not cancelled (partial unique index `orders_occasion_request_id_live_key`); an expired
   /// request quoted again gets a new order beside its cancelled one (OCC-F1).
   occasionRequestId      String?              @map("occasion_request_id") @db.Uuid
+  /// Null unless the order was made for a reserved animal (VIS-API-2): its source is then `animal`.
+  reservedAnimalId       String?              @map("reserved_animal_id") @db.Uuid
+  /// A reserved animal's deposit, already paid and subtracted from the total; 0 for every other order.
+  depositHalalas         Int                  @default(0) @map("deposit_halalas")
+  /// A reserved animal's visit-fee credit, subtracted from the total; 0 for every other order.
+  visitFeeCreditHalalas  Int                  @default(0) @map("visit_fee_credit_halalas")
   /// Whole carcasses the order holds, as booked against the day's capacity (0 until products have an order type).
   carcasses              Int                  @default(0)
   /// Null when the customer left no note.
@@ -152,11 +158,15 @@ model Order {
   ledgerEntries          VendorLedgerEntry[]
   occasionRequest        OccasionRequest?     @relation("OccasionRequestOrder")
   occasionRequestLink    OccasionRequest?     @relation("OrderOccasionRequest", fields: [occasionRequestId], references: [id], onDelete: Restrict)
+  reservedAnimal         ReservedAnimal?      @relation("OrderReservedAnimal", fields: [reservedAnimalId], references: [id], onDelete: Restrict)
+  currentForAnimal       ReservedAnimal?      @relation("ReservedAnimalCurrentOrder")
+  animalOrderHistory     ReservedAnimalOrder[] @relation("ReservedAnimalOrderHistory")
 
   cookingJob CookingJob?
 
   @@unique([number], map: "orders_number_key")
   @@index([occasionRequestId], map: "orders_occasion_request_id_idx")
+  @@index([reservedAnimalId], map: "orders_reserved_animal_id_idx")
   @@index([vendorId, status])
   @@index([savedAddressId], map: "orders_saved_address_id_idx")
   @@index([adhaSlotId], map: "orders_adha_slot_id_idx")

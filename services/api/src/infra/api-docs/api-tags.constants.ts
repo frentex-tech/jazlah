@@ -219,6 +219,11 @@ export const API_TAGS = {
     description:
       'Occasion requests (ذبائح المناسبات): the products, days and windows, the estimate, sending a request, the customer’s requests, accepting a quote, asking for a change and cancelling. Customer app.',
   },
+  customerAnimals: {
+    name: 'Customer animals',
+    description:
+      'Reserved animals (مواشيّ) chosen during a farm visit: the list and detail, paying the deposit, cancelling, the days, options and price of the slaughter, scheduling it as an order, and linking it to an occasion request. Behind the visits feature. Customer app.',
+  },
   customerChat: {
     name: 'Customer chat',
     description:
@@ -238,6 +243,11 @@ export const API_TAGS = {
     name: 'Admin orders',
     description:
       'Every order: list, detail, status moves, the cash-on-delivery review. Admin dashboard.',
+  },
+  vendorAnimals: {
+    name: 'Vendor animals',
+    description:
+      'Reserved animals registered from a farm visit: the carcass products for the form, registering, the list and detail, cancelling. Behind the visits feature. Vendor dashboard.',
   },
   vendorDashboard: {
     name: 'Vendor dashboard',
@@ -404,6 +414,26 @@ export const API_TAGS = {
     name: 'Admin feed moderation',
     description:
       'The feed moderation desk: seller applications, listings and buy requests, reports with the audited chat transcript, and feed bans. Admin dashboard.',
+  },
+  publicVisits: {
+    name: 'Public visits',
+    description:
+      'Farm visits (زيارات المزارع): the vendors offering visits and their bookable slots. Public.',
+  },
+  customerVisits: {
+    name: 'Customer visits',
+    description:
+      'Farm visits: booking a slot, paying the visit fee, the customer’s bookings and cancelling. Customer app.',
+  },
+  vendorVisits: {
+    name: 'Vendor visits',
+    description:
+      'Farm visits: the store’s visit settings, slot overrides, calendar and bookings (check-in, no-show, cancel). Vendor dashboard.',
+  },
+  adminVisits: {
+    name: 'Admin visits',
+    description:
+      'Farm visits: the visit settings, each vendor’s visit switch and every booking. Admin dashboard.',
   },
 } as const satisfies Record<
   string,

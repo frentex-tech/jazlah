@@ -50,6 +50,12 @@ export type NewOrder = Readonly<{
   serviceFee?: Money;
   /** The occasion request the order is made for; null (the default) for every other order. */
   occasionRequestId?: string | null;
+  /** The reserved animal the order slaughters (animals.md §4.3); null (the default) for every other order. */
+  reservedAnimalId?: string | null;
+  /** The animal's deposit, already paid, subtracted from the total (D3); zero (the default) for every other order. */
+  deposit?: Money;
+  /** The animal's visit-fee credit, subtracted from the total (D3); zero (the default) for every other order. */
+  visitFeeCredit?: Money;
   /**
    * `standard` (the default): an unpaid order expires after `PAYMENT_WINDOW_MS`. `none`: it
    * is stored with `expiresAt: null`, so no payment-timeout path cancels it (an occasion

@@ -16,7 +16,7 @@ import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart';
+import 'package:jazlah/features/checkout/presentation/checkout_widgets.dart';
 import 'package:jazlah/features/checkout/presentation/review_screen.dart';
 import 'package:jazlah/features/payment/data/payment_gateway.dart';
 import 'package:jazlah/features/payment/data/payment_repository.dart';
@@ -144,6 +144,12 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
 
   /// «Order again» after the timeout: the cart when it still holds the items, otherwise the store.
   Future<void> _orderAgain() async {
+    // A reserved animal's order: the animal is back to choosing its day.
+    if (_order?.reservedAnimalId case final animalId?) {
+      unawaited(_prefs.setPendingPayment(null));
+      context.go(Routes.animal(animalId));
+      return;
+    }
     var hasItems = false;
     try {
       hasItems = (await ref.read(cartRepositoryProvider).get()).lines.isNotEmpty;
@@ -412,6 +418,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             couponCode: o.couponCode,
             pointsDiscount: o.pointsDiscount,
             deliveryFee: o.fulfilment == Fulfilment.delivery ? o.deliveryFee : null,
+            deposit: o.deposit,
+            visitFeeCredit: o.visitFeeCredit,
             vat: o.vatAmount,
             total: o.total,
           ),

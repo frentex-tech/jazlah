@@ -1,5 +1,6 @@
 import type { NotificationKind } from '../domain/notification-kind.type';
 import type { NotificationCopy } from '../domain/notification-copy.type';
+import type { NotificationVariant } from '../domain/notification-variant.type';
 /** Version 1. Saudi Arabic; lead review required before release. */
 export const AR_TEMPLATES = {
   confirmed: { title: 'تأكد طلبك', body: 'طلبك تأكد، وبنجهزه لك في الموعد.' },
@@ -130,4 +131,67 @@ export const AR_TEMPLATES = {
     title: 'تم رفع الإيقاف',
     body: 'تم رفع الإيقاف، تقدر تستخدم سوق الأعلاف من جديد',
   },
+  animal_registered: {
+    title: 'تم تسجيل حيوانك',
+    body: 'سجّل لك {vendor} حيوانك ({tag}). ادفع العربون خلال {hours} عشان نثبت الحجز.',
+  },
+  animal_deposit_due_soon: {
+    title: 'مهلة العربون قربت تخلص',
+    body: 'باقي {hours} على مهلة عربون الحيوان ({tag}). ادفعه عشان ما ينلغي الحجز.',
+  },
+  animal_deposit_paid: {
+    title: 'وصلنا العربون',
+    body: 'وصلنا عربون الحيوان ({tag}). تقدر الحين تحدد موعد الذبح.',
+  },
+  animal_deposit_expired: {
+    title: 'انتهت مهلة العربون',
+    body: 'انتهت مهلة دفع عربون الحيوان ({tag}) وتم إلغاء الحجز.',
+  },
+  animal_cancelled_by_vendor: {
+    title: 'تم إلغاء حجز الحيوان',
+    body: 'ألغى {vendor} حجز الحيوان ({tag}).',
+  },
+  animal_cancelled_by_customer: {
+    title: 'العميل ألغى الحجز',
+    body: 'ألغى العميل حجز الحيوان ({tag}).',
+  },
+  visit_booked: {
+    title: 'تم تأكيد زيارتك',
+    body: 'زيارتك لـ{vendorName} يوم {date} الساعة {time}',
+  },
+  visit_reminder_24h: {
+    title: 'تذكير بزيارتك',
+    body: 'زيارتك لـ{vendorName} يوم {date} الساعة {time}',
+  },
+  visit_reminder_2h: {
+    title: 'زيارتك بعد ساعتين',
+    body: 'موعدك في {vendorName} الساعة {time}، والاتجاهات في تفاصيل الحجز',
+  },
+  visit_cancelled_by_vendor: {
+    title: 'ألغى البائع زيارتك',
+    body: 'ألغى {vendorName} زيارتك يوم {date}{refundNote}',
+  },
 } as const satisfies Record<NotificationKind, NotificationCopy>;
+
+/** The other copy of a kind, picked by the event's `variant` (animals.md §7). */
+export const AR_VARIANTS: Readonly<
+  Partial<
+    Record<
+      NotificationKind,
+      Partial<Record<NotificationVariant, NotificationCopy>>
+    >
+  >
+> = {
+  animal_registered: {
+    no_deposit: {
+      title: 'تم تسجيل حيوانك',
+      body: 'سجّل لك {vendor} حيوانك ({tag}). تقدر الحين تحدد موعد الذبح.',
+    },
+  },
+  animal_cancelled_by_vendor: {
+    refund: {
+      title: 'تم إلغاء حجز الحيوان',
+      body: 'ألغى {vendor} حجز الحيوان ({tag}). بيرجع لك العربون كامل.',
+    },
+  },
+};

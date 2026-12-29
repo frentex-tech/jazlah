@@ -4,10 +4,15 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
+import { assertOccasionQuoteHasAnimal } from '../domain/assert-occasion-quote-has-animal';
 import { formatOccasionNumber } from '../domain/format-occasion-number';
 import { isQuoteExpired } from '../domain/is-quote-expired';
 import type { OccasionAdminQuote } from '../domain/occasion-admin-quote.type';
 import { OCCASION_AUDIT_ACTIONS } from '../domain/occasion-audit-actions.constants';
+import {
+  OCCASION_LINKED_ANIMALS,
+  type OccasionLinkedAnimals,
+} from '../domain/ports/occasion-linked-animals.port';
 import {
   OCCASION_ACTOR_NAMES,
   type OccasionActorNames,
@@ -41,7 +46,10 @@ import { loadAdminOccasionView } from './load-admin-occasion-view';
  * QUOTE_NOT_ALLOWED; NOT_FOUND for none. Under the request's lock: a quote that is due to
  * expire is expired first (so it can be quoted again), then quoted, audited
  * (`occasions.request.quoted`) and the customer gets `occasion_quoted` (keyed by the quote's
- * time so a later quote notifies again), all in one transaction.
+ * time so a later quote notifies again), all in one transaction. A request with a linked
+ * animal needs the animal's line at its agreed price (OCCASION_QUOTE_ANIMAL_MISSING,
+ * `assertOccasionQuoteHasAnimal`); its expiry here keeps the animal, since the request is
+ * quoted again in the same transaction.
  */
 @Injectable()
 export class QuoteOccasionUseCase {
@@ -64,6 +72,8 @@ export class QuoteOccasionUseCase {
     @Inject(AuditLogWriter)
     private readonly audit: Pick<AuditLogWriter, 'write'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(OCCASION_LINKED_ANIMALS)
+    private readonly linkedAnimals: OccasionLinkedAnimals,
   ) {}
 
   async execute(
@@ -90,6 +100,11 @@ export class QuoteOccasionUseCase {
         adminId,
         now,
       );
+      assertOccasionQuoteHasAnimal(
+        current.lines,
+        quote,
+        await this.linkedAnimals.findForRequest(id),
+      );
       const stored = await this.requests.save(request, [event]);
       const number = formatOccasionNumber(stored.number);
       await this.notices.quoted(stored);
@@ -114,6 +129,7 @@ export class QuoteOccasionUseCase {
       {
         pickupPoints: this.pickupPoints,
         names: this.names,
+        linkedAnimals: this.linkedAnimals,
         customers: this.customers,
       },
       saved,

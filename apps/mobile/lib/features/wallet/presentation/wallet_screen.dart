@@ -191,5 +191,9 @@ String walletKindLabel(AppLocalizations l10n, WalletTransactionResponseDtoKindEn
   WalletTransactionResponseDtoKindEnum.paymentRestored => l10n.walletKindPaymentRestored,
   WalletTransactionResponseDtoKindEnum.orderRefund => l10n.walletKindOrderRefund,
   WalletTransactionResponseDtoKindEnum.charityPayment => l10n.walletKindCharityPayment,
+  WalletTransactionResponseDtoKindEnum.visitPayment => l10n.walletKindVisitPayment,
+  WalletTransactionResponseDtoKindEnum.visitRefund => l10n.walletKindVisitRefund,
+  WalletTransactionResponseDtoKindEnum.animalDepositPayment => l10n.walletKindAnimalDeposit,
+  WalletTransactionResponseDtoKindEnum.animalDepositRefund => l10n.walletKindAnimalDepositRefund,
   WalletTransactionResponseDtoKindEnum.unknownDefaultOpenApi => l10n.walletKindOther,
 };

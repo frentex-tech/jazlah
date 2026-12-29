@@ -1,6 +1,7 @@
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import type { Money } from '@common/money/money';
+import type { OccasionLinkedAnimal } from '../occasion-linked-animal.type';
 import type { OccasionOrderCancel } from '../occasion-order-cancel.type';
 import type { OccasionRequest } from '../occasion-request.type';
 import type { OccasionOrderDesk } from '../ports/occasion-order-desk.port';
@@ -12,7 +13,11 @@ import type { InMemoryOccasionOrders } from './in-memory-occasion-orders.fake';
  * `preparing` on is CANCEL_NOT_ALLOWED, as the orders module answers.
  */
 export class RecordedOccasionOrderDesk implements OccasionOrderDesk {
-  readonly placed: { requestId: string; method: string }[] = [];
+  readonly placed: {
+    requestId: string;
+    method: string;
+    animalId?: string;
+  }[] = [];
   readonly cashParts: { orderId: string; amount: number }[] = [];
   readonly cancels: OccasionOrderCancel[] = [];
   readonly unpaidCancels: string[] = [];
@@ -20,9 +25,17 @@ export class RecordedOccasionOrderDesk implements OccasionOrderDesk {
 
   constructor(private readonly orders: InMemoryOccasionOrders) {}
 
-  place(request: OccasionRequest, method: 'mada' | 'card'): Promise<string> {
+  place(
+    request: OccasionRequest,
+    method: 'mada' | 'card',
+    animal: OccasionLinkedAnimal | null = null,
+  ): Promise<string> {
     const id = `order-${this.next++}`;
-    this.placed.push({ requestId: request.id, method });
+    this.placed.push({
+      requestId: request.id,
+      method,
+      ...(animal === null ? {} : { animalId: animal.id }),
+    });
     this.orders.states.set(id, {
       id,
       number: `JZ-270104-000${this.next}`,

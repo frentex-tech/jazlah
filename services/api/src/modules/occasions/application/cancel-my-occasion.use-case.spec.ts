@@ -1,3 +1,4 @@
+import { linkedAnimal } from '../domain/fakes/linked-animal.fake';
 import { CancelMyOccasionUseCase } from './cancel-my-occasion.use-case';
 import { OCCASION_KIT, occasionTestKit } from './occasion-test-kit.fake';
 
@@ -27,6 +28,8 @@ function setUp() {
     kit.orders,
     kit.desk,
     kit.operations,
+    kit.linkedAnimals,
+    kit.linkedAnimals,
   );
   const command = (
     requestId: string,
@@ -42,6 +45,14 @@ function setUp() {
 }
 
 describe('CancelMyOccasionUseCase', () => {
+  it('gives an unpaid request’s linked animal back (C10)', async () => {
+    const { useCase, seed, command, linkedAnimals } = setUp();
+    const request = await seed({ status: 'needs_quote' });
+    linkedAnimals.animals.set(request.id, linkedAnimal(50_000, 5_000));
+    await useCase.execute(command(request.id));
+    expect(linkedAnimals.released).toEqual([request.id]);
+  });
+
   it.each(['needs_quote', 'quoted', 'accepted', 'expired'] as const)(
     'cancels a %s request with no order, under its lock',
     async (status) => {

@@ -6,6 +6,6 @@ export type LedgerTotals = Readonly<{
   sales: Money;
   /** Jazlah's commission minus what refunds gave back (positive is earned). */
   commission: Money;
-  /** Sale entries counted: the orders delivered or collected. */
+  /** Sale entries with an order counted: the orders delivered or collected. */
   orders: number;
 }>;

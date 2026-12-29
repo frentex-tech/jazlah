@@ -21,6 +21,7 @@ import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
 import { InvalidatePublicCatalogUseCase } from '@modules/catalog';
 import { AccrueOrderSaleUseCase } from '@modules/finance/application/accrue-order-sale.use-case';
+import { AccrueVisitEarningUseCase } from '@modules/finance/application/accrue-visit-earning.use-case';
 import { ProcessFinanceFeedUseCase } from '@modules/finance/application/process-finance-feed.use-case';
 import { ReverseOrderRefundUseCase } from '@modules/finance/application/reverse-order-refund.use-case';
 import { OutboxFinanceFeed } from '@modules/finance/infrastructure/outbox-finance-feed';
@@ -236,14 +237,18 @@ const ORDER_KEYS_1_0 = [
   'vendor',
   'window',
 ];
-/** `adha` (#131), `cookingJob` (#127), and the occasion money fields (#122): null or 0 for an order with no occasion, cash the order's own amount. */
+/** `adha` (#131), `cookingJob` (#127), the occasion money fields (#122) and the reserved-animal fields (#167): null or 0 (`source` `cart`) for an order with no occasion or animal, cash the order's own amount. */
 const ORDER_ADDITIVE = [
   'adha',
   'cashToCollectHalalas',
   'cookingJob',
+  'depositHalalas',
   'occasionRequestId',
   'paidHalalas',
+  'reservedAnimalId',
   'serviceFeeHalalas',
+  'source',
+  'visitFeeCreditHalalas',
 ];
 
 const SEASON_TABLES = [
@@ -1222,6 +1227,7 @@ describe('Adha journeys (e2e)', () => {
       new OutboxFinanceFeed(ownStore(orderIds)),
       app.get(AccrueOrderSaleUseCase),
       app.get(ReverseOrderRefundUseCase),
+      app.get(AccrueVisitEarningUseCase),
       app.get(TransactionRunner),
     ).execute();
   const runPointsFeed = (orderIds: string[]) =>

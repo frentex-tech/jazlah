@@ -669,6 +669,7 @@ class OccasionDetail {
     this.depositPct,
     this.depositHalalas,
     this.balanceHalalas,
+    this.prepaidHalalas = 0,
     this.balanceOpensAt,
     this.balanceDueAt,
     this.balanceMethod,
@@ -711,8 +712,9 @@ class OccasionDetail {
     quote: j['quote'] == null ? null : OccasionQuote.fromJson((j['quote'] as Map).cast()),
     quoteExpiresAt: _time(j['quoteExpiresAt']),
     depositPct: _int(j['depositPct']),
-    depositHalalas: _int(j['depositHalalas']),
-    balanceHalalas: _int(j['balanceHalalas']),
+    depositHalalas: _int(j['depositDueHalalas'] ?? j['depositHalalas']),
+    balanceHalalas: _int(j['balanceDueHalalas'] ?? j['balanceHalalas']),
+    prepaidHalalas: _int(j['prepaidHalalas']) ?? 0,
     balanceOpensAt: _time(j['balanceOpensAt']),
     balanceDueAt: _time(j['balanceDueAt']),
     balanceMethod: j['balanceMethod'] as String?,
@@ -771,10 +773,13 @@ class OccasionDetail {
   final OccasionQuote? quote;
   final DateTime? quoteExpiresAt;
 
-  /// These three are null until quoted.
+  /// These three are null until quoted. With a linked animal, the amounts left after what it prepaid.
   final int? depositPct;
   final int? depositHalalas;
   final int? balanceHalalas;
+
+  /// The linked animal's deposit and visit credit, already paid toward [totalHalalas] (animals.md §4.4).
+  final int prepaidHalalas;
   final DateTime? balanceOpensAt;
   final DateTime? balanceDueAt;
 

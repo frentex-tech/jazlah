@@ -13,6 +13,7 @@ VendorApplicationResponseDto _$VendorApplicationResponseDtoFromJson(
     json,
     requiredKeys: const [
       'id',
+      'number',
       'applicantId',
       'status',
       'name',
@@ -22,6 +23,9 @@ VendorApplicationResponseDto _$VendorApplicationResponseDtoFromJson(
       'city',
       'ibanMasked',
       'accountHolderName',
+      'contactEmail',
+      'businessType',
+      'bankName',
       'location',
       'documents',
       'rejectionReason',
@@ -31,6 +35,7 @@ VendorApplicationResponseDto _$VendorApplicationResponseDtoFromJson(
   );
   final val = VendorApplicationResponseDto(
     id: $checkedConvert('id', (v) => v as String),
+    number: $checkedConvert('number', (v) => v as String),
     applicantId: $checkedConvert('applicantId', (v) => v as String),
     status: $checkedConvert(
       'status',
@@ -58,6 +63,17 @@ VendorApplicationResponseDto _$VendorApplicationResponseDtoFromJson(
     city: $checkedConvert('city', (v) => v as String?),
     ibanMasked: $checkedConvert('ibanMasked', (v) => v as String),
     accountHolderName: $checkedConvert('accountHolderName', (v) => v as String),
+    contactEmail: $checkedConvert('contactEmail', (v) => v as String?),
+    businessType: $checkedConvert(
+      'businessType',
+      (v) => $enumDecodeNullable(
+        _$VendorApplicationResponseDtoBusinessTypeEnumEnumMap,
+        v,
+        unknownValue:
+            VendorApplicationResponseDtoBusinessTypeEnum.unknownDefaultOpenApi,
+      ),
+    ),
+    bankName: $checkedConvert('bankName', (v) => v as String?),
     location: $checkedConvert(
       'location',
       (v) => GeoPointDto.fromJson(v as Map<String, dynamic>),
@@ -86,6 +102,7 @@ Map<String, dynamic> _$VendorApplicationResponseDtoToJson(
   VendorApplicationResponseDto instance,
 ) => <String, dynamic>{
   'id': instance.id,
+  'number': instance.number,
   'applicantId': instance.applicantId,
   'status': _$VendorApplicationResponseDtoStatusEnumEnumMap[instance.status]!,
   'name': instance.name.toJson(),
@@ -95,6 +112,11 @@ Map<String, dynamic> _$VendorApplicationResponseDtoToJson(
   'city': instance.city,
   'ibanMasked': instance.ibanMasked,
   'accountHolderName': instance.accountHolderName,
+  'contactEmail': instance.contactEmail,
+  'businessType':
+      _$VendorApplicationResponseDtoBusinessTypeEnumEnumMap[instance
+          .businessType],
+  'bankName': instance.bankName,
   'location': instance.location.toJson(),
   'documents': instance.documents.map((e) => e.toJson()).toList(),
   'rejectionReason': instance.rejectionReason,
@@ -107,5 +129,13 @@ const _$VendorApplicationResponseDtoStatusEnumEnumMap = {
   VendorApplicationResponseDtoStatusEnum.approved: 'approved',
   VendorApplicationResponseDtoStatusEnum.rejected: 'rejected',
   VendorApplicationResponseDtoStatusEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
+};
+
+const _$VendorApplicationResponseDtoBusinessTypeEnumEnumMap = {
+  VendorApplicationResponseDtoBusinessTypeEnum.butcher: 'butcher',
+  VendorApplicationResponseDtoBusinessTypeEnum.slaughterhouse: 'slaughterhouse',
+  VendorApplicationResponseDtoBusinessTypeEnum.farm: 'farm',
+  VendorApplicationResponseDtoBusinessTypeEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

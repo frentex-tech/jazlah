@@ -8,6 +8,14 @@ import { TransactionRunner } from '@infra/database/transaction-runner';
 import { cancelOccasionRequest } from '../domain/cancel-occasion-request';
 import { isOccasionOrderCancellable } from '../domain/is-occasion-order-cancellable';
 import {
+  OCCASION_ANIMAL_RELEASE,
+  type OccasionAnimalRelease,
+} from '../domain/ports/occasion-animal-release.port';
+import {
+  OCCASION_LINKED_ANIMALS,
+  type OccasionLinkedAnimals,
+} from '../domain/ports/occasion-linked-animals.port';
+import {
   OCCASION_ACTOR_NAMES,
   type OccasionActorNames,
 } from '../domain/ports/occasion-actor-names.port';
@@ -77,6 +85,10 @@ export class CancelMyOccasionUseCase {
     >,
     @Inject(OCCASION_OPERATIONS)
     private readonly operations: OccasionOperationsSource,
+    @Inject(OCCASION_LINKED_ANIMALS)
+    private readonly linkedAnimals: OccasionLinkedAnimals,
+    @Inject(OCCASION_ANIMAL_RELEASE)
+    private readonly release: OccasionAnimalRelease,
   ) {}
 
   async execute(command: CancelMyOccasionCommand): Promise<OccasionView> {
@@ -121,6 +133,7 @@ export class CancelMyOccasionUseCase {
               idempotencyKey,
             });
           await this.requests.save(request, [event]);
+          await this.release.release(request.id);
           return { requestId: request.id };
         },
         hashRequestBody(body),
@@ -135,6 +148,7 @@ export class CancelMyOccasionUseCase {
       {
         pickupPoints: this.pickupPoints,
         names: this.names,
+        linkedAnimals: this.linkedAnimals,
         orders: this.orders,
         operations: this.operations,
       },

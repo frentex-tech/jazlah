@@ -18,6 +18,10 @@ export const SubmitSchema = z.object({
   accountHolderName: text(2, 100),
   location: geo,
   documents: z.array(z.object({ kind: z.enum(DOC_KINDS), mediaId: z.string().uuid() })).min(3).max(10),
+  // vendor-emails.md §3: optional on the API (older clients), always sent by the apply page.
+  contactEmail: z.string().trim().toLowerCase().max(254).email('isEmail').optional(),
+  businessType: z.enum(['butcher', 'slaughterhouse', 'farm']).optional(),
+  bankName: text(2, 100).optional(),
 }) satisfies z.ZodType<SubmitApplication, unknown>;
 
 const saudiPhone = z.string().regex(/^\+966(5\d{8}|1[1-467]\d{7})$/, 'isSaudiPhoneNumber');
@@ -33,7 +37,7 @@ export const UpdateProfileSchema = z.object({
 const fileName = z.string().max(255).optional();
 export const DocumentUploadSchema = z.object({ contentType: z.enum(DOC_TYPES as [string, ...string[]]), fileName });
 export const ImageUploadSchema = z.object({
-  purpose: z.enum(['vendor.logo', 'vendor.cover', 'catalog.product-image']),
+  purpose: z.enum(['vendor.logo', 'vendor.cover', 'catalog.product-image', 'visits.animal-photo']),
   contentType: z.enum(IMAGE_TYPES as [string, ...string[]]),
   fileName,
 });

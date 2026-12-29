@@ -22,6 +22,12 @@ class VatReportRowResponseDto {
 
     required  this.orders,
 
+    required  this.visitEarnings,
+
+    required  this.visitTotalHalalas,
+
+    required  this.visitVatHalalas,
+
     required  this.totalHalalas,
 
     required  this.vatHalalas,
@@ -33,7 +39,7 @@ class VatReportRowResponseDto {
     required  this.netVatHalalas,
   });
 
-      /// The Riyadh day the orders were delivered or collected.
+      /// The Riyadh day the orders were delivered or collected and the visit earnings earned.
   @JsonKey(
     
     name: r'date',
@@ -59,7 +65,46 @@ class VatReportRowResponseDto {
 
 
 
-      /// Their totals, VAT included.
+      /// Visit fees, lapsed visit-fee credits and forfeited animal deposits earned that day (#1055, visits.md §4.4), every vendor’s.
+  @JsonKey(
+    
+    name: r'visitEarnings',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int visitEarnings;
+
+
+
+      /// Their amounts, VAT included: the part of `totalHalalas` that is visits, not orders.
+  @JsonKey(
+    
+    name: r'visitTotalHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int visitTotalHalalas;
+
+
+
+      /// Their VAT, each round-half-up(amount × 15 / 115): the part of `vatHalalas` that is visits.
+  @JsonKey(
+    
+    name: r'visitVatHalalas',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int visitVatHalalas;
+
+
+
+      /// The orders’ totals, VAT included, plus `visitTotalHalalas`.
   @JsonKey(
     
     name: r'totalHalalas',
@@ -72,7 +117,7 @@ class VatReportRowResponseDto {
 
 
 
-      /// Their output VAT (each order’s VAT as charged).
+      /// The orders’ output VAT (each order’s VAT as charged) plus `visitVatHalalas`.
   @JsonKey(
     
     name: r'vatHalalas',
@@ -130,6 +175,9 @@ class VatReportRowResponseDto {
     bool operator ==(Object other) => identical(this, other) || other is VatReportRowResponseDto &&
       other.date == date &&
       other.orders == orders &&
+      other.visitEarnings == visitEarnings &&
+      other.visitTotalHalalas == visitTotalHalalas &&
+      other.visitVatHalalas == visitVatHalalas &&
       other.totalHalalas == totalHalalas &&
       other.vatHalalas == vatHalalas &&
       other.refundedHalalas == refundedHalalas &&
@@ -140,6 +188,9 @@ class VatReportRowResponseDto {
     int get hashCode =>
         date.hashCode +
         orders.hashCode +
+        visitEarnings.hashCode +
+        visitTotalHalalas.hashCode +
+        visitVatHalalas.hashCode +
         totalHalalas.hashCode +
         vatHalalas.hashCode +
         refundedHalalas.hashCode +

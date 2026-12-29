@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
 import type { FieldError } from '@common/errors/field-error.type';
+import { OutboxWriter } from '@infra/database/outbox-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { Iban } from '../domain/iban';
 import {
@@ -28,6 +29,7 @@ import {
 import { VendorApplication } from '../domain/vendor-application.entity';
 import type { VendorApplicationDocument } from '../domain/vendor-application-document.type';
 import type { SubmitVendorApplicationInput } from './submit-vendor-application-input.type';
+import { VENDOR_APPLICATION_MESSAGES } from './vendor-application-messages.constants';
 
 /** The upload purpose of every application document. */
 const DOCUMENT_PURPOSE = 'vendor.document';
@@ -66,6 +68,7 @@ export class SubmitVendorApplicationUseCase {
     // Narrowed to what is used, so a unit test passes a plain object.
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
+    @Inject(OutboxWriter) private readonly outbox: Pick<OutboxWriter, 'write'>,
   ) {}
 
   execute(input: SubmitVendorApplicationInput): Promise<VendorApplication> {
@@ -73,7 +76,14 @@ export class SubmitVendorApplicationUseCase {
       if (!(await this.accounts.holdLive(input.applicantId))) {
         throw new AppError(ErrorCode.UNAUTHORIZED);
       }
-      return this.submit(input);
+      const application = await this.submit(input);
+      // The `received` email, sent after the commit (vendor-emails.md §7).
+      await this.outbox.write(
+        `vendor-application:${application.id}:received`,
+        VENDOR_APPLICATION_MESSAGES.topic,
+        { applicationId: application.id, kind: 'received' },
+      );
+      return application;
     });
   }
 

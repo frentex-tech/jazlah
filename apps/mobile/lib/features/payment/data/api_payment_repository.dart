@@ -25,16 +25,7 @@ class ApiPaymentRepository implements PaymentRepository {
   @override
   Future<PaymentMethods> methods({String? orderId}) => _call(() async {
     final res = (await _api.getCustomerCheckoutApi().customerListPaymentMethods(orderId: orderId)).data!;
-    final balance = res.walletBalanceHalalas;
-    return PaymentMethods(
-      options: [
-        for (final o in res.items)
-          PaymentMethodOption(method: o.method.value, available: o.isAvailable, reason: o.reason?.value),
-      ],
-      // The wallet part of the cart: the balance when it covers part of the total. An order's tender is fixed when
-      // it is placed, so a payment on an order offers none.
-      tender: orderId == null && balance > 0 && balance < res.totalHalalas ? TenderPlan(walletAmount: balance) : null,
-    );
+    return paymentMethodsFrom(res, split: orderId == null);
   });
 
   @override
@@ -51,4 +42,17 @@ class ApiPaymentRepository implements PaymentRepository {
   @override
   Future<OrderPayment> status(String orderId) =>
       _call(() async => orderPaymentFrom((await _api.getCustomerOrdersApi().customerGetOrder(id: orderId)).data!));
+}
+
+/// The methods, and with [split] the wallet part: the balance when it covers part of the total. An order's tender is
+/// fixed when it is placed, so a payment on an order offers none.
+PaymentMethods paymentMethodsFrom(PaymentMethodListResponseDto res, {required bool split}) {
+  final balance = res.walletBalanceHalalas;
+  return PaymentMethods(
+    options: [
+      for (final o in res.items)
+        PaymentMethodOption(method: o.method.value, available: o.isAvailable, reason: o.reason?.value),
+    ],
+    tender: split && balance > 0 && balance < res.totalHalalas ? TenderPlan(walletAmount: balance) : null,
+  );
 }

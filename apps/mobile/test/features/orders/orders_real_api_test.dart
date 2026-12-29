@@ -256,6 +256,25 @@ void main() {
     expect(find.text('112.20 ر.س'), findsWidgets);
   });
 
+  testWidgets('a reserved animal order (#167) takes the deposit and the visit fee off the total', (t) async {
+    final json = {
+      ...orderJson('o1', status: 'confirmed', paymentStatus: 'captured', paymentId: 'pay1'),
+      'source': 'animal',
+      'reservedAnimalId': '3f6d1c2a-9b1e-4c3e-a7c0-1e2f3a4b5c6d',
+      'depositHalalas': 50000,
+      'visitFeeCreditHalalas': 5000,
+      'totalHalalas': 159000,
+    };
+    final http = FakeHttp((r) => r.path == '/v1/customer/orders/o1' ? json : null);
+    final o = (await t.runAsync(() => ApiOrderRepository(apiFor(http)).detail('o1')))!.order;
+    expect((o.reservedAnimalId, o.deposit, o.visitFeeCredit), ('3f6d1c2a-9b1e-4c3e-a7c0-1e2f3a4b5c6d', 50000, 5000));
+    await t.pumpScreen(const OrderDetailScreen(id: 'o1'), overrides: _overrides(http));
+    await _settle(t);
+    await t.scrollUntilVisible(find.text('-500.00 ر.س'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('-50.00 ر.س'), findsOneWidget);
+    expect(find.text('1,590.00 ر.س'), findsWidgets);
+  });
+
   test('a cooked line shows its dish (cook); no cookingJob maps to null', () async {
     final http = FakeHttp((r) => orderJson('o1', status: 'confirmed', cook: dishJson('d1', 'كبسة')));
     final d = await ApiOrderRepository(apiFor(http)).detail('o1');

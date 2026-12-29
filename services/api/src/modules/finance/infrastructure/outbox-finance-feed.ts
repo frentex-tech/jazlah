@@ -5,7 +5,9 @@ import { OutboxStore } from '@infra/database/outbox-store';
 import type { OrderRefundEvent } from '../domain/order-refund-event.type';
 import type { OrderSaleEvent } from '../domain/order-sale-event.type';
 import type { FinanceFeed } from '../domain/ports/finance-feed.port';
+import type { VisitEarningEvent } from '../domain/visit-earning-event.type';
 import { FINANCE_TOPICS } from './finance-topics.constants';
+import { VISIT_EARNING_PAYLOAD } from './visit-earning-payload.schema';
 
 const SALE = z.object({ orderId: z.uuid() });
 
@@ -44,6 +46,26 @@ export class OutboxFinanceFeed implements FinanceFeed {
           orderId: parsed.data.orderId,
           amount: Money.of(Number(parsed.data.amountHalalas)),
           reason: parsed.data.reason,
+        });
+      } else {
+        await this.drop(row.id);
+      }
+    }
+    return events;
+  }
+
+  async pendingVisitEarnings(): Promise<VisitEarningEvent[]> {
+    const events: VisitEarningEvent[] = [];
+    for (const row of await this.outbox.pending(FINANCE_TOPICS.visitEarnings)) {
+      const parsed = VISIT_EARNING_PAYLOAD.safeParse(row.payload);
+      if (parsed.success) {
+        events.push({
+          id: row.id,
+          referenceType: parsed.data.referenceType,
+          referenceId: parsed.data.referenceId,
+          vendorId: parsed.data.vendorId,
+          gross: Money.of(Number(parsed.data.grossHalalas)),
+          reference: parsed.data.reference,
         });
       } else {
         await this.drop(row.id);

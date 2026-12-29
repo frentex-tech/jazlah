@@ -38,29 +38,7 @@ class ApiCheckoutRepository implements CheckoutRepository {
       method: _method(method),
       deliveryAddressId: method == Fulfilment.delivery ? addressId : null,
     )).data!;
-    return [
-      for (final d in res.items)
-        CheckoutDay(
-          date: d.date,
-          available: d.isAvailable,
-          reason: d.reason?.value,
-          window: d.window == null ? null : TimeWindow(d.window!.start, d.window!.end),
-          // A season day of an Adha cart (adha.md §4.3); null on ordinary days.
-          label: d.label == null ? null : text(d.label!),
-          hijriDay: d.hijriDay,
-          slots: [
-            for (final s in d.slots ?? const <CheckoutSlotResponseDto>[])
-              AdhaSlot(
-                id: s.id,
-                start: s.start,
-                end: s.end,
-                capacity: s.capacity,
-                remaining: s.remaining,
-                isAvailable: s.isAvailable,
-              ),
-          ],
-        ),
-    ];
+    return checkoutDaysFrom(res);
   });
 
   @override
@@ -88,3 +66,28 @@ Future<CartSettings> clientCartSettings(JazlaApi api) async {
     throw ApiError.from(e);
   }
 }
+
+/// The days of a checkout, or of a reserved animal (the same answer, animals.md §4.3).
+List<CheckoutDay> checkoutDaysFrom(CheckoutDayListResponseDto res) => [
+  for (final d in res.items)
+    CheckoutDay(
+      date: d.date,
+      available: d.isAvailable,
+      reason: d.reason?.value,
+      window: d.window == null ? null : TimeWindow(d.window!.start, d.window!.end),
+      // A season day of an Adha cart (adha.md §4.3); null on ordinary days.
+      label: d.label == null ? null : text(d.label!),
+      hijriDay: d.hijriDay,
+      slots: [
+        for (final s in d.slots ?? const <CheckoutSlotResponseDto>[])
+          AdhaSlot(
+            id: s.id,
+            start: s.start,
+            end: s.end,
+            capacity: s.capacity,
+            remaining: s.remaining,
+            isAvailable: s.isAvailable,
+          ),
+      ],
+    ),
+];

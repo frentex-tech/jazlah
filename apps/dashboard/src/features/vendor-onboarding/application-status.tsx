@@ -78,11 +78,11 @@ export function ApplicationStatus({ phone }: { phone: string }) {
     <section className={card}>
       <div className="flex flex-col gap-[6px]">
         <h1 className="text-h1 text-ink">{t(`${s}.title`)}</h1>
-        <p className="text-[15px] leading-6 text-ink-2">{s === 'approved' ? t('approved.body', { phone: ltr(phone) }) : t(`${s}.body`)}</p>
+        <p className="text-[15px] leading-6 text-ink-2">{s === 'approved' ? t('approved.body', { phone: ltr(phone) }) : s === 'pending' && app.contactEmail ? t('pending.bodyEmail', { email: ltr(app.contactEmail) }) : t(`${s}.body`)}</p>
       </div>
       <div className="flex items-center gap-[10px] max-md:flex-col max-md:items-start max-md:gap-s8">
         <Badge type={BADGE[s]}>{t(`badges.${s}`)}</Badge>
-        <p className="text-[13px] text-muted">{t('number', { number: ltr(`VA-${app.id.slice(0, 8).toUpperCase()}`), date: date(app.createdAt) })}</p>
+        <p className="text-[13px] text-muted">{t('number', { number: ltr(app.number), date: date(app.createdAt) })}</p>
       </div>
 
       {s === 'rejected' && app.rejectionReason && (

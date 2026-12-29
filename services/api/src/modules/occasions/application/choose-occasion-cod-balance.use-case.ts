@@ -8,6 +8,10 @@ import { chooseOccasionCodBalance } from '../domain/choose-occasion-cod-balance'
 import { isCodBalanceAllowed } from '../domain/is-cod-balance-allowed';
 import { isOccasionOrderCancellable } from '../domain/is-occasion-order-cancellable';
 import {
+  OCCASION_LINKED_ANIMALS,
+  type OccasionLinkedAnimals,
+} from '../domain/ports/occasion-linked-animals.port';
+import {
   OCCASION_ACTOR_NAMES,
   type OccasionActorNames,
 } from '../domain/ports/occasion-actor-names.port';
@@ -35,7 +39,8 @@ import {
   OCCASION_PAYMENTS,
   type OccasionPayments,
 } from '../domain/ports/occasion-payments.port';
-import { splitOccasionDeposit } from '../domain/split-occasion-deposit';
+import { occasionDueAmounts } from '../domain/occasion-due-amounts';
+import { occasionPrepaid } from '../domain/occasion-prepaid';
 import { clearOccasionAttempts } from './clear-occasion-attempts';
 import { loadOccasionView } from './load-occasion-view';
 import { lockRequestAndOrder } from './lock-request-and-order';
@@ -74,6 +79,8 @@ export class ChooseOccasionCodBalanceUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(OCCASION_PAYMENTS)
     private readonly payments: Pick<OccasionPayments, 'settle' | 'cancelStale'>,
+    @Inject(OCCASION_LINKED_ANIMALS)
+    private readonly linkedAnimals: OccasionLinkedAnimals,
   ) {}
 
   async execute(userId: string, requestId: string): Promise<OccasionView> {
@@ -95,10 +102,17 @@ export class ChooseOccasionCodBalanceUseCase {
             );
       if (held === null) throw new AppError(ErrorCode.NOT_FOUND);
       const { request: locked, order } = held;
+      // The cash collected is the balance still due: a linked animal's prepaid amount past the deposit comes off it (animals.md §4.4).
       const balance =
         locked.quoted === null || locked.depositPct === null
           ? null
-          : splitOccasionDeposit(locked.quoted, locked.depositPct).balance;
+          : occasionDueAmounts(
+              locked.quoted,
+              locked.depositPct,
+              occasionPrepaid(
+                await this.linkedAnimals.findForRequest(locked.id),
+              ),
+            ).balanceDue;
       const codBalance =
         balance !== null &&
         isCodBalanceAllowed(await this.operations.current(), balance);
@@ -133,6 +147,7 @@ export class ChooseOccasionCodBalanceUseCase {
       {
         pickupPoints: this.pickupPoints,
         names: this.names,
+        linkedAnimals: this.linkedAnimals,
         orders: this.orders,
         operations: this.operations,
       },

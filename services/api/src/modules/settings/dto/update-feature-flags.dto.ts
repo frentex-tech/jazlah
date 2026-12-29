@@ -139,4 +139,13 @@ export class UpdateFeatureFlagsDto {
   @IsOptional()
   @IsBoolean()
   chat?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      "Farm visits: booking a slot at a vendor's farm, with an optional visit fee (VIS-API-1).",
+  })
+  @IsOptional()
+  @IsBoolean()
+  visits?: boolean;
 }

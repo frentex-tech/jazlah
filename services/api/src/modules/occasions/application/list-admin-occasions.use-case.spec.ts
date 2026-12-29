@@ -20,6 +20,7 @@ async function setup() {
     kit.transactions,
     kit.clock,
     kit.orders,
+    kit.linkedAnimals,
   );
   return { kit, useCase, quoted, waiting };
 }

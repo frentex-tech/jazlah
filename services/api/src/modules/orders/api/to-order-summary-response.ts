@@ -1,4 +1,5 @@
 import { PAYMENT_METHOD_NAMES } from '@modules/payments';
+import { orderSourceOf } from '../domain/order-source-of';
 import type { OrderSummary } from '../domain/order-summary.type';
 import type { OrderSummaryResponseDto } from './dto/order-summary-response.dto';
 
@@ -31,6 +32,10 @@ export function toOrderSummaryResponse(
     itemCount: order.itemCount,
     itemNames: [...order.itemNames],
     hasCookingJob: order.hasCookingJob,
+    source: orderSourceOf(order),
+    reservedAnimalId: order.reservedAnimalId,
+    depositHalalas: order.deposit.halalas,
+    visitFeeCreditHalalas: order.visitFeeCredit.halalas,
     createdAt: order.createdAt,
   };
 }

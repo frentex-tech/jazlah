@@ -4136,6 +4136,30 @@ abstract class AppLocalizations {
   /// **'سهم الخير'**
   String get walletKindCharityPayment;
 
+  /// No description provided for @walletKindVisitPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع رسوم زيارة'**
+  String get walletKindVisitPayment;
+
+  /// No description provided for @walletKindVisitRefund.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرداد رسوم زيارة'**
+  String get walletKindVisitRefund;
+
+  /// No description provided for @walletKindAnimalDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع عربون حيوان'**
+  String get walletKindAnimalDeposit;
+
+  /// No description provided for @walletKindAnimalDepositRefund.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرداد عربون حيوان'**
+  String get walletKindAnimalDepositRefund;
+
   /// No description provided for @walletKindOther.
   ///
   /// In ar, this message translates to:
@@ -8833,6 +8857,954 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم'**
   String get chatReportDone;
+
+  /// No description provided for @animalDetailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الحيوان'**
+  String get animalDetailTitle;
+
+  /// No description provided for @animalName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} · {tag}'**
+  String animalName(String name, String tag);
+
+  /// No description provided for @animalAge.
+  ///
+  /// In ar, this message translates to:
+  /// **'{months, plural, =0{أقل من شهر} =1{شهر واحد} =2{شهران} few{{months} أشهر} many{{months} شهرًا} other{{months} شهر}}'**
+  String animalAge(int months);
+
+  /// No description provided for @animalAged.
+  ///
+  /// In ar, this message translates to:
+  /// **'{months, plural, =0{عمر أقل من شهر} =1{عمر شهر} =2{عمر شهرين} few{عمر {months} أشهر} many{عمر {months} شهرًا} other{عمر {months} شهر}}'**
+  String animalAged(int months);
+
+  /// No description provided for @animalStatusReserved.
+  ///
+  /// In ar, this message translates to:
+  /// **'عربون مستحق'**
+  String get animalStatusReserved;
+
+  /// No description provided for @animalStatusDepositPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'عربون مدفوع'**
+  String get animalStatusDepositPaid;
+
+  /// No description provided for @animalStatusScheduled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجدول: {date}'**
+  String animalStatusScheduled(String date);
+
+  /// No description provided for @animalStatusScheduledNoDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجدول'**
+  String get animalStatusScheduledNoDay;
+
+  /// No description provided for @animalStatusLinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتبط بطلب مناسبة'**
+  String get animalStatusLinked;
+
+  /// No description provided for @animalStatusSlaughtered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الذبح'**
+  String get animalStatusSlaughtered;
+
+  /// No description provided for @animalStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغى'**
+  String get animalStatusCancelled;
+
+  /// No description provided for @animalStatusUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المتابعة'**
+  String get animalStatusUnknown;
+
+  /// No description provided for @animalsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مواشٍ بعد'**
+  String get animalsEmptyTitle;
+
+  /// No description provided for @animalsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد زيارة المزرعة واختيار ذبيحتك ستظهر هنا مع العربون والموعد.'**
+  String get animalsEmptyBody;
+
+  /// No description provided for @animalsBookVisitEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز زيارة'**
+  String get animalsBookVisitEmpty;
+
+  /// No description provided for @animalsBookVisit.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجز زيارة'**
+  String get animalsBookVisit;
+
+  /// No description provided for @animalsLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل مواشيك'**
+  String get animalsLoadError;
+
+  /// No description provided for @animalLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل البيانات'**
+  String get animalLoadError;
+
+  /// No description provided for @animalCheckConnection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من الاتصال ثم أعد المحاولة.'**
+  String get animalCheckConnection;
+
+  /// No description provided for @animalWeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوزن'**
+  String get animalWeight;
+
+  /// No description provided for @animalAgeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العمر'**
+  String get animalAgeLabel;
+
+  /// No description provided for @animalPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get animalPrice;
+
+  /// No description provided for @animalDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون'**
+  String get animalDeposit;
+
+  /// No description provided for @animalDepositDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} · مستحق'**
+  String animalDepositDue(String amount);
+
+  /// No description provided for @animalDepositPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} · مدفوع'**
+  String animalDepositPaid(String amount);
+
+  /// No description provided for @animalDepositPaidLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون المدفوع'**
+  String get animalDepositPaidLine;
+
+  /// No description provided for @animalVisitCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم الزيارة المخصومة'**
+  String get animalVisitCredit;
+
+  /// No description provided for @animalRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي قبل التغليف والتوصيل'**
+  String get animalRemaining;
+
+  /// No description provided for @animalSlaughterDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الذبح'**
+  String get animalSlaughterDay;
+
+  /// No description provided for @animalPayFirstTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع العربون لفتح المواعيد'**
+  String get animalPayFirstTitle;
+
+  /// No description provided for @animalPayFirstBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحجز الحيوان لك حتى {time}.'**
+  String animalPayFirstBody(String time);
+
+  /// No description provided for @animalPendingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري تأكيد الدفع'**
+  String get animalPendingTitle;
+
+  /// No description provided for @animalPendingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب الشاشة لأسفل لتحديث الحالة.'**
+  String get animalPendingBody;
+
+  /// No description provided for @animalPickDayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر يوم الذبح'**
+  String get animalPickDayTitle;
+
+  /// No description provided for @animalPickDayBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعدها تختار التقطيع والتغليف وتدفع المتبقي.'**
+  String get animalPickDayBody;
+
+  /// No description provided for @animalScheduledTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذبح {day}'**
+  String animalScheduledTitle(String day);
+
+  /// No description provided for @animalOrderNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب {number}'**
+  String animalOrderNumber(String number);
+
+  /// No description provided for @animalUnpaidTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل الدفع لتأكيد الموعد'**
+  String get animalUnpaidTitle;
+
+  /// No description provided for @animalUnpaidBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُلغى الموعد إن لم يكتمل الدفع حتى {time}.'**
+  String animalUnpaidBody(String time);
+
+  /// No description provided for @animalLinkedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستجد العربون مخصومًا في طلب المناسبة.'**
+  String get animalLinkedBody;
+
+  /// No description provided for @animalPayDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع العربون {amount} ر.س'**
+  String animalPayDeposit(String amount);
+
+  /// No description provided for @occAnimalPrepaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع مسبقًا للحيوان المرتبط'**
+  String get occAnimalPrepaid;
+
+  /// No description provided for @animalPayDepositShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع العربون'**
+  String get animalPayDepositShort;
+
+  /// No description provided for @animalConfirmDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد موعد الذبح'**
+  String get animalConfirmDay;
+
+  /// No description provided for @animalDayConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد الموعد'**
+  String get animalDayConfirmed;
+
+  /// No description provided for @animalLinkOccasion.
+  ///
+  /// In ar, this message translates to:
+  /// **'اربطه بطلب مناسبة'**
+  String get animalLinkOccasion;
+
+  /// No description provided for @animalLinkBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر طلب المناسبة الذي يُذبح له الحيوان. لا يمكن فك الربط من التطبيق.'**
+  String get animalLinkBody;
+
+  /// No description provided for @animalLinkEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلب مناسبة ينتظر التسعير. أنشئ طلبًا أولًا ثم اربط الحيوان به.'**
+  String get animalLinkEmpty;
+
+  /// No description provided for @animalLinkConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط الحيوان'**
+  String get animalLinkConfirm;
+
+  /// No description provided for @animalViewOccasion.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض طلب المناسبة'**
+  String get animalViewOccasion;
+
+  /// No description provided for @animalCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء حجز الحيوان'**
+  String get animalCancel;
+
+  /// No description provided for @animalCancelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء حجز الحيوان؟'**
+  String get animalCancelTitle;
+
+  /// No description provided for @animalCancelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُتاح الحيوان لغيرك.'**
+  String get animalCancelBody;
+
+  /// No description provided for @animalCancelPaidBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربون غير مسترد بعد الدفع، وسيُتاح الحيوان لغيرك.'**
+  String get animalCancelPaidBody;
+
+  /// No description provided for @animalCancelledExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مهلة دفع العربون'**
+  String get animalCancelledExpired;
+
+  /// No description provided for @animalCancelledCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغيته أنت'**
+  String get animalCancelledCustomer;
+
+  /// No description provided for @animalCancelledVendor.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغاه البائع'**
+  String get animalCancelledVendor;
+
+  /// No description provided for @animalRefundPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري رد العربون إليك.'**
+  String get animalRefundPending;
+
+  /// No description provided for @animalRefunded.
+  ///
+  /// In ar, this message translates to:
+  /// **'رُدّ العربون إليك.'**
+  String get animalRefunded;
+
+  /// No description provided for @animalErrStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّرت حالة الحيوان. راجع آخر حالة ثم أعد المحاولة.'**
+  String get animalErrStatus;
+
+  /// No description provided for @animalErrNotLinkable.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن ربط الحيوان بهذا الطلب. اختر طلبًا آخر.'**
+  String get animalErrNotLinkable;
+
+  /// No description provided for @menuVisits.
+  ///
+  /// In ar, this message translates to:
+  /// **'زياراتي'**
+  String get menuVisits;
+
+  /// No description provided for @visitsServiceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيارات المزارع'**
+  String get visitsServiceTitle;
+
+  /// No description provided for @visitsServiceSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز زيارة واختر ذبيحتك بنفسك'**
+  String get visitsServiceSubtitle;
+
+  /// No description provided for @visitsVendorsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيارات المزارع'**
+  String get visitsVendorsTitle;
+
+  /// No description provided for @visitsVendorsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مزارع متاحة'**
+  String get visitsVendorsEmptyTitle;
+
+  /// No description provided for @visitsVendorsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تتوفر زيارات الآن، عد لاحقًا.'**
+  String get visitsVendorsEmptyBody;
+
+  /// No description provided for @visitsVendorsError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل المزارع'**
+  String get visitsVendorsError;
+
+  /// No description provided for @visitsVerified.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزرعة معتمدة'**
+  String get visitsVerified;
+
+  /// No description provided for @visitsRatingVerified.
+  ///
+  /// In ar, this message translates to:
+  /// **'{rating} · مزرعة معتمدة'**
+  String visitsRatingVerified(String rating);
+
+  /// No description provided for @visitsFeeFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيارة مجانية'**
+  String get visitsFeeFree;
+
+  /// No description provided for @visitsFeeAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم الزيارة {price}'**
+  String visitsFeeAmount(String price);
+
+  /// No description provided for @visitsBookTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجز زيارة'**
+  String get visitsBookTitle;
+
+  /// No description provided for @visitsDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الزيارة'**
+  String get visitsDay;
+
+  /// No description provided for @visitsTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الزيارة'**
+  String get visitsTime;
+
+  /// No description provided for @visitsVisitors.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الزوار'**
+  String get visitsVisitors;
+
+  /// No description provided for @visitsVisitorsDecrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'زائر أقل'**
+  String get visitsVisitorsDecrease;
+
+  /// No description provided for @visitsVisitorsIncrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'زائر إضافي'**
+  String get visitsVisitorsIncrease;
+
+  /// No description provided for @visitsFeeCreditBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُخصم من ثمن أي ذبيحة تحجزها خلال الزيارة.'**
+  String get visitsFeeCreditBody;
+
+  /// No description provided for @visitsFeePaidOnBooking.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُدفع عند تأكيد الحجز.'**
+  String get visitsFeePaidOnBooking;
+
+  /// No description provided for @visitsFreeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزيارة مجانية'**
+  String get visitsFreeTitle;
+
+  /// No description provided for @visitsFreeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا رسوم على هذه الزيارة.'**
+  String get visitsFreeBody;
+
+  /// No description provided for @visitsDayFullTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتملت مواعيد هذا اليوم'**
+  String get visitsDayFullTitle;
+
+  /// No description provided for @visitsDayClosedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزرعة مغلقة هذا اليوم'**
+  String get visitsDayClosedTitle;
+
+  /// No description provided for @visitsPickOtherDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر يومًا آخر من التقويم أعلاه.'**
+  String get visitsPickOtherDay;
+
+  /// No description provided for @visitsConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الحجز'**
+  String get visitsConfirm;
+
+  /// No description provided for @visitsSlotsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مواعيد متاحة'**
+  String get visitsSlotsEmptyTitle;
+
+  /// No description provided for @visitsSlotsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تتوفر زيارات هذا الأسبوع، جرّب مزرعة أخرى.'**
+  String get visitsSlotsEmptyBody;
+
+  /// No description provided for @visitsBrowseFarms.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفّح المزارع'**
+  String get visitsBrowseFarms;
+
+  /// No description provided for @visitsSlotsError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل المواعيد'**
+  String get visitsSlotsError;
+
+  /// No description provided for @visitsErrorBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من الاتصال ثم أعد المحاولة.'**
+  String get visitsErrorBody;
+
+  /// No description provided for @visitsPayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة دفع الرسوم'**
+  String get visitsPayTitle;
+
+  /// No description provided for @visitsPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع {price}'**
+  String visitsPay(String price);
+
+  /// No description provided for @visitsErrSlotFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموعد اكتمل، اختر موعدًا آخر'**
+  String get visitsErrSlotFull;
+
+  /// No description provided for @visitsErrAlreadyBooked.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك حجز في نفس الموعد'**
+  String get visitsErrAlreadyBooked;
+
+  /// No description provided for @visitsErrSlotUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الموعد لم يعد متاحًا، اختر موعدًا آخر'**
+  String get visitsErrSlotUnavailable;
+
+  /// No description provided for @visitsErrVisitorsLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{max, plural, =1{الحد الأقصى زائر واحد للحجز} =2{الحد الأقصى زائران للحجز} few{الحد الأقصى {max} زوار للحجز} many{الحد الأقصى {max} زائرًا للحجز} other{الحد الأقصى {max} زائر للحجز}}'**
+  String visitsErrVisitorsLimit(int max);
+
+  /// No description provided for @visitsErrActionNotAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تنفيذ هذا الإجراء على الحجز الآن'**
+  String get visitsErrActionNotAllowed;
+
+  /// No description provided for @visitsDetailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الحجز'**
+  String get visitsDetailTitle;
+
+  /// No description provided for @visitsNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجز رقم {number}'**
+  String visitsNumber(String number);
+
+  /// No description provided for @visitsStatusPendingPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الدفع'**
+  String get visitsStatusPendingPayment;
+
+  /// No description provided for @visitsStatusBooked.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get visitsStatusBooked;
+
+  /// No description provided for @visitsStatusCheckedIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحضور'**
+  String get visitsStatusCheckedIn;
+
+  /// No description provided for @visitsStatusCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت الزيارة'**
+  String get visitsStatusCompleted;
+
+  /// No description provided for @visitsStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغي'**
+  String get visitsStatusCancelled;
+
+  /// No description provided for @visitsStatusNoShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يحضر'**
+  String get visitsStatusNoShow;
+
+  /// No description provided for @visitsStatusExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مهلة الدفع'**
+  String get visitsStatusExpired;
+
+  /// No description provided for @visitsStatusUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير معروف'**
+  String get visitsStatusUnknown;
+
+  /// No description provided for @visitsDayLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get visitsDayLabel;
+
+  /// No description provided for @visitsTimeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get visitsTimeLabel;
+
+  /// No description provided for @visitsVisitorsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزوار'**
+  String get visitsVisitorsLabel;
+
+  /// No description provided for @visitsFeeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم الزيارة'**
+  String get visitsFeeLabel;
+
+  /// No description provided for @visitsFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجانية'**
+  String get visitsFree;
+
+  /// No description provided for @visitsTimeRiyadh.
+  ///
+  /// In ar, this message translates to:
+  /// **'{time} بتوقيت الرياض'**
+  String visitsTimeRiyadh(String time);
+
+  /// No description provided for @visitsVisitorCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{زائر واحد} =2{زائران} few{{count} زوار} many{{count} زائرًا} other{{count} زائر}}'**
+  String visitsVisitorCount(int count);
+
+  /// No description provided for @visitsInstructionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليمات الوصول'**
+  String get visitsInstructionsTitle;
+
+  /// No description provided for @visitsFreeCancelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإلغاء مجاني'**
+  String get visitsFreeCancelTitle;
+
+  /// No description provided for @visitsFreeCancelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك الإلغاء واسترداد الرسوم كاملة حتى {when}.'**
+  String visitsFreeCancelBody(String when);
+
+  /// No description provided for @visitsLateCancelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإلغاء بدون استرداد'**
+  String get visitsLateCancelTitle;
+
+  /// No description provided for @visitsLateCancelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقي أقل من 24 ساعة على الزيارة، فالإلغاء الآن لا يستردّ الرسوم.'**
+  String get visitsLateCancelBody;
+
+  /// No description provided for @visitsCancelAnyTimeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك إلغاء الزيارة قبل موعدها.'**
+  String get visitsCancelAnyTimeBody;
+
+  /// No description provided for @visitsCancelledTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء الحجز'**
+  String get visitsCancelledTitle;
+
+  /// No description provided for @visitsCancelledByVendorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألغت المزرعة الحجز'**
+  String get visitsCancelledByVendorTitle;
+
+  /// No description provided for @visitsRefundedCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُعيد مبلغ {amount} إلى بطاقتك.'**
+  String visitsRefundedCard(String amount);
+
+  /// No description provided for @visitsRefundedWallet.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُعيد مبلغ {amount} إلى محفظتك.'**
+  String visitsRefundedWallet(String amount);
+
+  /// No description provided for @visitsRefundPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُعاد مبلغ {amount} إلى بطاقتك خلال 3 أيام عمل.'**
+  String visitsRefundPending(String amount);
+
+  /// No description provided for @visitsNoRefund.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد استرداد لرسوم الزيارة.'**
+  String get visitsNoRefund;
+
+  /// No description provided for @visitsExpiredBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يكتمل الدفع خلال 15 دقيقة فانتهت مهلة الحجز. احجز من جديد.'**
+  String get visitsExpiredBody;
+
+  /// No description provided for @visitsPendingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل الدفع لتأكيد الحجز'**
+  String get visitsPendingTitle;
+
+  /// No description provided for @visitsPendingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاعد محجوزة لك حتى {time}.'**
+  String visitsPendingBody(String time);
+
+  /// No description provided for @visitsNoShowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم الحضور'**
+  String get visitsNoShowTitle;
+
+  /// No description provided for @visitsDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت الزيارة'**
+  String get visitsDoneTitle;
+
+  /// No description provided for @visitsCreditBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُخصم {amount} من ثمن الذبيحة التي حجزتها.'**
+  String visitsCreditBody(String amount);
+
+  /// No description provided for @visitsOpenMaps.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الموقع في الخرائط'**
+  String get visitsOpenMaps;
+
+  /// No description provided for @visitsCall.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال بالمزرعة'**
+  String get visitsCall;
+
+  /// No description provided for @visitsCallFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الاتصال.'**
+  String get visitsCallFailed;
+
+  /// No description provided for @visitsCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحجز'**
+  String get visitsCancel;
+
+  /// No description provided for @visitsPayNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'إكمال الدفع {price}'**
+  String visitsPayNow(String price);
+
+  /// No description provided for @visitsBookAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز من جديد'**
+  String get visitsBookAgain;
+
+  /// No description provided for @visitsCancelSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الزيارة؟'**
+  String get visitsCancelSheetTitle;
+
+  /// No description provided for @visitsCancelRefundCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنرجّع لك رسوم الزيارة {amount} كاملة على بطاقتك.'**
+  String visitsCancelRefundCard(String amount);
+
+  /// No description provided for @visitsCancelRefundWallet.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنرجّع لك رسوم الزيارة {amount} كاملة في محفظتك.'**
+  String visitsCancelRefundWallet(String amount);
+
+  /// No description provided for @visitsCancelNoRefund.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي أقل من 24 ساعة على الزيارة، فما بترجع لك رسوم الزيارة {amount}.'**
+  String visitsCancelNoRefund(String amount);
+
+  /// No description provided for @visitsCancelUnpaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنلغي الحجز وما بينخصم منك شي.'**
+  String get visitsCancelUnpaid;
+
+  /// No description provided for @visitsCancelFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنلغي حجزك والموعد بيصير متاح لغيرك.'**
+  String get visitsCancelFree;
+
+  /// No description provided for @visitsCancelConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه، ألغِ'**
+  String get visitsCancelConfirm;
+
+  /// No description provided for @visitsCancelKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get visitsCancelKeep;
+
+  /// No description provided for @visitsDetailError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الحجز'**
+  String get visitsDetailError;
+
+  /// No description provided for @visitsBooked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد زيارتك'**
+  String get visitsBooked;
+
+  /// No description provided for @visitsMineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زياراتي'**
+  String get visitsMineTitle;
+
+  /// No description provided for @visitsUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'القادمة'**
+  String get visitsUpcoming;
+
+  /// No description provided for @visitsPast.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابقة'**
+  String get visitsPast;
+
+  /// No description provided for @visitsUpcomingEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد زيارات قادمة'**
+  String get visitsUpcomingEmptyTitle;
+
+  /// No description provided for @visitsUpcomingEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز زيارة لمزرعة واختر ذبيحتك بنفسك.'**
+  String get visitsUpcomingEmptyBody;
+
+  /// No description provided for @visitsBookVisit.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز زيارة'**
+  String get visitsBookVisit;
+
+  /// No description provided for @visitsPastEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد زيارات سابقة'**
+  String get visitsPastEmptyTitle;
+
+  /// No description provided for @visitsPastEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زياراتك المنتهية والملغاة ستظهر هنا.'**
+  String get visitsPastEmptyBody;
+
+  /// No description provided for @visitsMineError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل زياراتك'**
+  String get visitsMineError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

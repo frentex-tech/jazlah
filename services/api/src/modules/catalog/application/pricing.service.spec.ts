@@ -252,6 +252,28 @@ describe('PricingService', () => {
       expect(gone.product).toBeNull();
     });
 
+    it('prices a switched-off product or size only with ignoreAvailability (#1061)', async () => {
+      const live = details('lamb', product);
+      const service = await quoting([], {
+        isAvailable: false,
+        sizes: live.sizes.map((size) => ({ ...size, isAvailable: false })),
+      });
+
+      const [refused] = await service.quoteLines([selection]);
+      const [priced, gone] = await service.quoteLines(
+        [selection, { ...selection, productId: 'gone' }],
+        { ignoreAvailability: true },
+      );
+
+      expect(refused.priced.errors).toEqual([
+        'PRODUCT_UNAVAILABLE',
+        'SIZE_UNAVAILABLE',
+      ]);
+      expect(priced.priced.errors).toEqual([]);
+      expect(priced.priced.unitPrice.halalas).toBe(10_800);
+      expect(gone.priced.errors).toEqual(['PRODUCT_UNAVAILABLE']);
+    });
+
     it('prices and names the chosen cook option: (size + extras + cook) x quantity', async () => {
       const service = await quoting([]);
 
