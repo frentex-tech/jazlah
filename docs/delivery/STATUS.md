@@ -61,6 +61,7 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **iOS 1.2.0 (6)** is in Apple review (WAITING_FOR_REVIEW).
 - **Visits API (#166):** the `visits` flag (#1039) and the contract `docs/contracts/v11-part5/visits.md` (#1044, with the manager's amendment) are merged. The module (slots, bookings with the optional fee, refunds, check-in, realtime, reminders) is in review. The migrations are `20261228000100_visits` and `20261228000500_visits_amendment`.
 - **Reserved animals API (#167):** the contract `docs/contracts/v11-part5/animals.md` (#1043) is merged. The PR adds registration from a visit, the deposit (card, mada, wallet) with its expiry and refunds, scheduling the slaughter order (deposit and visit-fee credit off the total, VAT on the whole sale), linking to an occasion request, and the order and occasion fields. Migration `20261228000200`, behind the `visits` flag.
+- **Visits app (#169 part A):** the farm list, booking (day, time, visitors, then the fee through the existing payment step or the wallet), «زياراتي», and the booking detail with the map, Directions (Apple Maps on iOS, Google Maps on Android), the call and cancel with the refund text. The `visit` reminder push opens the booking. Everything is hidden while `visits` is off. The parts built from patterns without a frame are listed in `docs/frontend/not-built-yet.md`.
 
 ### 2026-12-27 — Part 4 released to production (manager)
 

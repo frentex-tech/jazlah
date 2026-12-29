@@ -2305,6 +2305,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get walletKindCharityPayment => 'سهم الخير';
 
   @override
+  String get walletKindVisitPayment => 'دفع رسوم زيارة';
+
+  @override
+  String get walletKindVisitRefund => 'استرداد رسوم زيارة';
+
+  @override
   String get walletKindOther => 'حركة';
 
   @override
@@ -5144,4 +5150,347 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chatReportDone => 'تم';
+
+  @override
+  String get menuVisits => 'زياراتي';
+
+  @override
+  String get visitsServiceTitle => 'زيارات المزارع';
+
+  @override
+  String get visitsServiceSubtitle => 'احجز زيارة واختر ذبيحتك بنفسك';
+
+  @override
+  String get visitsVendorsTitle => 'زيارات المزارع';
+
+  @override
+  String get visitsVendorsEmptyTitle => 'لا توجد مزارع متاحة';
+
+  @override
+  String get visitsVendorsEmptyBody => 'لا تتوفر زيارات الآن، عد لاحقًا.';
+
+  @override
+  String get visitsVendorsError => 'تعذّر تحميل المزارع';
+
+  @override
+  String get visitsVerified => 'مزرعة معتمدة';
+
+  @override
+  String visitsRatingVerified(String rating) {
+    return '$rating · مزرعة معتمدة';
+  }
+
+  @override
+  String get visitsFeeFree => 'زيارة مجانية';
+
+  @override
+  String visitsFeeAmount(String price) {
+    return 'رسوم الزيارة $price';
+  }
+
+  @override
+  String get visitsBookTitle => 'حجز زيارة';
+
+  @override
+  String get visitsDay => 'يوم الزيارة';
+
+  @override
+  String get visitsTime => 'وقت الزيارة';
+
+  @override
+  String get visitsVisitors => 'عدد الزوار';
+
+  @override
+  String get visitsVisitorsDecrease => 'زائر أقل';
+
+  @override
+  String get visitsVisitorsIncrease => 'زائر إضافي';
+
+  @override
+  String get visitsFeeCreditBody => 'تُخصم من ثمن أي ذبيحة تحجزها خلال الزيارة.';
+
+  @override
+  String get visitsFeePaidOnBooking => 'تُدفع عند تأكيد الحجز.';
+
+  @override
+  String get visitsFreeTitle => 'الزيارة مجانية';
+
+  @override
+  String get visitsFreeBody => 'لا رسوم على هذه الزيارة.';
+
+  @override
+  String get visitsDayFullTitle => 'اكتملت مواعيد هذا اليوم';
+
+  @override
+  String get visitsDayClosedTitle => 'المزرعة مغلقة هذا اليوم';
+
+  @override
+  String get visitsPickOtherDay => 'اختر يومًا آخر من التقويم أعلاه.';
+
+  @override
+  String get visitsConfirm => 'تأكيد الحجز';
+
+  @override
+  String get visitsSlotsEmptyTitle => 'لا توجد مواعيد متاحة';
+
+  @override
+  String get visitsSlotsEmptyBody => 'لا تتوفر زيارات هذا الأسبوع، جرّب مزرعة أخرى.';
+
+  @override
+  String get visitsBrowseFarms => 'تصفّح المزارع';
+
+  @override
+  String get visitsSlotsError => 'تعذّر تحميل المواعيد';
+
+  @override
+  String get visitsErrorBody => 'تحقق من الاتصال ثم أعد المحاولة.';
+
+  @override
+  String get visitsPayTitle => 'طريقة دفع الرسوم';
+
+  @override
+  String visitsPay(String price) {
+    return 'ادفع $price';
+  }
+
+  @override
+  String get visitsErrSlotFull => 'الموعد اكتمل، اختر موعدًا آخر';
+
+  @override
+  String get visitsErrAlreadyBooked => 'عندك حجز في نفس الموعد';
+
+  @override
+  String get visitsErrSlotUnavailable => 'هذا الموعد لم يعد متاحًا، اختر موعدًا آخر';
+
+  @override
+  String visitsErrVisitorsLimit(int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: 'الحد الأقصى $max زائر للحجز',
+      many: 'الحد الأقصى $max زائرًا للحجز',
+      few: 'الحد الأقصى $max زوار للحجز',
+      two: 'الحد الأقصى زائران للحجز',
+      one: 'الحد الأقصى زائر واحد للحجز',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitsErrActionNotAllowed => 'لا يمكن تنفيذ هذا الإجراء على الحجز الآن';
+
+  @override
+  String get visitsDetailTitle => 'تفاصيل الحجز';
+
+  @override
+  String visitsNumber(String number) {
+    return 'حجز رقم $number';
+  }
+
+  @override
+  String get visitsStatusPendingPayment => 'بانتظار الدفع';
+
+  @override
+  String get visitsStatusBooked => 'مؤكد';
+
+  @override
+  String get visitsStatusCheckedIn => 'تم الحضور';
+
+  @override
+  String get visitsStatusCompleted => 'تمت الزيارة';
+
+  @override
+  String get visitsStatusCancelled => 'ملغي';
+
+  @override
+  String get visitsStatusNoShow => 'لم يحضر';
+
+  @override
+  String get visitsStatusExpired => 'انتهت مهلة الدفع';
+
+  @override
+  String get visitsStatusUnknown => 'غير معروف';
+
+  @override
+  String get visitsDayLabel => 'اليوم';
+
+  @override
+  String get visitsTimeLabel => 'الوقت';
+
+  @override
+  String get visitsVisitorsLabel => 'الزوار';
+
+  @override
+  String get visitsFeeLabel => 'رسوم الزيارة';
+
+  @override
+  String get visitsFree => 'مجانية';
+
+  @override
+  String visitsTimeRiyadh(String time) {
+    return '$time بتوقيت الرياض';
+  }
+
+  @override
+  String visitsVisitorCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زائر',
+      many: '$count زائرًا',
+      few: '$count زوار',
+      two: 'زائران',
+      one: 'زائر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitsInstructionsTitle => 'تعليمات الوصول';
+
+  @override
+  String get visitsFreeCancelTitle => 'الإلغاء مجاني';
+
+  @override
+  String visitsFreeCancelBody(String when) {
+    return 'يمكنك الإلغاء واسترداد الرسوم كاملة حتى $when.';
+  }
+
+  @override
+  String get visitsLateCancelTitle => 'الإلغاء بدون استرداد';
+
+  @override
+  String get visitsLateCancelBody => 'بقي أقل من 24 ساعة على الزيارة، فالإلغاء الآن لا يستردّ الرسوم.';
+
+  @override
+  String get visitsCancelAnyTimeBody => 'يمكنك إلغاء الزيارة قبل موعدها.';
+
+  @override
+  String get visitsCancelledTitle => 'تم إلغاء الحجز';
+
+  @override
+  String get visitsCancelledByVendorTitle => 'ألغت المزرعة الحجز';
+
+  @override
+  String visitsRefundedCard(String amount) {
+    return 'أُعيد مبلغ $amount إلى بطاقتك.';
+  }
+
+  @override
+  String visitsRefundedWallet(String amount) {
+    return 'أُعيد مبلغ $amount إلى محفظتك.';
+  }
+
+  @override
+  String visitsRefundPending(String amount) {
+    return 'سيُعاد مبلغ $amount إلى بطاقتك خلال 3 أيام عمل.';
+  }
+
+  @override
+  String get visitsNoRefund => 'لا يوجد استرداد لرسوم الزيارة.';
+
+  @override
+  String get visitsExpiredBody => 'لم يكتمل الدفع خلال 15 دقيقة فانتهت مهلة الحجز. احجز من جديد.';
+
+  @override
+  String get visitsPendingTitle => 'أكمل الدفع لتأكيد الحجز';
+
+  @override
+  String visitsPendingBody(String time) {
+    return 'المقاعد محجوزة لك حتى $time.';
+  }
+
+  @override
+  String get visitsNoShowTitle => 'لم يتم الحضور';
+
+  @override
+  String get visitsDoneTitle => 'تمت الزيارة';
+
+  @override
+  String visitsCreditBody(String amount) {
+    return 'تُخصم $amount من ثمن الذبيحة التي حجزتها.';
+  }
+
+  @override
+  String get visitsOpenMaps => 'فتح الموقع في الخرائط';
+
+  @override
+  String get visitsCall => 'اتصال بالمزرعة';
+
+  @override
+  String get visitsCallFailed => 'تعذّر فتح الاتصال.';
+
+  @override
+  String get visitsCancel => 'إلغاء الحجز';
+
+  @override
+  String visitsPayNow(String price) {
+    return 'إكمال الدفع $price';
+  }
+
+  @override
+  String get visitsBookAgain => 'احجز من جديد';
+
+  @override
+  String get visitsCancelSheetTitle => 'إلغاء الزيارة؟';
+
+  @override
+  String visitsCancelRefundCard(String amount) {
+    return 'بنرجّع لك رسوم الزيارة $amount كاملة على بطاقتك.';
+  }
+
+  @override
+  String visitsCancelRefundWallet(String amount) {
+    return 'بنرجّع لك رسوم الزيارة $amount كاملة في محفظتك.';
+  }
+
+  @override
+  String visitsCancelNoRefund(String amount) {
+    return 'باقي أقل من 24 ساعة على الزيارة، فما بترجع لك رسوم الزيارة $amount.';
+  }
+
+  @override
+  String get visitsCancelUnpaid => 'بنلغي الحجز وما بينخصم منك شي.';
+
+  @override
+  String get visitsCancelFree => 'بنلغي حجزك والموعد بيصير متاح لغيرك.';
+
+  @override
+  String get visitsCancelConfirm => 'إيه، ألغِ';
+
+  @override
+  String get visitsCancelKeep => 'تراجع';
+
+  @override
+  String get visitsDetailError => 'تعذّر تحميل الحجز';
+
+  @override
+  String get visitsBooked => 'تم تأكيد زيارتك';
+
+  @override
+  String get visitsMineTitle => 'زياراتي';
+
+  @override
+  String get visitsUpcoming => 'القادمة';
+
+  @override
+  String get visitsPast => 'السابقة';
+
+  @override
+  String get visitsUpcomingEmptyTitle => 'لا توجد زيارات قادمة';
+
+  @override
+  String get visitsUpcomingEmptyBody => 'احجز زيارة لمزرعة واختر ذبيحتك بنفسك.';
+
+  @override
+  String get visitsBookVisit => 'احجز زيارة';
+
+  @override
+  String get visitsPastEmptyTitle => 'لا توجد زيارات سابقة';
+
+  @override
+  String get visitsPastEmptyBody => 'زياراتك المنتهية والملغاة ستظهر هنا.';
+
+  @override
+  String get visitsMineError => 'تعذّر تحميل زياراتك';
 }

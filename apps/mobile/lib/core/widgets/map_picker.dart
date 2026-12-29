@@ -162,6 +162,8 @@ class _MapPickerState extends State<MapPicker> {
               repeat: ImageRepeat.repeat,
               alignment: Alignment(_shift(_pan.dx, c.maxWidth), _shift(_pan.dy, c.maxHeight)),
               excludeFromSemantics: true,
+              // A map that can't load leaves the sand (goldens load no photos).
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
           ),
         ),

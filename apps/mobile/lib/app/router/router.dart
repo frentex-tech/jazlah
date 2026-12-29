@@ -68,6 +68,11 @@ import 'package:jazlah/features/stories/presentation/stories_screen.dart';
 import 'package:jazlah/features/stories/presentation/story_post_screens.dart';
 import 'package:jazlah/features/stories/presentation/story_viewer_screen.dart';
 import 'package:jazlah/features/support/presentation/support_screen.dart';
+import 'package:jazlah/features/visits/presentation/my_visits_screen.dart';
+import 'package:jazlah/features/visits/presentation/visit_booking_screen.dart';
+import 'package:jazlah/features/visits/presentation/visit_detail_screen.dart';
+import 'package:jazlah/features/visits/presentation/visit_vendors_screen.dart';
+import 'package:jazlah/features/visits/presentation/visits_gate.dart';
 import 'package:jazlah/features/wallet/presentation/wallet_screen.dart';
 
 abstract final class Routes {
@@ -113,6 +118,11 @@ abstract final class Routes {
   static String chat(String id) => '$chats/$id';
   static String requestChats(String requestId) => Uri(path: chats, queryParameters: {'request': requestId}).toString();
   static const adha = '/services/adha';
+  // Farm visits (the `visits` flag, visits.md): the farms, a farm's booking, a booking, «زياراتي».
+  static const visits = '/services/visits';
+  static String visitBook(String vendorId) => '/services/visits/$vendorId';
+  static String visit(String id) => '/visits/$id';
+  static const myVisits = '/account/visits';
   static const adhaDays = '/services/adha/days';
 
   /// The day picker of [vendorId]'s Adha offers, of [productId] when known, for [quantity] carcasses.
@@ -285,6 +295,17 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
+      // A farm's booking and a booking (the `visits` flag): full screen, signed in only; flag off: home first.
+      GoRoute(
+        path: '/services/visits/:vendorId',
+        redirect: (_, state) => visitsSignedInOnly(ref, state),
+        builder: (_, state) => VisitsGate(child: VisitBookingScreen(vendorId: state.pathParameters['vendorId']!)),
+      ),
+      GoRoute(
+        path: '/visits/:id',
+        redirect: (_, state) => visitsSignedInOnly(ref, state),
+        builder: (_, state) => VisitsGate(child: VisitDetailScreen(id: state.pathParameters['id']!)),
+      ),
       // The feed's forms (the `feed` flag): full screen, signed in only (a guest goes to sign-in and comes back);
       // with the flag off, home first.
       GoRoute(
@@ -423,6 +444,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: Routes.myFeedRequests,
             builder: (_, _) => const FeedGate(child: MyBuyRequestsScreen()),
           ),
+          // The farms offering visits (the `visits` flag): with the tab bar, Services active. Guests browse.
+          GoRoute(
+            path: Routes.visits,
+            builder: (_, _) => const VisitsGate(child: VisitVendorsScreen()),
+          ),
+          GoRoute(
+            path: Routes.myVisits,
+            builder: (_, _) => const VisitsGate(child: MyVisitsScreen()),
+          ),
           GoRoute(
             path: Routes.chats,
             builder: (_, state) => ChatGate(
@@ -463,6 +493,10 @@ String? signedInOnly(Ref ref, GoRouterState state) => ref.read(sessionProvider) 
 /// the flags load, the sign-in rule alone; FeedGate then waits for them.
 String? feedSignedInOnly(Ref ref, GoRouterState state) =>
     ref.read(featureFlagsProvider).value?.contains(Feature.feed) == false ? Routes.home : signedInOnly(ref, state);
+
+/// [signedInOnly], with home first while `visits` is known off.
+String? visitsSignedInOnly(Ref ref, GoRouterState state) =>
+    ref.read(featureFlagsProvider).value?.contains(Feature.visits) == false ? Routes.home : signedInOnly(ref, state);
 
 /// Only in-app paths may be a redirect target (no `//host` or scheme).
 String? safeNext(String? from) => from != null && from.startsWith('/') && !from.startsWith('//') ? from : null;
