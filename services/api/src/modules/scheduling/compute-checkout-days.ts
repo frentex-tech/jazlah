@@ -21,7 +21,9 @@ const ORDINARY = { label: null, hijriDay: null, slots: null } as const;
  * - A closed day closes its scope: `both`, or only `delivery` or `pickup`: CLOSED.
  * - A day the vendor itself does not work (`isClosedByVendor`), delivery and pickup
  *   alike: VENDOR_CLOSED.
- * - A day the vendor has booked up to its limit (`ordersLimitOf`): FULL.
+ * - A day the vendor has booked up to its limit (`ordersLimitOf`), or without `carcasses`
+ *   whole carcasses left under its carcass limit (the day's own, else the daily one, as
+ *   `CapacityService.reserve`): FULL.
  * - An available day offers `window`.
  */
 export function computeCheckoutDays(rules: DayRules): CheckoutDay[] {
@@ -69,6 +71,9 @@ function isFull(rules: DayRules, date: CalendarDate): boolean {
   const booking = rules.bookings.get(date);
   return (
     (booking?.ordersBooked ?? 0) >=
-    ordersLimitOf(rules.vendorWeek, rules.defaultOrdersLimit, booking)
+      ordersLimitOf(rules.vendorWeek, rules.defaultOrdersLimit, booking) ||
+    (rules.carcasses > 0 &&
+      (booking?.carcassesBooked ?? 0) + rules.carcasses >
+        (booking?.carcassesLimit ?? rules.dailyCarcassesLimit))
   );
 }

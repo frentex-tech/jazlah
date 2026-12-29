@@ -53,6 +53,7 @@ export class PrismaVendorRepository implements VendorRepository {
             commercialRegistrationNumber: details.commercialRegistrationNumber,
             vatNumber: details.vatNumber,
             city: details.city,
+            contactEmail: details.contactEmail,
             ibanEncrypted: sealed.ibanEncrypted,
             ibanKeyId: sealed.ibanKeyId,
             ibanLast4: sealed.ibanLast4,

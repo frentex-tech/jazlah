@@ -1,4 +1,5 @@
 import type { Money } from '@common/money/money';
+import type { OccasionLinkedAnimal } from '../occasion-linked-animal.type';
 import type { OccasionOrderCancel } from '../occasion-order-cancel.type';
 import type { OccasionRequest } from '../occasion-request.type';
 
@@ -10,9 +11,14 @@ export interface OccasionOrderDesk {
    * Makes the request's order (`CreateOrderUseCase`): an `occasion` order of the platform
    * vendor, `pending_payment` with no payment window, for the event day and window, its
    * lines at the quoted unit prices plus the cook extra, the quote's delivery and services,
-   * so its total is the quote. Answers its id.
+   * so its total is the quote. With the request's linked animal (animals.md §4.4) the order
+   * also carries it, its deposit and its credit, netted from the total once. Answers its id.
    */
-  place(request: OccasionRequest, method: 'mada' | 'card'): Promise<string>;
+  place(
+    request: OccasionRequest,
+    method: 'mada' | 'card',
+    animal: OccasionLinkedAnimal | null,
+  ): Promise<string>;
 
   /** Sets the order's cash part (the balance in cash, `SetOrderCashPartUseCase`). */
   setCashPart(orderId: string, amount: Money): Promise<void>;

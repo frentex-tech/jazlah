@@ -10,7 +10,7 @@ import 'package:jazlah/features/adha/presentation/adha_providers.dart';
 import 'package:jazlah/features/adha/presentation/adha_selection.dart';
 import 'package:jazlah/features/adha/presentation/adha_widgets.dart';
 import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart' show adhaSlotFits, adhaSlotText, dayText;
+import 'package:jazlah/features/checkout/presentation/checkout_widgets.dart' show adhaSlotFits, adhaSlotText, dayText;
 import 'package:jazlah/l10n/app_localizations.dart';
 
 /// «يوم الذبح» (Figma 62-OCC-DES-1 "4. day picker" and "5. cut restrictions") for a vendor, and its product when

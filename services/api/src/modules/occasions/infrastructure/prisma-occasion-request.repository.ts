@@ -292,6 +292,17 @@ export class PrismaOccasionRequestRepository implements OccasionRequestRepositor
     return this.findOne({ id });
   }
 
+  async listNeedsQuoteIdsOf(userId: string): Promise<readonly string[]> {
+    const rows = await this.query(() =>
+      this.db.client.occasionRequest.findMany({
+        where: { userId, status: 'needs_quote' },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        select: { id: true },
+      }),
+    );
+    return rows.map(({ id }) => id);
+  }
+
   async listForReminder(eventDate: string): Promise<readonly string[]> {
     const rows = await this.query(() =>
       this.db.client.occasionRequest.findMany({

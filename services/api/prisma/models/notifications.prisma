@@ -40,6 +40,10 @@ model Notification {
   /// Null unless the notification opens the feed home (`feed` route). Always equals `userId`
   /// (check `notifications_feed_user_id_check`), so it needs no foreign key of its own.
   feedUserId              String?                @map("feed_user_id") @db.Uuid
+  /// Null unless the notification is about a visit booking (`visit` route).
+  visitBookingId          String?                @map("visit_booking_id") @db.Uuid
+  /// Null unless the notice is about a reserved animal (route `animal`).
+  reservedAnimalId        String?                @map("reserved_animal_id") @db.Uuid
   /// Null unless a feed buy request's notice comes from a seller's response that opened a
   /// conversation (#998); not a target, so outside `notifications_one_target_check`.
   conversationId          String?                @map("conversation_id") @db.Uuid
@@ -63,6 +67,8 @@ model Notification {
   @@index([feedBuyRequestId])
   @@index([feedSellerApplicationId])
   @@index([feedUserId])
+  @@index([visitBookingId])
+  @@index([reservedAnimalId])
   @@index([conversationId])
   @@map("notifications")
 }

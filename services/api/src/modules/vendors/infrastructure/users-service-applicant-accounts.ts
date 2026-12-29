@@ -10,4 +10,8 @@ export class UsersServiceApplicantAccounts implements ApplicantAccounts {
   async holdLive(userId: string): Promise<boolean> {
     return (await this.users.lockForShare(userId)) !== null;
   }
+
+  async phoneOf(userId: string): Promise<string | null> {
+    return (await this.users.findById(userId))?.phone ?? null;
+  }
 }

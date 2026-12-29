@@ -60,6 +60,7 @@ const HTTP_DEFAULTS = {
   DATABASE_ISOLATION_LEVEL: 'ReadCommitted',
   API_DOCS_ENABLED: undefined,
   CORS_ORIGINS: [],
+  DASHBOARD_PUBLIC_BASE_URL: 'https://dashboard.jazla-sa.com',
   TRUST_PROXY_HOPS: 0,
   QUEUE_WORKERS_ENABLED: true,
   REDIS_KEY_PREFIX: 'jazla',
@@ -1217,6 +1218,40 @@ describe('AUTH_OTP_DELIVERY configuration', () => {
     ).toContain(
       'AUTH_OTP_LENGTH: must be 6 when AUTH_OTP_DELIVERY is twilio_verify',
     );
+  });
+});
+
+describe('dashboard public origin', () => {
+  it.each([
+    'http://dashboard.example',
+    'https://user@dashboard.example',
+    'https://dashboard.example/',
+    'https://dashboard.example/en',
+    'https://dashboard.example?x=1',
+    'not a url',
+  ])('rejects %s', (DASHBOARD_PUBLIC_BASE_URL) => {
+    expect(() =>
+      validateEnv({ ...VALID, DASHBOARD_PUBLIC_BASE_URL }),
+    ).toThrow();
+  });
+
+  it('defaults to the production dashboard, also when empty', () => {
+    expect(validateEnv(VALID).DASHBOARD_PUBLIC_BASE_URL).toBe(
+      'https://dashboard.jazla-sa.com',
+    );
+    expect(
+      validateEnv({ ...VALID, DASHBOARD_PUBLIC_BASE_URL: '' })
+        .DASHBOARD_PUBLIC_BASE_URL,
+    ).toBe('https://dashboard.jazla-sa.com');
+  });
+
+  it('accepts an https origin with a port', () => {
+    expect(
+      validateEnv({
+        ...VALID,
+        DASHBOARD_PUBLIC_BASE_URL: 'https://dashboard.example:8443',
+      }).DASHBOARD_PUBLIC_BASE_URL,
+    ).toBe('https://dashboard.example:8443');
   });
 });
 

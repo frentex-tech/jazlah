@@ -4,6 +4,14 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import {
+  OCCASION_ANIMAL_RELEASE,
+  type OccasionAnimalRelease,
+} from '../domain/ports/occasion-animal-release.port';
+import {
+  OCCASION_LINKED_ANIMALS,
+  type OccasionLinkedAnimals,
+} from '../domain/ports/occasion-linked-animals.port';
+import {
   OCCASION_ACTOR_NAMES,
   type OccasionActorNames,
 } from '../domain/ports/occasion-actor-names.port';
@@ -56,6 +64,10 @@ export class GetMyOccasionUseCase {
     private readonly desk: Pick<OccasionOrderDesk, 'cancelUnpaid'>,
     @Inject(OCCASION_OPERATIONS)
     private readonly operations: OccasionOperationsSource,
+    @Inject(OCCASION_LINKED_ANIMALS)
+    private readonly linkedAnimals: OccasionLinkedAnimals,
+    @Inject(OCCASION_ANIMAL_RELEASE)
+    private readonly release: OccasionAnimalRelease,
   ) {}
 
   async execute(userId: string, id: string): Promise<OccasionView> {
@@ -67,6 +79,7 @@ export class GetMyOccasionUseCase {
       {
         pickupPoints: this.pickupPoints,
         names: this.names,
+        linkedAnimals: this.linkedAnimals,
         orders: this.orders,
         operations: this.operations,
       },
@@ -79,6 +92,7 @@ export class GetMyOccasionUseCase {
     return {
       requests: this.requests,
       notices: this.notices,
+      release: this.release,
       transactions: this.transactions,
       orders: this.orders,
       desk: this.desk,

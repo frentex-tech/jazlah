@@ -4,6 +4,10 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import {
+  OCCASION_LINKED_ANIMALS,
+  type OccasionLinkedAnimals,
+} from '../domain/ports/occasion-linked-animals.port';
+import {
   OCCASION_ACTOR_NAMES,
   type OccasionActorNames,
 } from '../domain/ports/occasion-actor-names.port';
@@ -39,6 +43,8 @@ export class RequestOccasionChangeUseCase {
     private readonly pickupPoints: OccasionPickupPoints,
     @Inject(OCCASION_ACTOR_NAMES) private readonly names: OccasionActorNames,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(OCCASION_LINKED_ANIMALS)
+    private readonly linkedAnimals: OccasionLinkedAnimals,
   ) {}
 
   async execute(
@@ -57,7 +63,11 @@ export class RequestOccasionChangeUseCase {
       return this.requests.save(request, [event]);
     });
     return loadOccasionView(
-      { pickupPoints: this.pickupPoints, names: this.names },
+      {
+        pickupPoints: this.pickupPoints,
+        names: this.names,
+        linkedAnimals: this.linkedAnimals,
+      },
       changed,
       this.clock.now(),
     );

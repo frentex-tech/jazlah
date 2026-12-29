@@ -1,3 +1,4 @@
+import { linkedAnimal } from '../domain/fakes/linked-animal.fake';
 import { Money } from '@common/money/money';
 import { adminOccasionTestKit } from './admin-occasion-test-kit.fake';
 import { ExpireOccasionQuotesUseCase } from './expire-occasion-quotes.use-case';
@@ -18,10 +19,13 @@ it('expires the quotes that ran out once, with one notification each, and leaves
     kit.desk,
     kit.bookings,
     kit.idempotency,
+    kit.linkedAnimals,
   );
   kit.clock.set(new Date('2027-01-06T09:00:00.000Z'));
+  kit.linkedAnimals.animals.set(due.id, linkedAnimal(50_000, 5_000));
   expect(await useCase.execute()).toBe(1);
   expect(await useCase.execute()).toBe(0);
+  expect(kit.linkedAnimals.released).toEqual([due.id]);
   const statusOf = async (id: string) =>
     (await kit.requests.findForAdmin(id))?.status;
   expect(await statusOf(due.id)).toBe('expired');
@@ -64,6 +68,7 @@ it('expires an accepted request whose order waits unpaid, cancelling the order, 
     kit.desk,
     kit.bookings,
     kit.idempotency,
+    kit.linkedAnimals,
   );
   kit.clock.set(new Date('2027-01-06T09:04:00.000Z'));
   expect(await useCase.execute()).toBe(0);
@@ -126,6 +131,7 @@ it('gives back once the carcasses of a request whose order was cancelled before 
     kit.desk,
     kit.bookings,
     replaying,
+    kit.linkedAnimals,
   );
   await useCase.execute();
   await useCase.execute();

@@ -7,6 +7,7 @@ import { FixedOccasionActorNames } from '../domain/fakes/fixed-occasion-actor-na
 import { FixedOccasionCustomers } from '../domain/fakes/fixed-occasion-customers.fake';
 import { FixedOccasionOperations } from '../domain/fakes/fixed-occasion-operations.fake';
 import { InMemoryOccasionDayBookings } from '../domain/fakes/in-memory-occasion-day-bookings.fake';
+import { InMemoryOccasionLinkedAnimals } from '../domain/fakes/in-memory-occasion-linked-animals.fake';
 import { InMemoryOccasionOrders } from '../domain/fakes/in-memory-occasion-orders.fake';
 import { FixedOccasionPickupPoints } from '../domain/fakes/fixed-occasion-pickup-points.fake';
 import { InMemoryOccasionRequests } from '../domain/fakes/in-memory-occasion-requests.fake';
@@ -36,6 +37,7 @@ export function adminOccasionTestKit() {
   const requests = new InMemoryOccasionRequests();
   const settings = new InMemoryOccasionSettings();
   const orders = new InMemoryOccasionOrders();
+  const linkedAnimals = new InMemoryOccasionLinkedAnimals();
   const line = (quantity: number): NewOccasionRequestLine => ({
     productId: 'product-1',
     sizeId: 'size-1',
@@ -102,6 +104,7 @@ export function adminOccasionTestKit() {
     }),
     pickupPoints: new FixedOccasionPickupPoints(),
     orders,
+    linkedAnimals,
     desk: new RecordedOccasionOrderDesk(orders),
     operations: new FixedOccasionOperations(),
     transactions: { run: <T>(work: () => Promise<T>) => work() },

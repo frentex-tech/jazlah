@@ -81,6 +81,7 @@ model User {
   resolvedComplaints   Complaint[]           @relation("ComplaintResolver")
   pointsTransactions   PointsTransaction[]
   charityContributions CharityContribution[]
+  visitBookings        VisitBooking[]
   ledgerEntriesCreated VendorLedgerEntry[]   @relation("VendorLedgerEntryCreator")
   payoutsPaid          VendorPayout[]        @relation("VendorPayoutPaidBy")
   adhaSeasonsUpdated   AdhaSeason[]          @relation("AdhaSeasonUpdater")
@@ -104,6 +105,8 @@ model User {
   feedReportsMade     FeedReport[]              @relation("FeedReporter")
   feedReportsReceived FeedReport[]              @relation("FeedReportedUser")
   feedModerationSteps FeedModerationActionLog[] @relation("FeedModerator")
+
+  reservedAnimals ReservedAnimal[]
 
   @@unique([phone], map: "users_phone_key")
   @@index([feedBannedBy])

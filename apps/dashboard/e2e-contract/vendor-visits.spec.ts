@@ -109,7 +109,7 @@ test('closing a day PUTs the date override; a store without visits enabled sees 
 test('register an animal: POST sends halalas and the ids; a taken tag shows on its field', async ({ page, api }) => {
   const product = { id: '5d000000-0000-4000-8000-000000000001', nameAr: 'نعيمي', nameEn: 'Naimi', sizes: [{ id: '5f000000-0000-4000-8000-000000000002', nameAr: 'ثني', nameEn: 'Thani' }] };
   const checkedIn = booking({ status: 'checked_in', checkedInAt: `${today}T13:05:00.000Z`, allowedActions: ['cancel'] });
-  api.on('get', '/v1/vendor/visits/{id}', 200, { ...checkedIn, animals: [] } as S['VendorVisitBookingResponseDto']);
+  api.on('get', '/v1/vendor/visits/{id}', 200, { ...checkedIn, animals: [] });
   api.on('get', '/v1/vendor/animals/products', 200, { items: [product] });
   api.on('post', '/v1/vendor/visits/{bookingId}/animals', 409, error('ANIMAL_TAG_TAKEN'));
   await page.goto(`/vendor/visits/${ID}/animal`);

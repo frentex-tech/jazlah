@@ -25,4 +25,8 @@ export type DayRules = Readonly<{
   vendorWeek: VendorWeek;
   /** The orders a vendor takes on a day without its own limit. */
   defaultOrdersLimit: number;
+  /** The whole carcasses the request needs on the day (`AvailableDaysRequest.carcasses`); 0 checks none. */
+  carcasses: number;
+  /** The carcasses a vendor takes on a day without the day's own limit: its own, else the default. */
+  dailyCarcassesLimit: number;
 }>;

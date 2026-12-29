@@ -1,3 +1,5 @@
+import { ErrorCode } from '@common/errors/error-code.enum';
+import { linkedAnimal } from '../domain/fakes/linked-animal.fake';
 import { OCCASION_KIT, occasionTestKit } from './occasion-test-kit.fake';
 import { PayOccasionUseCase } from './pay-occasion.use-case';
 import type { PayOccasionCommand } from './pay-occasion-command.type';
@@ -34,6 +36,7 @@ function setUp() {
     kit.transactions,
     idempotency,
     kit.clock,
+    kit.linkedAnimals,
   );
   const command = (
     requestId: string,
@@ -291,5 +294,35 @@ describe('PayOccasionUseCase', () => {
       code: 'PAYMENT_METHOD_NOT_AVAILABLE',
       details: { method: 'mada' },
     });
+  });
+});
+
+describe('PayOccasionUseCase with a linked animal (animals.md §4.4)', () => {
+  it('charges the deposit less the animal’s deposit and credit, and the order carries the animal', async () => {
+    const { useCase, seed, command, payments, desk, linkedAnimals } = setUp();
+    const request = await seed({ status: 'accepted' });
+    linkedAnimals.animals.set(request.id, linkedAnimal(50_000, 5_000));
+    await useCase.execute(command(request.id));
+    expect(payments.started[0]?.amount.halalas).toBe(90_750 - 55_000);
+    expect(desk.placed[0]).toMatchObject({ animalId: 'animal-1' });
+  });
+
+  it('charges the full price less the prepaid amount', async () => {
+    const { useCase, seed, command, payments, linkedAnimals } = setUp();
+    const request = await seed({ status: 'accepted' });
+    linkedAnimals.animals.set(request.id, linkedAnimal(50_000, 5_000));
+    await useCase.execute(command(request.id, { part: 'full' }));
+    expect(payments.started[0]?.amount.halalas).toBe(302_500 - 55_000);
+  });
+
+  it('refuses a deposit the animal already covers', async () => {
+    const { useCase, seed, command, payments, linkedAnimals } = setUp();
+    const request = await seed({ status: 'accepted' });
+    linkedAnimals.animals.set(request.id, linkedAnimal(90_000, 750));
+    await expect(useCase.execute(command(request.id))).rejects.toMatchObject({
+      code: ErrorCode.OCCASION_ACTION_NOT_ALLOWED,
+      details: { action: 'pay_deposit' },
+    });
+    expect(payments.started).toEqual([]);
   });
 });

@@ -35,6 +35,9 @@ export interface OccasionRequestRepository {
     events: readonly NewOccasionRequestEvent[],
   ): Promise<OccasionRequest>;
 
+  /** The ids of one customer's `needs_quote` requests (the ones an animal may link to, animals.md §4.4), oldest first. */
+  listNeedsQuoteIdsOf(userId: string): Promise<readonly string[]>;
+
   /** One customer's, newest first. */
   listForCustomer(
     userId: string,

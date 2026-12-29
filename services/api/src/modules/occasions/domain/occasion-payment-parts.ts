@@ -9,7 +9,7 @@ import type { OccasionRequest } from './occasion-request.type';
 import type { OccasionTimelineKind } from './occasion-timeline-kind.type';
 import { occasionRuleFor } from './occasion-request.state-machine';
 import { refundedPerPayment } from './refunded-per-payment';
-import { splitOccasionDeposit } from './split-occasion-deposit';
+import { occasionDueAmounts } from './occasion-due-amounts';
 
 type Kind = OccasionPaymentPart['part'];
 
@@ -29,18 +29,22 @@ const PAID_KIND: Readonly<Record<Kind, OccasionTimelineKind>> = {
  * `refunded` when its only capture came late (refunded whole to its card, §6.1), `void`
  * when the request was cancelled before it was paid, whatever its method (nothing is due),
  * else `locked`. `paidAt` is the capture's timeline row (the cash's: `fulfilled`); the
- * balance `opensAt` the deposit's capture.
+ * balance `opensAt` the deposit's capture. With `prepaid` (a linked animal's deposit and
+ * credit, animals.md §4.4) each part's amount is what is still paid of it (deposit first,
+ * then balance; `full` is the quote less `prepaid`).
  */
 export function occasionPaymentParts(
   request: OccasionRequest,
   order: OccasionOrderState | null,
   now: Date,
   attemptWindowMs: number,
+  prepaid: Money = Money.zero(),
 ): OccasionPaymentPart[] {
   if (request.quoted === null || request.depositPct === null) return [];
-  const { deposit, balance } = splitOccasionDeposit(
+  const { depositDue: deposit, balanceDue: balance } = occasionDueAmounts(
     request.quoted,
     request.depositPct,
+    prepaid,
   );
   const payments = order?.payments ?? [];
   const refunded =
@@ -111,11 +115,12 @@ export function occasionPaymentParts(
     return lateRefund ?? { ...base, status: 'locked' };
   };
   if (captured('full') !== undefined)
-    return [part('full', request.quoted, false)];
+    return [part('full', request.quoted.subtract(prepaid), false)];
   const first = part(
     'deposit',
     deposit,
-    occasionRuleFor(request, 'pay_deposit', 'customer', now) !== null,
+    deposit.halalas > 0 &&
+      occasionRuleFor(request, 'pay_deposit', 'customer', now) !== null,
   );
   if (balance.halalas === 0) return [first];
   return [

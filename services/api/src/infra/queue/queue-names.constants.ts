@@ -35,6 +35,20 @@ export const QUEUE_NAMES = {
   campaigns: 'campaigns',
   /** Asks for a rating 2 hours after an order is received (ratings module). */
   ratingRequests: 'rating-requests',
+  /** Expires unpaid reserved-animal deposits, sends their due-soon notices and their provider refunds (visits module). */
+  visitsAnimalDepositExpiry: 'visits-animal-deposit-expiry',
+  /** Follows reserved animals' schedule orders: back to `deposit_paid` on a cancel before slaughter, `slaughtered` after (visits module). */
+  visitsAnimalOrderEvents: 'visits-animal-order-events',
   /** Pushes a new chat message to a recipient with no open socket (chat module). */
   chatPush: 'chat-push',
+  /** Expires visit bookings whose fee was not paid in time (visits module). */
+  visitPaymentExpiry: 'visit-payment-expiry',
+  /** Sends the 24 h and 2 h visit reminders (visits module). */
+  visitReminders: 'visit-reminders',
+  /** Completes checked-in visits and marks missed ones no-show (visits module). */
+  visitCompletion: 'visit-completion',
+  /** Sends visit fee card refunds waiting for the provider (visits module). */
+  visitRefunds: 'visit-refunds',
+  /** Relays vendor application messages from the outbox and sends their emails and SMS (vendors module). */
+  vendorApplicationMessages: 'vendor-application-messages',
 } as const satisfies Readonly<Record<string, string>>;

@@ -16,7 +16,7 @@ import 'package:jazlah/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jazlah/features/checkout/data/order_repository.dart';
 import 'package:jazlah/features/checkout/domain/fulfilment.dart';
 import 'package:jazlah/features/checkout/domain/order.dart';
-import 'package:jazlah/features/checkout/presentation/checkout_screen.dart';
+import 'package:jazlah/features/checkout/presentation/checkout_widgets.dart';
 import 'package:jazlah/features/checkout/presentation/review_screen.dart';
 import 'package:jazlah/features/payment/data/payment_gateway.dart';
 import 'package:jazlah/features/payment/data/payment_repository.dart';

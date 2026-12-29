@@ -7,6 +7,14 @@ import { TransactionRunner } from '@infra/database/transaction-runner';
 import { formatOccasionNumber } from '../domain/format-occasion-number';
 import { OCCASION_AUDIT_ACTIONS } from '../domain/occasion-audit-actions.constants';
 import {
+  OCCASION_ANIMAL_RELEASE,
+  type OccasionAnimalRelease,
+} from '../domain/ports/occasion-animal-release.port';
+import {
+  OCCASION_LINKED_ANIMALS,
+  type OccasionLinkedAnimals,
+} from '../domain/ports/occasion-linked-animals.port';
+import {
   OCCASION_ACTOR_NAMES,
   type OccasionActorNames,
 } from '../domain/ports/occasion-actor-names.port';
@@ -75,6 +83,10 @@ export class RejectOccasionUseCase {
     private readonly desk: Pick<OccasionOrderDesk, 'cancelUnpaid'>,
     @Inject(OCCASION_OPERATIONS)
     private readonly operations: OccasionOperationsSource,
+    @Inject(OCCASION_LINKED_ANIMALS)
+    private readonly linkedAnimals: OccasionLinkedAnimals,
+    @Inject(OCCASION_ANIMAL_RELEASE)
+    private readonly release: OccasionAnimalRelease,
   ) {}
 
   async execute(
@@ -103,6 +115,7 @@ export class RejectOccasionUseCase {
       if (order?.status === 'pending_payment')
         await this.desk.cancelUnpaid(order.id);
       const stored = await this.requests.save(request, [event]);
+      await this.release.release(stored.id);
       const number = formatOccasionNumber(stored.number);
       await this.notices.rejected(stored, reason);
       await this.audit.write({
@@ -119,6 +132,7 @@ export class RejectOccasionUseCase {
       {
         pickupPoints: this.pickupPoints,
         names: this.names,
+        linkedAnimals: this.linkedAnimals,
         customers: this.customers,
         orders: this.orders,
         operations: this.operations,

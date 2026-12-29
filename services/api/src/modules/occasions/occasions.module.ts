@@ -39,6 +39,8 @@ import { GetMyOccasionUseCase } from './application/get-my-occasion.use-case';
 import { GetOccasionAvailabilityUseCase } from './application/get-occasion-availability.use-case';
 import { GetOccasionSettingsUseCase } from './application/get-occasion-settings.use-case';
 import { ListAdminOccasionsUseCase } from './application/list-admin-occasions.use-case';
+import { ListLinkableOccasionRequestsUseCase } from './application/list-linkable-occasion-requests.use-case';
+import { LockOccasionRequestForLinkUseCase } from './application/lock-occasion-request-for-link.use-case';
 import { ListMyOccasionsUseCase } from './application/list-my-occasions.use-case';
 import { ListOccasionProductsUseCase } from './application/list-occasion-products.use-case';
 import { ListOccasionTypesUseCase } from './application/list-occasion-types.use-case';
@@ -103,7 +105,9 @@ import { OccasionsScheduler } from './occasions.scheduler';
  * the `occasion-order-events` queue. Global so the payments webhook (orders) reaches
  * `OCCASION_PAYMENT_STATUS` and `OCCASION_REQUEST_LOCK`, and an order answer reaches
  * `ORDER_OCCASION_WINDOWS` (a pickup occasion order's window), without importing this
- * module, as charity does.
+ * module, as charity does. A request's linked animal is read and released through
+ * `OCCASION_LINKED_ANIMALS` and `OCCASION_ANIMAL_RELEASE`, provided by the visits module
+ * (global), which imports this one.
  */
 @Global()
 @Module({
@@ -149,6 +153,8 @@ import { OccasionsScheduler } from './occasions.scheduler';
     GetOccasionSettingsUseCase,
     UpdateOccasionSettingsUseCase,
     ReadOrderOccasionTypeNamesUseCase,
+    ListLinkableOccasionRequestsUseCase,
+    LockOccasionRequestForLinkUseCase,
     ExpireOccasionQuotesUseCase,
     PayOccasionUseCase,
     ChooseOccasionCodBalanceUseCase,
@@ -215,6 +221,9 @@ import { OccasionsScheduler } from './occasions.scheduler';
     OCCASION_REQUEST_LOCK,
     ORDER_OCCASION_WINDOWS,
     ReadOrderOccasionTypeNamesUseCase,
+    // Visits links an animal to a request (animals.md §4.4).
+    ListLinkableOccasionRequestsUseCase,
+    LockOccasionRequestForLinkUseCase,
   ],
 })
 export class OccasionsModule {}

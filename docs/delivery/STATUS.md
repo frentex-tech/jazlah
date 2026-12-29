@@ -59,6 +59,8 @@ Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-
 - **Part 5:** farm visits, reserved animals and vendor application emails. The issues are #165 (epic), #166, #167, #168, #169, #170 and #252. The playbook (#1036) has the tracks, the owner's decisions, the migration timestamps `20261228000100`–`0400` and the Definition of Done.
 - **`current`** in `docs/delivery/v11-parts.json` is now "5".
 - **iOS 1.2.0 (6)** is in Apple review (WAITING_FOR_REVIEW).
+- **Visits API (#166):** the `visits` flag (#1039) and the contract `docs/contracts/v11-part5/visits.md` (#1044, with the manager's amendment) are merged. The module (slots, bookings with the optional fee, refunds, check-in, realtime, reminders) is in review. The migrations are `20261228000100_visits` and `20261228000500_visits_amendment`.
+- **Reserved animals API (#167):** the contract `docs/contracts/v11-part5/animals.md` (#1043) is merged. The PR adds registration from a visit, the deposit (card, mada, wallet) with its expiry and refunds, scheduling the slaughter order (deposit and visit-fee credit off the total, VAT on the whole sale), linking to an occasion request, and the order and occasion fields. Migration `20261228000200`, behind the `visits` flag.
 
 ### 2026-12-27 — Part 4 released to production (manager)
 

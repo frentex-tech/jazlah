@@ -482,6 +482,42 @@ enum ErrorCode {
       @JsonValue(r'CONVERSATION_READ_ONLY')
       CONVERSATION_READ_ONLY(r'CONVERSATION_READ_ONLY'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'SLOT_FULL')
+      SLOT_FULL(r'SLOT_FULL'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'VISIT_SLOT_NOT_AVAILABLE')
+      VISIT_SLOT_NOT_AVAILABLE(r'VISIT_SLOT_NOT_AVAILABLE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'VISIT_VISITORS_LIMIT')
+      VISIT_VISITORS_LIMIT(r'VISIT_VISITORS_LIMIT'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'VISIT_ALREADY_BOOKED')
+      VISIT_ALREADY_BOOKED(r'VISIT_ALREADY_BOOKED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'VISIT_ACTION_NOT_ALLOWED')
+      VISIT_ACTION_NOT_ALLOWED(r'VISIT_ACTION_NOT_ALLOWED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'VISITS_NOT_ENABLED')
+      VISITS_NOT_ENABLED(r'VISITS_NOT_ENABLED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ANIMAL_STATUS_CONFLICT')
+      ANIMAL_STATUS_CONFLICT(r'ANIMAL_STATUS_CONFLICT'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ANIMAL_DEPOSIT_TOO_HIGH')
+      ANIMAL_DEPOSIT_TOO_HIGH(r'ANIMAL_DEPOSIT_TOO_HIGH'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ANIMAL_DEPOSIT_EXPIRED')
+      ANIMAL_DEPOSIT_EXPIRED(r'ANIMAL_DEPOSIT_EXPIRED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ANIMAL_TAG_TAKEN')
+      ANIMAL_TAG_TAKEN(r'ANIMAL_TAG_TAKEN'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ANIMAL_NOT_LINKABLE')
+      ANIMAL_NOT_LINKABLE(r'ANIMAL_NOT_LINKABLE'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'OCCASION_QUOTE_ANIMAL_MISSING')
+      OCCASION_QUOTE_ANIMAL_MISSING(r'OCCASION_QUOTE_ANIMAL_MISSING'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 

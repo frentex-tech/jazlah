@@ -167,6 +167,24 @@ AdminOccasionResponseDto _$AdminOccasionResponseDtoFromJson(
       'balanceHalalas',
       (v) => (v as num?)?.toInt(),
     ),
+    linkedAnimal: $checkedConvert(
+      'linkedAnimal',
+      (v) => v == null
+          ? null
+          : OccasionLinkedAnimalResponseDto.fromJson(v as Map<String, dynamic>),
+    ),
+    prepaidHalalas: $checkedConvert(
+      'prepaidHalalas',
+      (v) => (v as num?)?.toInt(),
+    ),
+    depositDueHalalas: $checkedConvert(
+      'depositDueHalalas',
+      (v) => (v as num?)?.toInt(),
+    ),
+    balanceDueHalalas: $checkedConvert(
+      'balanceDueHalalas',
+      (v) => (v as num?)?.toInt(),
+    ),
     balanceOpensAt: $checkedConvert(
       'balanceOpensAt',
       (v) => v == null ? null : DateTime.parse(v as String),
@@ -286,6 +304,10 @@ Map<String, dynamic> _$AdminOccasionResponseDtoToJson(
   'depositPct': instance.depositPct,
   'depositHalalas': instance.depositHalalas,
   'balanceHalalas': instance.balanceHalalas,
+  'linkedAnimal': ?instance.linkedAnimal?.toJson(),
+  'prepaidHalalas': ?instance.prepaidHalalas,
+  'depositDueHalalas': ?instance.depositDueHalalas,
+  'balanceDueHalalas': ?instance.balanceDueHalalas,
   'balanceOpensAt': instance.balanceOpensAt?.toIso8601String(),
   'balanceDueAt': instance.balanceDueAt?.toIso8601String(),
   'balanceMethod': _$OccasionBalanceMethodEnumMap[instance.balanceMethod],

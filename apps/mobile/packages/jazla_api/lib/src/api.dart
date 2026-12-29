@@ -39,9 +39,11 @@ import 'package:jazla_api/src/api/admin_stories_api.dart';
 import 'package:jazla_api/src/api/admin_vendor_applications_api.dart';
 import 'package:jazla_api/src/api/admin_vendor_capacity_api.dart';
 import 'package:jazla_api/src/api/admin_vendors_api.dart';
+import 'package:jazla_api/src/api/admin_visits_api.dart';
 import 'package:jazla_api/src/api/admin_wallets_api.dart';
 import 'package:jazla_api/src/api/customer_account_api.dart';
 import 'package:jazla_api/src/api/customer_addresses_api.dart';
+import 'package:jazla_api/src/api/customer_animals_api.dart';
 import 'package:jazla_api/src/api/customer_cart_api.dart';
 import 'package:jazla_api/src/api/customer_charity_api.dart';
 import 'package:jazla_api/src/api/customer_chat_api.dart';
@@ -60,6 +62,7 @@ import 'package:jazla_api/src/api/customer_reports_api.dart';
 import 'package:jazla_api/src/api/customer_scheduling_api.dart';
 import 'package:jazla_api/src/api/customer_stories_api.dart';
 import 'package:jazla_api/src/api/customer_vendor_applications_api.dart';
+import 'package:jazla_api/src/api/customer_visits_api.dart';
 import 'package:jazla_api/src/api/customer_wallet_api.dart';
 import 'package:jazla_api/src/api/health_api.dart';
 import 'package:jazla_api/src/api/kitchen_account_api.dart';
@@ -76,7 +79,9 @@ import 'package:jazla_api/src/api/public_reviews_api.dart';
 import 'package:jazla_api/src/api/public_settings_api.dart';
 import 'package:jazla_api/src/api/public_stories_api.dart';
 import 'package:jazla_api/src/api/public_vendors_api.dart';
+import 'package:jazla_api/src/api/public_visits_api.dart';
 import 'package:jazla_api/src/api/vendor_account_api.dart';
+import 'package:jazla_api/src/api/vendor_animals_api.dart';
 import 'package:jazla_api/src/api/vendor_catalog_lists_api.dart';
 import 'package:jazla_api/src/api/vendor_dashboard_api.dart';
 import 'package:jazla_api/src/api/vendor_delivery_api.dart';
@@ -87,6 +92,7 @@ import 'package:jazla_api/src/api/vendor_products_api.dart';
 import 'package:jazla_api/src/api/vendor_profile_api.dart';
 import 'package:jazla_api/src/api/vendor_schedule_api.dart';
 import 'package:jazla_api/src/api/vendor_stories_api.dart';
+import 'package:jazla_api/src/api/vendor_visits_api.dart';
 import 'package:jazla_api/src/api/webhooks_payments_api.dart';
 
 class JazlaApi {
@@ -332,6 +338,12 @@ class JazlaApi {
     return AdminVendorsApi(dio);
   }
 
+  /// Get AdminVisitsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminVisitsApi getAdminVisitsApi() {
+    return AdminVisitsApi(dio);
+  }
+
   /// Get AdminWalletsApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   AdminWalletsApi getAdminWalletsApi() {
@@ -348,6 +360,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   CustomerAddressesApi getCustomerAddressesApi() {
     return CustomerAddressesApi(dio);
+  }
+
+  /// Get CustomerAnimalsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CustomerAnimalsApi getCustomerAnimalsApi() {
+    return CustomerAnimalsApi(dio);
   }
 
   /// Get CustomerCartApi instance, base route and serializer can be overridden by a given but be careful,
@@ -458,6 +476,12 @@ class JazlaApi {
     return CustomerVendorApplicationsApi(dio);
   }
 
+  /// Get CustomerVisitsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CustomerVisitsApi getCustomerVisitsApi() {
+    return CustomerVisitsApi(dio);
+  }
+
   /// Get CustomerWalletApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   CustomerWalletApi getCustomerWalletApi() {
@@ -554,10 +578,22 @@ class JazlaApi {
     return PublicVendorsApi(dio);
   }
 
+  /// Get PublicVisitsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  PublicVisitsApi getPublicVisitsApi() {
+    return PublicVisitsApi(dio);
+  }
+
   /// Get VendorAccountApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   VendorAccountApi getVendorAccountApi() {
     return VendorAccountApi(dio);
+  }
+
+  /// Get VendorAnimalsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  VendorAnimalsApi getVendorAnimalsApi() {
+    return VendorAnimalsApi(dio);
   }
 
   /// Get VendorCatalogListsApi instance, base route and serializer can be overridden by a given but be careful,
@@ -618,6 +654,12 @@ class JazlaApi {
   /// by doing that all interceptors will not be executed
   VendorStoriesApi getVendorStoriesApi() {
     return VendorStoriesApi(dio);
+  }
+
+  /// Get VendorVisitsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  VendorVisitsApi getVendorVisitsApi() {
+    return VendorVisitsApi(dio);
   }
 
   /// Get WebhooksPaymentsApi instance, base route and serializer can be overridden by a given but be careful,

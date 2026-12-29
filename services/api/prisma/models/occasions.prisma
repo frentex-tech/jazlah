@@ -146,6 +146,8 @@ model OccasionRequest {
   lines              OccasionRequestLine[]
   events             OccasionRequestEvent[]
 
+  reservedAnimals ReservedAnimal[]
+
   @@unique([number], map: "occasion_requests_number_key")
   @@unique([orderId], map: "occasion_requests_order_id_key")
   @@index([status, createdAt(sort: Desc), id(sort: Desc)])

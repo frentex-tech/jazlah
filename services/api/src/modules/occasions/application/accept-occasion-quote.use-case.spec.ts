@@ -10,6 +10,8 @@ function setUp() {
     kit.pickupPoints,
     kit.names,
     kit.clock,
+    kit.linkedAnimals,
+    kit.linkedAnimals,
   );
   return { ...kit, useCase };
 }

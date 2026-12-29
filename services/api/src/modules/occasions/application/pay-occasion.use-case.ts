@@ -9,6 +9,10 @@ import { PAYMENT_ATTEMPT_WINDOW_MS } from '@modules/orders';
 import { countOccasionCarcasses } from '../domain/count-occasion-carcasses';
 import { assertOccasionAction } from '../domain/occasion-request.state-machine';
 import {
+  OCCASION_LINKED_ANIMALS,
+  type OccasionLinkedAnimals,
+} from '../domain/ports/occasion-linked-animals.port';
+import {
   OCCASION_ACTOR_NAMES,
   type OccasionActorNames,
 } from '../domain/ports/occasion-actor-names.port';
@@ -44,7 +48,8 @@ import {
   OCCASION_SETTINGS,
   type OccasionSettingsRepository,
 } from '../domain/ports/occasion-settings.repository.port';
-import { splitOccasionDeposit } from '../domain/split-occasion-deposit';
+import { occasionDueAmounts } from '../domain/occasion-due-amounts';
+import { occasionPrepaid } from '../domain/occasion-prepaid';
 import { clearOccasionAttempts } from './clear-occasion-attempts';
 import { loadOccasionView } from './load-occasion-view';
 import { lockRequestAndOrder } from './lock-request-and-order';
@@ -88,7 +93,10 @@ const ACTION = {
  *   `orders_occasion_request_id_key`).
  * - The first payment holds the carcasses on the event day (DAY_FULL, nothing charged), then
  *   makes the order (`OccasionOrderDesk.place`) and links it; a later one reuses the order.
- * - The payment is the part's amount (`splitOccasionDeposit`).
+ * - The payment is what is still due of the part (`occasionDueAmounts`): a linked animal's
+ *   deposit and credit come off the deposit first, then the balance, and `full` is the
+ *   quote less them (animals.md §4.4). A part with nothing due is
+ *   OCCASION_ACTION_NOT_ALLOWED (no deposit step: the first payment is `full`).
  *
  * After the commit the provider's page is opened as charity does: asked of the provider
  * by our payment id, then kept on the payment under the order's, the request's and the
@@ -120,6 +128,8 @@ export class PayOccasionUseCase {
     @Inject(IdempotencyRunner)
     private readonly idempotency: Pick<IdempotencyRunner, 'stored' | 'runOnce'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(OCCASION_LINKED_ANIMALS)
+    private readonly linkedAnimals: OccasionLinkedAnimals,
   ) {}
 
   async execute(command: PayOccasionCommand): Promise<OccasionPaymentView> {
@@ -166,6 +176,7 @@ export class PayOccasionUseCase {
       {
         pickupPoints: this.pickupPoints,
         names: this.names,
+        linkedAnimals: this.linkedAnimals,
         orders: this.orders,
         operations: this.operations,
       },
@@ -260,7 +271,20 @@ export class PayOccasionUseCase {
     }
     if (locked.quoted === null || locked.depositPct === null)
       throw new RangeError('A payable request is quoted');
-    const split = splitOccasionDeposit(locked.quoted, locked.depositPct);
+    // Read under the request's lock: linking and releasing take it too.
+    const animal = await this.linkedAnimals.findForRequest(locked.id);
+    const prepaid = occasionPrepaid(animal);
+    const due = occasionDueAmounts(locked.quoted, locked.depositPct, prepaid);
+    const amount =
+      command.part === 'deposit'
+        ? due.depositDue
+        : command.part === 'balance'
+          ? due.balanceDue
+          : locked.quoted.subtract(prepaid);
+    if (amount.halalas <= 0)
+      throw new AppError(ErrorCode.OCCASION_ACTION_NOT_ALLOWED, {
+        details: { status: locked.status, action },
+      });
     let orderId = locked.orderId;
     if (orderId === null) {
       const { carcassesPerDay } = await this.settings.get();
@@ -270,19 +294,14 @@ export class PayOccasionUseCase {
         carcassesPerDay,
       );
       if (!held) throw new AppError(ErrorCode.DAY_FULL);
-      orderId = await this.desk.place(locked, command.method);
+      orderId = await this.desk.place(locked, command.method, animal);
       await this.requests.save({ ...locked, orderId, updatedAt: now }, []);
     }
     const payment = await this.payments.start({
       orderId,
       part: command.part,
       method: command.method,
-      amount:
-        command.part === 'deposit'
-          ? split.deposit
-          : command.part === 'balance'
-            ? split.balance
-            : locked.quoted,
+      amount,
       webLocale: command.channel === 'web' ? command.locale : null,
       createdAt: now,
       idempotencyKey: command.idempotencyKey,

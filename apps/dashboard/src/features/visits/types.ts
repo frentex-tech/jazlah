@@ -5,10 +5,7 @@ export type Weekday = Schemas['VisitWeekdayOverrideResponseDto']['weekday'];
 export type VisitStatus = Schemas['VisitBookingStatus'];
 export type VendorVisitAction = Schemas['VisitBookingVendorAction'];
 export type AnimalStatus = Schemas['ReservedAnimalStatus'];
-// shortcut: animals.md §4.5 adds `animals` to the booking detail, but #167's OpenAPI can't extend #166's DTO before both
-// merge; drop the intersection when develop's openapi.json has it.
-type BookingAnimal = { id: string; number: string; status: AnimalStatus; tagNumber: string; agreedPriceHalalas: number };
-export type VisitBooking = Schemas['VendorVisitBookingResponseDto'] & { animals?: BookingAnimal[] };
+export type VisitBooking = Schemas['VendorVisitBookingResponseDto'];
 export type Calendar = Schemas['VendorVisitCalendarResponseDto'];
 export type CalendarDay = Schemas['VisitCalendarDayResponseDto'];
 export type Slot = Schemas['VisitSlotDto'];

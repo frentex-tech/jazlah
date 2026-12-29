@@ -18,7 +18,8 @@ export interface VendorRepository {
   /**
    * Creates the vendor of an approved application: its details and its encrypted IBAN,
    * copied from the application's row (the ciphertext never leaves the database layer),
-   * and its first commission.
+   * and its first commission. The application's contact email, when given, becomes the
+   * vendor's contact email.
    */
   createFromApplication(
     application: VendorApplication,

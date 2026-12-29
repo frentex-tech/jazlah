@@ -11,6 +11,12 @@ const NONE = {
   feedUserId: null,
 };
 describe('notificationTargetOf', () => {
+  it('opens the visit booking when the notification is about one', () => {
+    expect(
+      notificationTargetOf({ ...NONE, visitBookingId: 'booking-1' }),
+    ).toEqual({ route: 'visit', id: 'booking-1' });
+  });
+
   it('opens the order when the notification is about one', () => {
     expect(notificationTargetOf({ ...NONE, orderId: 'order-1' })).toEqual({
       route: 'order',
@@ -41,6 +47,9 @@ describe('notificationTargetOf', () => {
       route: 'feed',
       id: 'user-1',
     });
+    expect(
+      notificationTargetOf({ ...NONE, reservedAnimalId: 'animal-1' }),
+    ).toEqual({ route: 'animal', id: 'animal-1' });
   });
   it('adds the conversation only to a buy request target, and only when set (#998)', () => {
     expect(
