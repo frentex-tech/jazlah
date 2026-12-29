@@ -504,13 +504,14 @@ class FeedPage<T> extends CatalogPage<T> {
 /// The answer of «أرسل عرضك» (respond): the conversation chat opens.
 @immutable
 class FeedConversation {
-  const FeedConversation({required this.id, required this.contextType, required this.contextId});
+  const FeedConversation({required this.id, required this.contextType, required this.contextId, this.counterpartName});
 
   final String id;
 
   /// `feed_buy_request`.
   final String contextType;
   final String contextId;
+  final String? counterpartName;
 }
 
 const _keep = Object();

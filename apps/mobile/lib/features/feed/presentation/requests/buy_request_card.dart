@@ -12,6 +12,7 @@ import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/time/relative_time.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/chat/chat_entry.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
 import 'package:jazlah/features/feed/presentation/feed_format.dart';
 import 'package:jazlah/features/feed/presentation/feed_providers.dart';
@@ -179,7 +180,7 @@ Future<void> respondToBuyRequest(BuildContext context, WidgetRef ref, FeedBuyReq
     final c = await ref.read(feedRepositoryProvider).respond(request.id);
     invalidateFeedReads(ref);
     if (!context.mounted) return;
-    await ref.read(feedChatProvider)(context, ref, contextType: c.contextType, contextId: c.contextId);
+    openChatById(context, c.id, counterpartName: c.counterpartName);
   } on Object catch (e) {
     if (!context.mounted) return;
     final error = ApiError.from(e);
