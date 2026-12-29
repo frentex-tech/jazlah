@@ -122,7 +122,7 @@ _responseData = rawData == null ? null : deserialize<OrderWithPaymentResponseDto
   }
 
   /// How I can pay
-  /// Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. Never &#x60;cod&#x60; for an Eid al-Adha cart (#131). While the wallet is on: its balance, and for the cart &#x60;wallet&#x60; (unavailable with INSUFFICIENT_BALANCE below the total); off: a balance of 0 and no &#x60;wallet&#x60;. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.
+  /// Lists available methods for the cart, or for an unpaid order when orderId is supplied. Mada and card require a configured provider. Never &#x60;cod&#x60; for an Eid al-Adha cart (#131). While the wallet is on: its balance, and for the cart &#x60;wallet&#x60; (unavailable with INSUFFICIENT_BALANCE below the total); off: a balance of 0 and no &#x60;wallet&#x60;. An empty cart is not an error (#1060): the online methods, the wallet judged against 0, &#x60;totalHalalas: 0&#x60; and never &#x60;cod&#x60;, for paying a visit fee, an animal deposit or Sahm Al-Khair. NOT_FOUND for an unknown order and ORDER_NOT_PAYABLE for a closed order.
   ///
   /// Parameters:
   /// * [orderId] - An unpaid order of the customer (UUID), to pay again; left out: the cart.
