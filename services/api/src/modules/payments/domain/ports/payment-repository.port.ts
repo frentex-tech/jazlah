@@ -66,6 +66,12 @@ export interface PaymentRepository {
     limit: number,
     excludePaymentIds?: readonly string[],
   ): Promise<PaymentAttempt[]>;
+  /** Recently cancelled order payment attempts that have a provider reference, oldest updated first. */
+  listRecentlyCancelledOrderPayments(
+    updatedSince: Date,
+    limit: number,
+    excludePaymentIds?: readonly string[],
+  ): Promise<PaymentAttempt[]>;
   /** The payment's late-capture auto refund; null for none. */
   lateRefundOf(paymentId: string): Promise<PaymentLateRefund | null>;
   completeRefund(paymentId: string, providerRef: string): Promise<void>;

@@ -291,6 +291,29 @@ export class PrismaPaymentRepository implements PaymentRepository {
     return rows.map((row) => toPaymentAttempt(row.payment));
   }
 
+  async listRecentlyCancelledOrderPayments(
+    updatedSince: Date,
+    limit: number,
+    excludePaymentIds?: readonly string[],
+  ): Promise<PaymentAttempt[]> {
+    const rows = await this.query(() =>
+      this.db.client.payment.findMany({
+        where: {
+          orderId: { not: null },
+          status: 'cancelled',
+          providerRef: { not: null },
+          updatedAt: { gte: updatedSince },
+          ...(excludePaymentIds && excludePaymentIds.length > 0
+            ? { id: { notIn: [...excludePaymentIds] } }
+            : {}),
+        },
+        orderBy: [{ updatedAt: 'asc' }, { id: 'asc' }],
+        take: limit,
+      }),
+    );
+    return rows.map(toPaymentAttempt);
+  }
+
   async lateRefundOf(paymentId: string): Promise<PaymentLateRefund | null> {
     const refund = await this.query(() =>
       this.db.client.refund.findUnique({ where: { paymentId } }),

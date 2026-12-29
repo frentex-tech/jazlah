@@ -13,6 +13,8 @@ export const QUEUE_NAMES = {
   cardRefunds: 'card-refunds',
   /** Retries pending late-capture refunds of order and charity payments (orders module). */
   lateRefunds: 'late-refunds',
+  /** Re-checks recently cancelled order payment attempts with the provider (orders module). */
+  cancelledPaymentRecheck: 'cancelled-payment-recheck',
   notifications: 'notifications',
   notificationRetention: 'notification-retention',
   notificationMaintenance: 'notification-maintenance',
