@@ -37,6 +37,10 @@ function seed(): AdminVisit[] {
     b(2, '2027-01-05', '09:00', '12:00', {
       status: 'checked_in', customer: { id: crypto.randomUUID(), name: 'فهد الدوسري', phone: '+966501234502' }, visitors: 5, paidWith: 'mada', feeCreditHalalas: 5000,
       payment: { ...BOOKING.payment!, method: 'mada' }, checkedInAt: '2027-01-05T06:20:00.000Z',
+      animals: [
+        { id: '5d1e2f3a-4b5c-4d6e-8f70-8192a3b4c5d1', number: 'AN-3101', status: 'deposit_paid', tagNumber: 'SA-1024', agreedPriceHalalas: 185000 },
+        { id: '5d1e2f3a-4b5c-4d6e-8f70-8192a3b4c5d2', number: 'AN-3102', status: 'reserved', tagNumber: 'SA-1025', agreedPriceHalalas: 162500 },
+      ],
     }),
     b(3, '2027-01-03', '16:00', '19:00', {
       status: 'completed', customer: { id: crypto.randomUUID(), name: 'نورة القحطاني', phone: '+966501234503' }, visitors: 1, feeCreditHalalas: 5000,

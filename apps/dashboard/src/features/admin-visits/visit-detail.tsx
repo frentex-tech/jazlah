@@ -14,6 +14,7 @@ import { longDay } from '@/lib/calendar';
 import { at } from '@/lib/date';
 import { sar } from '@/lib/money';
 import { ApiError, failedState, panelFetch } from '@/lib/panel-fetch';
+import { AnimalBadge } from '../visits/parts';
 import { feeOf, refundOf, slotOf, STATUS_BADGE, timelineOf } from './format';
 import { type AdminVisit, FEATURE_DISABLED } from './types';
 
@@ -76,6 +77,26 @@ export function VisitDetail({ id }: { id: string }) {
               <Kv k={t('detail.slot')} v={slotOf(v, locale)} />
               <Kv k={t('detail.visitors')} v={t('visitors', { count: v.visitors })} />
             </dl>
+          </section>
+          <section aria-labelledby="vis-animals" className={box}>
+            <h2 id="vis-animals" className="text-h3 text-ink">{t('detail.animals.title')}</h2>
+            {!v.animals?.length ? (
+              <p className="text-body-m text-ink-2">{t('detail.animals.empty')}</p>
+            ) : (
+              <ul className="flex flex-col">
+                {v.animals.map((a) => (
+                  <li key={a.id} className="flex flex-wrap items-center gap-x-s16 gap-y-s8 border-b border-line py-s12 last:border-b-0">
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-label-l text-ink">
+                        <bdi dir="ltr">{a.number}</bdi> · {t('detail.animals.tag')} <bdi dir="ltr">{a.tagNumber}</bdi>
+                      </span>
+                      <span className="text-body-m text-ink-2">{t('detail.animals.price')}: {sar(a.agreedPriceHalalas, locale)}</span>
+                    </span>
+                    <AnimalBadge status={a.status} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
           <StatusTimeline label={t('detail.timeline')} steps={steps.map((s, i) => ({
             key: s.key,
