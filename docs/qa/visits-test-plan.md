@@ -16,9 +16,9 @@ Each row gives the step, the expected HTTP status and the resulting entity statu
 - The rows in the UI sections are checks on staging, followed by production with the flag on.
 - The working rules and the Definition of Done are in the Part 5 playbook: `docs/delivery/v11-part5-playbook.md`, §3 decisions and §5 DoD.
 
-**Status:** this plan is filled from the three merged contracts: `docs/contracts/v11-part5/visits.md` (#1044), `animals.md` (#1043) and `vendor-emails.md` (#1040), plus the merged #1046 for the mail env names. Paths, codes, fields, settings, jobs and texts below are the contracts' values. If a row and a contract disagree, the contract wins, except on a playbook §3 decision.
+**Status:** this plan is filled from the three merged contracts: `docs/contracts/v11-part5/visits.md` (#1044), `animals.md` (#1043) and `vendor-emails.md` (#1040), plus the merged #1046 for the mail env names and #1064 for the ledger (visits.md §4.4, entries E1–E4). Paths, codes, fields, settings, jobs and texts below are the contracts' values. If a row and a contract disagree, the contract wins, except on a playbook §3 decision.
 
-A few cells are still marked **`TBD-C`**. They are listed in the last section: the #170 ledger split (where the two contracts differ) and client strings that come from the ARB/Figma.
+A few cells are still marked **`TBD-C`**. They are listed in the last section: client strings that come from the ARB/Figma.
 
 ## How to read this plan
 
@@ -54,7 +54,7 @@ A few cells are still marked **`TBD-C`**. They are listed in the last section: t
   - Prices include 15% VAT. The plan does no VAT math on the visit fee or the deposit receipt. The animal order's VAT covers the whole sale: `round((totalHalalas + depositHalalas + visitFeeCreditHalalas) × 15 / 115)` (animals.md D4; SCH-15).
   - Payments use the existing methods: card, mada and wallet. Cash is never offered for `visit_fee` or `animal_deposit`.
   - Refunds go to the original method.
-  - The vendor's commission rate applies to the visit fee and to a forfeited deposit. A deposit that becomes part of an order is counted once, in the order. A credited fee is counted once in total (FIN-03; the split between the fee earning and the order is `TBD-C` #170, see the end section).
+  - The vendor's commission rate applies to the visit fee and to a forfeited deposit. A deposit that becomes part of an order is counted once, in the order. A credited fee is counted once in total: E1 = fee − credit (none when that is 0), and the order counts its full subtotal (E4) (FIN-03, visits.md §4.4).
 - **Action answer = GET (DoD 1).** After every POST/PATCH/PUT, the next GET returns the same body, for every audience that can read it. This applies to every row and isn't repeated in each cell.
 - **Frozen time.** The suite uses the same `FixedClock` on `CLOCK` as `docs/qa/scheduling-test-plan.md`.
   - D0 = **2027-03-10 09:00** Riyadh (UTC+3).
@@ -116,9 +116,9 @@ A few cells are still marked **`TBD-C`**. They are listed in the last section: t
 | fee credit (V1 allows it, once) | 5000 | 50.00 |
 | **remaining before fees = agreed − deposit − credit** (`remainingBeforeFeesHalalas`); the order total = agreed + packaging + delivery − deposit − credit, and the rows use pickup with packaging `bags` (0) (test data), so **order total = 125000** | **125000** | **1,250.00** |
 | commission at 10% on the fee (FIN-01) | 500 | 5.00 |
-| total commission for the fee + animal journey, counted once (fee 5000 + animal 180000, credit inside; split `TBD-C` #170) | 18000 | 180.00 |
+| total commission for the fee + animal journey, counted once (E1 = 5000 − 5000 = 0, no entry; E4 = the order subtotal 180000) | 18000 | 180.00 |
 
-The vendor's total sale for the journey is 180000 (fee 5000 + agreed 180000 − credit 5000), counted once, and the total commission is 18000. How that splits between a fee earning and the order is `TBD-C` (#170): visits.md §4.4 counts a credited fee inside the order with no separate fee earning (sale 180000), while animals.md §11 keeps the fee as an earning and counts the order as subtotal − credit (175000). FIN-03 asserts the totals either way. The order VAT on the whole sale is round(180000 × 15 / 115) = **23478** (animals.md D4).
+The vendor's total sale for the journey is 180000 (fee 5000 + agreed 180000 − credit 5000), counted once, and the total commission is 18000. Per visits.md §4.4 (#1064) the vendor earns `(fee − c) + subtotal` = (5000 − 5000) + 180000: no E1 entry (0), and one E4 `order-sale` of 180000 (commission 18000) at delivery. FIN-03 asserts it. The order VAT on the whole sale is round(180000 × 15 / 115) = **23478** (animals.md D4).
 
 ## Slots (VSL, #166)
 
@@ -182,7 +182,7 @@ Each card or mada booking has a `visit_fee` payment (`payments.visit_booking_id`
 | VVN-04 | VS1 `POST /vendor/visits/:id/cancel { "reason": "المزرعة مغلقة لظرف طارئ" }` on a `booked` visit (any time) | VS1 | 200, `cancelled` (`cancelledBy: vendor`); `visit.cancelled` with `cancelledBy: "vendor"`; C1 gets `visit_cancelled_by_vendor`: «ألغى البائع زيارتك» / «ألغى {vendorName} زيارتك يوم {day}، وسنعيد لك رسوم الزيارة كاملة» (EN "The vendor cancelled your visit" / "{vendorName} cancelled your visit on {day}. We'll refund the visit fee in full."); no `reason` or under 2 characters → 400 `VALIDATION_FAILED` | **full refund 5000** to the original method |
 | VVN-05 | no-show before the slot start; check-in after `no_show` | VS1 | 409 `VISIT_ACTION_NOT_ALLOWED` | |
 | VVN-06 | VS2 acts on V1's booking | VS2 | 404 | DoD 4 |
-| VVN-07 | `checked_in` → `completed`: job `visit-completion` at D+1 00:00 Riyadh (no vendor action); a `booked` booking never checked in becomes `no_show` at D+2 00:00 | job | `completed` (`completedAt` set) / `no_show` | `feeCreditAvailable` false: fee earning at `completed`; true: visits.md §4.4 defers it until the credit is used or lapses (no animal within 7 days of `completedAt`, or the credited animal cancelled); the entries are `TBD-C` #170 (FIN-03) |
+| VVN-07 | `checked_in` → `completed`: job `visit-completion` at D+1 00:00 Riyadh (no vendor action); a `booked` booking never checked in becomes `no_show` at D+2 00:00 | job | `completed` (`completedAt` set) / `no_show` | `feeCreditAvailable` false: fee earning at `completed`; true: deferred; E1 `fee − c` when an animal takes the credit (only if above 0), or the full fee by the completion job's lapse sweep at `completedAt + 7 d` (FIN-01, FIN-03) |
 | VVN-08 | VS1 `PUT /vendor/visit-settings { visitFeeHalalas, feeCreditAvailable, farm }` (every field required; fee 0–100,000; latitude 16–33, longitude 34–56) | VS1 | 200; new bookings use the new fee; existing bookings keep their `feeHalalas` and `feeCreditAvailable`; out of range → 400 `VALIDATION_FAILED`; `farm: null` → `offered: false` | |
 | VVN-09 | VS1 sends `visitsEnabled` in `PUT /vendor/visit-settings` | VS1 | 400 `VALIDATION_FAILED` on `visitsEnabled` (`forbidNonWhitelisted`); unchanged; only `PUT /admin/vendors/:id/visits` sets it | §3 admin only |
 | VVN-10 | VS1 `GET /vendor/visits?status=pending_payment`; a `pending_payment` and an `expired` booking exist | VS1 | 400 `VALIDATION_FAILED` on `status`; the plain list hides both, but the calendar counts the pending seats | |
@@ -265,14 +265,16 @@ Each card or mada booking has a `visit_fee` payment (`payments.visit_booking_id`
 
 | ID | Case | Expected (V1 ledger, commission 10%) | Covers |
 |---|---|---|---|
-| FIN-01 | a fee 5000 on a visit that completes and is never credited (no animal, or `feeCreditAvailable` false), and one whose credit lapses (no animal within 7 days of `completedAt`) | a fee earning of 5000 − 500 commission = 4500, written at `completed` / at the lapse (visits.md §4.4; entry type `TBD-C` #170) | #170 |
-| FIN-02 | a fee kept on a late cancel (VCN-02) or a no-show (VVN-03) | the same 4500 entry | |
-| FIN-03 | a fee credited into an order (SCH-01; in FIN-08 the visit completes first) | **invariant:** the vendor's sale for fee + animal is 180000 and the commission 18000, each counted once. **Split `TBD-C` #170** (the contracts differ): visits.md §4.4 = no separate fee earning, the order counts 180000; animals.md §11 = fee earning 5000 (commission 500), the order counts 180000 − 5000 = 175000 (commission 17500) | **#170 AC1** (no double counting) |
-| FIN-04 | a deposit kept after a customer cancel (ANM-10) | a deposit earnings entry of 50000 − 5000 = 45000 | #170 |
-| FIN-05 | a deposit that becomes part of an order (SCH-01) | counted once, in the order (`depositHalalas` 50000 inside the order's sale); no separate deposit entry; the order VAT 23478 on the whole sale | **#170 AC1** |
-| FIN-06 | the full refunds (VCN-01, VVN-04, ANM-11) | no earnings; a reversal if an entry was written | |
-| FIN-07 | the payout and the reports for the period | the totals include FIN-01…05 exactly once; for the SCH-01 journey the vendor's sale is 180000 and the commission 18000 in total | **#170 AC1** |
+| FIN-01 | a fee 5000 that is never credited: `feeCreditAvailable` false, at `completed`; or credit on and no animal took it by `completedAt + 7 d` (the completion job's lapse sweep) | one E1 `visit-fee` / booking: sale 5000, commission −500 (net 4500), written at `completed` / at the sweep; `feeCreditHalalas` 0 after the sweep | #170 |
+| FIN-02 | a fee kept on a late cancel (VCN-02), a vendor no-show (VVN-03) or the D+2 job no-show | the same E1 5000, written at the cancel / at `no_show` | |
+| FIN-03 | a fee credited into an order (SCH-01; in FIN-08 the visit completes first) | E1 = fee − c = 0, so **no E1**; E4 `order-sale` = the full subtotal 180000 (commission 18000) when delivered; no `visit-fee-credit` entry. Total for fee + animal: sale 180000, commission 18000, each counted once | **#170 AC1** (no double counting) |
+| FIN-04 | a paid deposit kept after a customer cancel (ANM-10) | one E3 `animal-deposit` / animal: sale 50000, commission −5000 (net 45000), at the cancel | #170 |
+| FIN-05 | a deposit that becomes part of an order (SCH-01) | counted once, inside E4 (`depositHalalas` 50000 inside the order's subtotal); no E3; the order VAT 23478 on the whole sale | **#170 AC1** |
+| FIN-06 | the full refunds (VCN-01, VVN-04 vendor cancel, ANM-11 vendor animal cancel, a late capture) | no entry at all: every refund happens in a state with no entry, and nothing earned is refunded later | |
+| FIN-07 | the payout and the reports for the period | the totals include FIN-01…05 and FIN-09…10 exactly once; for the SCH-01 journey the vendor's sale is 180000 and the commission 18000 in total; the sales report counts as "orders" only entries with an order (E4) | **#170 AC1** |
 | FIN-08 | **the journey** `visit-animal-order.e2e-spec.ts`: book → pay the fee → check-in → register → pay the deposit → schedule → pay the order → ledger | passes in CI | **#170 AC2** |
+| FIN-09 | the credited animal is cancelled (customer or vendor) after it took c = 5000, or its order is cancelled (admin) or returned (failed delivery) **after slaughter** | E2 `visit-fee-credit` / animal = 5000; after slaughter also E3 = the deposit 50000; no E4 for that order; the order refund covers only what was paid on the order | #170 (manager 2026-12-29) |
+| FIN-10 | a capped credit (c < fee, the A1 cap); credit off (no c); the outbox `finance.visit-earnings` fed twice; Jazlah's own store (platform vendor) | E1 = fee − c at registration; credit off: E1 at `completed` as FIN-01; one entry per (`reference_type`, `reference_id`); **no entry** for the platform vendor or a 0 amount; the VAT report and ZATCA leave E1–E3 out (#1055) | #170 |
 
 ## Vendor application emails (MAIL, #252)
 
@@ -390,7 +392,7 @@ Every AC has at least one row.
 | deposit refund: customer cancel kept, vendor cancel full refund | ANM-10, ANM-11 |
 | schedule creates a normal order, total agreed − deposit − credit | SCH-01…11 |
 | link to an occasion: same customer, platform-vendor animal only (animals.md D7), `needs_quote` request, one animal per request | OCC-01…10 |
-| commission on fee and deposit, counted once | FIN-01…07 |
+| commission on fee and deposit, counted once | FIN-01…07, FIN-09, FIN-10 |
 | emails through Resend, `log` until it's set up | MAIL-08, MAIL-09 |
 | approval SMS through `log` | MAIL-03, MAIL-10 |
 | new flag `visits`, off on prod | FLG-01…06 |
@@ -403,7 +405,7 @@ Every AC has at least one row.
 | 2 | no placeholder fields | reviewer check on every response |
 | 3 | flag off | FLG-01…06, DSH-09, MOB-09 |
 | 4 | roles and ownership (incl. deactivated customer and staff) | ROL-01…07, VVN-06, ANM-13, OCC-02, VSL-07 |
-| 5 | money, refunds, idempotent webhooks, order total | VBK-03, VBK-12, VBK-16, VCN-01…10, ANM-05…16, SCH-01…18, OCC-06, OCC-10, FIN-01…08 |
+| 5 | money, refunds, idempotent webhooks, order total | VBK-03, VBK-12, VBK-16, VCN-01…10, ANM-05…16, SCH-01…18, OCC-06, OCC-10, FIN-01…10 |
 | 6 | capacity and concurrency | VBK-07, VBK-10, VBK-14, ANM-06, SCH-07, SCH-16 |
 | 7 | realtime and jobs | RTM-01…05, VBK-12, VVN-07, ANM-07, ANM-08, ANM-17 |
 | 8 | AR/EN, plurals, Riyadh time, RTL | VBK-13, DSH-08, MOB-08 |
@@ -416,6 +418,6 @@ Every AC has at least one row.
 ## Still open (`TBD-C`)
 
 - **Client strings:** the visitor plurals (VBK-13) and the cancel confirm texts (MOB-02) come from the client ARB/Figma, not the contracts.
-- **Ledger (#170):** the entry types, and the split for a credited fee. **The contracts differ:** visits.md §4.4 counts a credited fee inside the order with no separate fee earning, while animals.md §11 keeps the fee earning and counts the order's sale as subtotal − credit. Both give the same totals (sale 180000, commission 18000). #170 picks one and states it; FIN-03 tests the totals.
+- **VAT and ZATCA on E1–E3:** #1055, before the `visits` flag goes on in production (FIN-10 checks they are left out until then).
 - **Not in #167:** the admin read of the animal photo (ANM-04), and how a coupon or points on an animal schedule are refused (animals.md §4.3 says "not accepted" with no code).
 - **Test-data assumptions:** pickup delivery fee 0 and V1 `bags` packaging 0 (SCH rows), occasion `depositPct` 30% (OCC-06), commission 10%.
