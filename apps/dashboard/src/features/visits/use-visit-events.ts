@@ -13,8 +13,8 @@ const pollVisits = (): OrdersFeed => ({
   subscribe(_onOrder, onPolled, onChanged) {
     let n = 0;
     const tick = () => {
-      if (document.hidden) return;
-      onChanged?.({});
+      if (!document.hidden) onChanged?.({});
+      // Counted while hidden too, so a background tab still gets its stream back.
       if (++n === 2) onPolled?.();
     };
     tick();

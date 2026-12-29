@@ -17,12 +17,15 @@ import { longDay } from '@/lib/calendar';
 import { at, slotTime } from '@/lib/date';
 import { sar } from '@/lib/money';
 import { ApiError, failedState, NOT_IMPLEMENTED, panelFetch } from '@/lib/panel-fetch';
+import { feeCreditOf, type FeeCredit } from './fee-credit';
 import { AnimalBadge, Card, PhoneLink, ReasonDialog, VisitBadge, VISITS_URL } from './parts';
 import type { VendorVisitAction, VisitBooking } from './types';
 
 type Animal = NonNullable<VisitBooking['animals']>[number];
 const PATH: Record<VendorVisitAction, string> = { check_in: 'check-in', no_show: 'no-show', cancel: 'cancel' };
 const TIMES = ['createdAt', 'bookedAt', 'feePaidAt', 'checkedInAt', 'noShowAt', 'cancelledAt', 'completedAt'] as const;
+const CREDIT: Record<FeeCredit, string> = { off: 'feeCreditOff', none: 'feeCreditNone', used: 'feeCreditUsed', now: 'feeCreditNow', later: 'feeCreditLater', ended: 'feeCreditEnded' };
+
 /** The animal statuses the vendor can still cancel (animals.md §4.1). */
 const CANCELLABLE: Animal['status'][] = ['reserved', 'deposit_paid'];
 
@@ -123,6 +126,7 @@ export function BookingDetail({ id }: { id: string }) {
   const can = (a: VendorVisitAction) => b.allowedActions.includes(a);
   const registers = b.status === 'checked_in' || b.status === 'completed';
   const animals = b.animals ?? [];
+  const credit = feeCreditOf(b);
 
   return (
     <>
@@ -187,7 +191,7 @@ export function BookingDetail({ id }: { id: string }) {
               <Kv k={t('detail.fee')} v={b.feeHalalas === 0 ? t('detail.free') : sar(b.feeHalalas, locale)} />
               {b.feeHalalas > 0 && <Kv k={t('detail.paidWith')} v={b.paidWith ? t(`detail.methods.${b.paidWith}`) : t('detail.notPaid')} />}
               {b.feeHalalas > 0 && (
-                <Kv k={t('detail.feeCredit')} v={!b.feeCreditAvailable ? t('detail.feeCreditOff') : b.feeCreditHalalas > 0 ? `${sar(b.feeCreditHalalas, locale)} · ${t('detail.feeCreditNow')}` : t('detail.feeCreditOn')} />
+                <Kv k={t('detail.feeCredit')} v={credit === 'now' ? `${sar(b.feeCreditHalalas, locale)} · ${t('detail.feeCreditNow')}` : t(`detail.${CREDIT[credit]}`)} />
               )}
               {b.refundHalalas !== null && (
                 <Kv k={t('detail.refund')} v={<>{sar(b.refundHalalas, locale)}{b.refundStatus && <Badge type={b.refundStatus === 'refunded' ? 'success' : 'warning'}>{t(`detail.refundStatus.${b.refundStatus}`)}</Badge>}</>} />

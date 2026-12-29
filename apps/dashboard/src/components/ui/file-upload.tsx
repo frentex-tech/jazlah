@@ -74,7 +74,7 @@ export function FileUpload({
           <Paperclip size={20} className="text-ink-2" aria-hidden />
         )}
         <span className="min-w-0 flex-1 truncate text-body-m text-ink">
-          {status.kind === 'idle' ? t('choose') : status.kind === 'uploading' ? t('uploading') : status.name}
+          {status.kind === 'idle' ? t('choose') : status.kind === 'uploading' ? t('uploading') : <bdi dir="ltr">{status.name}</bdi>}
         </span>
         {status.kind === 'done' && onRemove ? (
           <button
