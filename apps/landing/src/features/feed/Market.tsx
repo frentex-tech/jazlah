@@ -164,11 +164,21 @@ function Browse({ lang, wanted, user }: Viewer) {
   });
   const items = dedupeById<Post>(result.data?.pages ?? []);
   const root = "/" + lang + "/feed/" + (wanted ? "requests/" : "");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilters =
+    [
+      "typeId",
+      "city",
+      "priceMin",
+      "priceMax",
+      "deliveryAvailable",
+    ].filter((k) => Boolean(address.get(k))).length +
+    (address.get("sort") && address.get("sort") !== "newest" ? 1 : 0);
   return (
     <>
       <form
         key={address.toString()}
-        className="grid min-w-0 items-end gap-s12 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid min-w-0 items-end gap-s12 md:grid-cols-2 lg:grid-cols-4"
         onSubmit={(e) => {
           e.preventDefault();
           const q = new URLSearchParams();
@@ -180,91 +190,120 @@ function Browse({ lang, wanted, user }: Viewer) {
                   ? String(Math.round(Number(v) * 100))
                   : v.trim(),
               );
+          setFiltersOpen(false);
           router.push(root + "?" + q, { scroll: false });
         }}
       >
-        {!wanted && (
-          <TextField
-            label={t.search}
-            name="q"
-            minLength={2}
-            maxLength={50}
-            defaultValue={address.get("q") ?? ""}
-          />
-        )}
-        <Select
-          key={types.dataUpdatedAt + "type"}
-          label={t.type}
-          name="typeId"
-          defaultValue={address.get("typeId") ?? ""}
-        >
-          <option value="">{t.all}</option>
-          {types.data?.items.map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.name[lang]}
-            </option>
-          ))}
-        </Select>
-        <Select
-          key={cities.dataUpdatedAt + "city"}
-          label={t.city}
-          name="city"
-          defaultValue={address.get("city") ?? ""}
-        >
-          <option value="">{t.all}</option>
-          {cities.data?.cities.map((x) => (
-            <option key={x} value={x}>
-              {x}
-            </option>
-          ))}
-        </Select>
-        <Select
-          name="sort"
-          label={t.sort}
-          defaultValue={address.get("sort") ?? "newest"}
-        >
-          {[
-            "newest",
-            "nearest",
-            ...(wanted ? [] : ["price_asc", "price_desc"]),
-          ].map((x) => (
-            <option key={x} value={x}>
-              {label(lang, x)}
-            </option>
-          ))}
-        </Select>
-        {!wanted && (
-          <>
-            {(["priceMin", "priceMax"] as const).map((k) => (
+        <div className="flex min-w-0 items-end gap-s8 md:contents">
+          {!wanted && (
+            <div className="min-w-0 flex-1 md:contents">
               <TextField
-                key={k}
-                type="number"
-                min="0.01"
-                step="0.01"
-                name={k}
-                label={t[k]}
-                defaultValue={
-                  address.has(k) ? Number(address.get(k)) / 100 : ""
-                }
+                label={t.search}
+                name="q"
+                minLength={2}
+                maxLength={50}
+                defaultValue={address.get("q") ?? ""}
               />
-            ))}
-            <Select
-              label={t.delivery}
-              name="deliveryAvailable"
-              defaultValue={address.get("deliveryAvailable") ?? ""}
-            >
-              <option value="">{t.all}</option>
-              <option value="true">{t.delivery}</option>
-            </Select>
-          </>
-        )}
-        <div className="flex flex-wrap gap-s8">
-          <Button className="action-primary" type="submit">
-            {t.apply}
+            </div>
+          )}
+          <Button
+            type="button"
+            className="action-outline shrink-0 px-s16 md:hidden"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen((v) => !v)}
+          >
+            {filtersOpen ? t.hideFilters : t.filters}
+            {activeFilters > 0 ? ` (${activeFilters})` : ""}
           </Button>
-          <Link href={root} className="action-outline">
-            {t.reset}
-          </Link>
+        </div>
+        <div
+          className={
+            filtersOpen
+              ? "grid min-w-0 gap-s12 sm:grid-cols-2 md:contents"
+              : "hidden md:contents"
+          }
+        >
+          <Select
+            key={types.dataUpdatedAt + "type"}
+            label={t.type}
+            name="typeId"
+            defaultValue={address.get("typeId") ?? ""}
+          >
+            <option value="">{t.all}</option>
+            {types.data?.items.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name[lang]}
+              </option>
+            ))}
+          </Select>
+          <Select
+            key={cities.dataUpdatedAt + "city"}
+            label={t.city}
+            name="city"
+            defaultValue={address.get("city") ?? ""}
+          >
+            <option value="">{t.all}</option>
+            {cities.data?.cities.map((x) => (
+              <option key={x} value={x}>
+                {x}
+              </option>
+            ))}
+          </Select>
+          <Select
+            name="sort"
+            label={t.sort}
+            defaultValue={address.get("sort") ?? "newest"}
+          >
+            {[
+              "newest",
+              "nearest",
+              ...(wanted ? [] : ["price_asc", "price_desc"]),
+            ].map((x) => (
+              <option key={x} value={x}>
+                {label(lang, x)}
+              </option>
+            ))}
+          </Select>
+          {!wanted && (
+            <>
+              {(["priceMin", "priceMax"] as const).map((k) => (
+                <TextField
+                  key={k}
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  name={k}
+                  label={t[k]}
+                  defaultValue={
+                    address.has(k) ? Number(address.get(k)) / 100 : ""
+                  }
+                />
+              ))}
+              <Select
+                label={t.delivery}
+                name="deliveryAvailable"
+                defaultValue={address.get("deliveryAvailable") ?? ""}
+              >
+                <option value="">{t.all}</option>
+                <option value="true">{t.delivery}</option>
+              </Select>
+            </>
+          )}
+          <div className="flex min-w-0 items-center gap-s8">
+            <Button
+              className="action-primary flex-1 whitespace-nowrap px-s16"
+              type="submit"
+            >
+              {t.apply}
+            </Button>
+            <Link
+              href={root}
+              className="action-outline flex-1 whitespace-nowrap px-s16"
+              onClick={() => setFiltersOpen(false)}
+            >
+              {t.reset}
+            </Link>
+          </div>
         </div>
       </form>
       {[types, cities].map(
@@ -349,6 +388,11 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
             (wanted ? "buy-requests/" : "listings/") + encodeURIComponent(id),
             signal,
           ),
+  });
+  const feedMe = useQuery({
+    queryKey: ["feed", user, "me"],
+    enabled: Boolean(user && wanted && chat),
+    queryFn: ({ signal }) => request("/v1/customer/feed/me", "get", { signal }),
   });
   const open = useMutation({
     mutationFn: () =>
@@ -437,14 +481,21 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
             "canRespond" in x &&
             !x.canRespond &&
             !x.isMine &&
-            !x.blockedByMe && (
+            !x.blockedByMe &&
+            (x.blockedMe ? (
+              <p className="text-web-sm text-ink-2">{t.blockedRequest}</p>
+            ) : x.status !== "open" ? (
+              <p className="text-web-sm text-ink-2">{t.closedRequest}</p>
+            ) : feedMe.data?.feedBanned ? (
+              <p className="text-web-sm text-ink-2">{t.banned}</p>
+            ) : feedMe.data && !feedMe.data.isSeller ? (
               <Link
                 className="action-outline"
                 href={"/" + lang + "/feed/sell/"}
               >
                 {t.sell}
               </Link>
-            )}
+            ) : null)}
           {chat && "canChat" in x && x.blockedByMe && (
             <Block lang={lang} id={x.seller.id} unblock />
           )}
