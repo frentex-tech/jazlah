@@ -711,14 +711,14 @@ describe('Finance (e2e)', () => {
     expect(vatBody.fileName).toBe(`jazlah-vat-${range.from}-${range.to}.csv`);
     const vatLines = vatBody.content.split('\r\n');
     expect(vatLines[0]).toBe(
-      '\uFEFFاليوم,الطلبات,الإجمالي شامل الضريبة (ر.س),ضريبة القيمة المضافة (ر.س),المسترد شامل الضريبة (ر.س),ضريبة المسترد (ر.س),صافي الضريبة (ر.س)',
+      '\uFEFFاليوم,الطلبات,رسوم الزيارات والعربون,الإجمالي شامل الضريبة (ر.س),ضريبة القيمة المضافة (ر.س),منها الزيارات والعربون شامل الضريبة (ر.س),منها ضريبة الزيارات والعربون (ر.س),المسترد شامل الضريبة (ر.س),ضريبة المسترد (ر.س),صافي الضريبة (ر.س)',
     );
     expect(vatLines.slice(1, 4).map((line) => line.slice(0, 10))).toEqual([
       day(-1),
       day(0),
       day(1),
     ]);
-    expect(vatLines[4]).toMatch(/^الإجمالي,\d+(,-?\d+\.\d{2}){5}$/);
+    expect(vatLines[4]).toMatch(/^الإجمالي,\d+,\d+(,-?\d+\.\d{2}){7}$/);
     expect(vatLines[5]).toBe('');
     await http()
       .get('/v1/admin/reports/vat/export')
@@ -799,7 +799,7 @@ describe('Finance (e2e)', () => {
       ).content.split('\r\n');
       const sar = (halalas: number) => (halalas / 100).toFixed(2);
       expect(header).toBe(
-        '\uFEFFDay,Orders,Total incl. VAT (SAR),VAT (SAR),Refunded incl. VAT (SAR),Refunds VAT (SAR),Net VAT (SAR)',
+        '\uFEFFDay,Orders,Visit fees & deposits,Total incl. VAT (SAR),VAT (SAR),Of which visits & deposits incl. VAT (SAR),Of which visits & deposits VAT (SAR),Refunded incl. VAT (SAR),Refunds VAT (SAR),Net VAT (SAR)',
       );
       expect(row?.startsWith(`${today},`)).toBe(true);
       expect(

@@ -14,6 +14,9 @@ VatReportResponseDto _$VatReportResponseDtoFromJson(
     requiredKeys: const [
       'rows',
       'orders',
+      'visitEarnings',
+      'visitTotalHalalas',
+      'visitVatHalalas',
       'totalHalalas',
       'vatHalalas',
       'refundedHalalas',
@@ -31,6 +34,15 @@ VatReportResponseDto _$VatReportResponseDtoFromJson(
           .toList(),
     ),
     orders: $checkedConvert('orders', (v) => (v as num).toInt()),
+    visitEarnings: $checkedConvert('visitEarnings', (v) => (v as num).toInt()),
+    visitTotalHalalas: $checkedConvert(
+      'visitTotalHalalas',
+      (v) => (v as num).toInt(),
+    ),
+    visitVatHalalas: $checkedConvert(
+      'visitVatHalalas',
+      (v) => (v as num).toInt(),
+    ),
     totalHalalas: $checkedConvert('totalHalalas', (v) => (v as num).toInt()),
     vatHalalas: $checkedConvert('vatHalalas', (v) => (v as num).toInt()),
     refundedHalalas: $checkedConvert(
@@ -51,6 +63,9 @@ Map<String, dynamic> _$VatReportResponseDtoToJson(
 ) => <String, dynamic>{
   'rows': instance.rows.map((e) => e.toJson()).toList(),
   'orders': instance.orders,
+  'visitEarnings': instance.visitEarnings,
+  'visitTotalHalalas': instance.visitTotalHalalas,
+  'visitVatHalalas': instance.visitVatHalalas,
   'totalHalalas': instance.totalHalalas,
   'vatHalalas': instance.vatHalalas,
   'refundedHalalas': instance.refundedHalalas,
