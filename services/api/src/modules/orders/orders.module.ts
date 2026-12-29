@@ -12,6 +12,9 @@ import { RestoreOrderWalletPartUseCase } from './application/restore-order-walle
 import { TakeOrderWalletPartUseCase } from './application/take-order-wallet-part.use-case';
 import { WalletHoldReleaseProcessor } from './wallet-hold-release.processor';
 import { WalletHoldReleaseScheduler } from './wallet-hold-release.scheduler';
+import { RetryLateRefundsUseCase } from './application/retry-late-refunds.use-case';
+import { LateRefundsProcessor } from './late-refunds.processor';
+import { LateRefundsScheduler } from './late-refunds.scheduler';
 import { WebPaymentReturnController } from './api/controllers/web-payment-return.controller';
 import { AdminOrdersController } from './api/controllers/admin.controller';
 import { CustomerOrdersController } from './api/controllers/customer.controller';
@@ -84,6 +87,7 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     PaymentsModule,
     forwardRef(() => SchedulingModule),
     QueueRegistrationModule.register({ name: QUEUE_NAMES.walletHoldRelease }),
+    QueueRegistrationModule.register({ name: QUEUE_NAMES.lateRefunds }),
   ],
   controllers: [
     CustomerOrdersController,
@@ -138,7 +142,13 @@ import { ORDER_REPOSITORY } from './domain/ports/order.repository.port';
     TakeOrderWalletPartUseCase,
     RestoreOrderWalletPartUseCase,
     ReleaseWalletHoldsUseCase,
-    ...provideWorkers(WalletHoldReleaseProcessor, WalletHoldReleaseScheduler),
+    RetryLateRefundsUseCase,
+    ...provideWorkers(
+      WalletHoldReleaseProcessor,
+      WalletHoldReleaseScheduler,
+      LateRefundsProcessor,
+      LateRefundsScheduler,
+    ),
     PrismaOrderRepository,
     OrderRealtimeNotifications,
     { provide: ORDER_REPOSITORY, useExisting: PrismaOrderRepository },

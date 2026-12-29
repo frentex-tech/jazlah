@@ -261,6 +261,36 @@ export class PrismaPaymentRepository implements PaymentRepository {
     return refund?.status === 'pending';
   }
 
+  async listPendingLateRefunds(
+    createdBefore: Date,
+    limit: number,
+    excludePaymentIds?: readonly string[],
+  ): Promise<PaymentAttempt[]> {
+    const rows = await this.query(() =>
+      this.db.client.refund.findMany({
+        where: {
+          status: 'pending',
+          createdAt: { lte: createdBefore },
+          ...(excludePaymentIds && excludePaymentIds.length > 0
+            ? { paymentId: { notIn: [...excludePaymentIds] } }
+            : {}),
+          payment: {
+            OR: [
+              { orderId: { not: null } },
+              { charityContributionId: { not: null } },
+            ],
+            visitBookingId: null,
+            reservedAnimalId: null,
+          },
+        },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        take: limit,
+        include: { payment: true },
+      }),
+    );
+    return rows.map((row) => toPaymentAttempt(row.payment));
+  }
+
   async lateRefundOf(paymentId: string): Promise<PaymentLateRefund | null> {
     const refund = await this.query(() =>
       this.db.client.refund.findUnique({ where: { paymentId } }),

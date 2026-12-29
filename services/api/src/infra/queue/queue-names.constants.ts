@@ -11,6 +11,8 @@ export const QUEUE_NAMES = {
   walletHoldRelease: 'wallet-hold-release',
   /** Sends card refunds still waiting for the payment provider (refunds module). */
   cardRefunds: 'card-refunds',
+  /** Retries pending late-capture refunds of order and charity payments (orders module). */
+  lateRefunds: 'late-refunds',
   notifications: 'notifications',
   notificationRetention: 'notification-retention',
   notificationMaintenance: 'notification-maintenance',

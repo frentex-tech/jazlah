@@ -97,7 +97,7 @@ export class ApplyCharityPaymentStatusUseCase implements CharityPaymentStatus {
             work,
           );
     });
-    if (refund) await this.refund(attempt, status.providerRef);
+    if (refund) await this.completeLateRefund(attempt, status.providerRef);
   }
 
   /** Whether a refund of the attempt is pending. */
@@ -190,7 +190,8 @@ export class ApplyCharityPaymentStatusUseCase implements CharityPaymentStatus {
     return this.payments.hasPendingRefund(payment.id);
   }
 
-  private async refund(
+  /** Completes a pending late-capture refund for a charity payment outside any DB transaction. */
+  async completeLateRefund(
     attempt: PaymentAttempt,
     providerRef: string,
   ): Promise<void> {

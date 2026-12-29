@@ -16,4 +16,9 @@ export interface CharityPaymentStatus {
     status: VerifiedPaymentStatus,
     event?: PaymentEventRecord,
   ): Promise<void>;
+  /** Completes a pending late-capture refund for a charity payment after commit. */
+  completeLateRefund(
+    attempt: PaymentAttempt,
+    providerRef: string,
+  ): Promise<void>;
 }

@@ -60,6 +60,12 @@ export interface PaymentRepository {
     reason?: 'late_capture' | 'visit_cancel' | 'animal_deposit_refund',
   ): Promise<void>;
   hasPendingRefund(paymentId: string): Promise<boolean>;
+  /** Pending late-capture refunds of order and charity payments (never visit or animal), oldest first. */
+  listPendingLateRefunds(
+    createdBefore: Date,
+    limit: number,
+    excludePaymentIds?: readonly string[],
+  ): Promise<PaymentAttempt[]>;
   /** The payment's late-capture auto refund; null for none. */
   lateRefundOf(paymentId: string): Promise<PaymentLateRefund | null>;
   completeRefund(paymentId: string, providerRef: string): Promise<void>;
