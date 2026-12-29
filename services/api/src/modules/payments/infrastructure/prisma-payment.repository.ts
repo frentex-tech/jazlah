@@ -10,11 +10,14 @@ import type { PaymentLateRefund } from '../domain/payment-late-refund.type';
 import type { PaymentOccasionPart } from '../domain/payment-occasion-part.type';
 import type { PaymentOrderEvent } from '../domain/payment-order-event.type';
 import { canMovePayment } from '../domain/payment-status-transition';
+import type { PaymentRecoveryRepository } from '../domain/ports/payment-recovery-repository.port';
 import type { PaymentRepository } from '../domain/ports/payment-repository.port';
 import { toPaymentAttempt } from './payment.mapper';
 
 @Injectable()
-export class PrismaPaymentRepository implements PaymentRepository {
+export class PrismaPaymentRepository
+  implements PaymentRepository, PaymentRecoveryRepository
+{
   constructor(private readonly db: DbContext) {}
 
   async create(

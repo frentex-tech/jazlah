@@ -3,7 +3,10 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { Money } from '@common/money/money';
 import type { Clock } from '@common/time/clock.port';
 import type { PaymentProviderService } from '@integrations/payments';
-import type { PaymentAttempt, PaymentRepository } from '@modules/payments';
+import type {
+  PaymentAttempt,
+  PaymentRecoveryRepository,
+} from '@modules/payments';
 import { CANCELLED_PAYMENT_RECHECK } from '../cancelled-payment-recheck.constants';
 import type { ApplyPaymentStatusUseCase } from './apply-payment-status.use-case';
 import { RecheckCancelledPaymentsUseCase } from './recheck-cancelled-payments.use-case';
@@ -32,7 +35,7 @@ function makeFixture(now = NOW) {
   let currentTime = now;
   const clock: Clock = { now: () => currentTime };
   const payments: Pick<
-    PaymentRepository,
+    PaymentRecoveryRepository,
     'listRecentlyCancelledOrderPayments'
   > = {
     listRecentlyCancelledOrderPayments: jest.fn().mockResolvedValue([]),

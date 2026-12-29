@@ -3,9 +3,9 @@ import { AppError } from '@common/errors/app-error';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { PaymentProviderService } from '@integrations/payments';
 import {
-  PAYMENT_REPOSITORY,
+  PAYMENT_RECOVERY_REPOSITORY,
   type PaymentAttempt,
-  type PaymentRepository,
+  type PaymentRecoveryRepository,
 } from '@modules/payments';
 import { CANCELLED_PAYMENT_RECHECK } from '../cancelled-payment-recheck.constants';
 import { ApplyPaymentStatusUseCase } from './apply-payment-status.use-case';
@@ -22,9 +22,9 @@ export class RecheckCancelledPaymentsUseCase {
   private readonly checkedUntil = new Map<string, number>();
 
   constructor(
-    @Inject(PAYMENT_REPOSITORY)
+    @Inject(PAYMENT_RECOVERY_REPOSITORY)
     private readonly payments: Pick<
-      PaymentRepository,
+      PaymentRecoveryRepository,
       'listRecentlyCancelledOrderPayments'
     >,
     @Inject(PaymentProviderService)

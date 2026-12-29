@@ -7,6 +7,10 @@ export {
   type PaymentRepository,
 } from './domain/ports/payment-repository.port';
 export {
+  PAYMENT_RECOVERY_REPOSITORY,
+  type PaymentRecoveryRepository,
+} from './domain/ports/payment-recovery-repository.port';
+export {
   CHARITY_PAYMENT_STATUS,
   type CharityPaymentStatus,
 } from './domain/ports/charity-payment-status.port';

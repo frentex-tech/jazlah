@@ -3,10 +3,10 @@ import { AppError } from '@common/errors/app-error';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import {
   CHARITY_PAYMENT_STATUS,
-  PAYMENT_REPOSITORY,
+  PAYMENT_RECOVERY_REPOSITORY,
   type CharityPaymentStatus,
   type PaymentAttempt,
-  type PaymentRepository,
+  type PaymentRecoveryRepository,
 } from '@modules/payments';
 import { LATE_REFUNDS } from '../late-refunds.constants';
 import { ApplyPaymentStatusUseCase } from './apply-payment-status.use-case';
@@ -22,9 +22,9 @@ export class RetryLateRefundsUseCase {
   private readonly failedUntil = new Map<string, number>();
 
   constructor(
-    @Inject(PAYMENT_REPOSITORY)
+    @Inject(PAYMENT_RECOVERY_REPOSITORY)
     private readonly payments: Pick<
-      PaymentRepository,
+      PaymentRecoveryRepository,
       'listPendingLateRefunds'
     >,
     @Inject(ApplyPaymentStatusUseCase)

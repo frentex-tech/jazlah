@@ -11,6 +11,7 @@ import type { PaymentProviderService } from '@integrations/payments';
 import type {
   CharityPaymentStatus,
   PaymentAttempt,
+  PaymentRecoveryRepository,
   PaymentRepository,
 } from '@modules/payments';
 import { LATE_REFUNDS } from '../late-refunds.constants';
@@ -41,7 +42,7 @@ function makeAttempt(overrides: Partial<PaymentAttempt> = {}): PaymentAttempt {
 function makeFixture(now = NOW) {
   let currentTime = now;
   const clock: Clock = { now: () => currentTime };
-  const payments: Pick<PaymentRepository, 'listPendingLateRefunds'> = {
+  const payments: Pick<PaymentRecoveryRepository, 'listPendingLateRefunds'> = {
     listPendingLateRefunds: jest.fn().mockResolvedValue([]),
   };
   const orderStatus: Pick<ApplyPaymentStatusUseCase, 'completeLateRefund'> = {
@@ -218,7 +219,7 @@ describe('RetryLateRefundsUseCase', () => {
         .mockImplementation(() => Promise.resolve({ ...attempt, status })),
       completeRefund,
       move,
-    } as unknown as PaymentRepository;
+    } as unknown as PaymentRepository & PaymentRecoveryRepository;
 
     // Serialize transactions in the mock just as PostgreSQL FOR UPDATE row locks do.
     let txChain = Promise.resolve();
