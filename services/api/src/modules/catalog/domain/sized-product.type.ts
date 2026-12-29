@@ -8,6 +8,8 @@ export type SizedProduct = Readonly<{
   vendorId: string;
   status: ProductStatus;
   orderType: ProductOrderType;
+  /** Whether the vendor has it switched on (`products.is_available`). */
+  isAvailable: boolean;
   name: LocalizedText;
   /** The first image; null while there is none. */
   coverMediaId: string | null;
@@ -15,6 +17,8 @@ export type SizedProduct = Readonly<{
   sizes: readonly Readonly<{
     id: string;
     approxWeightGrams: number;
+    /** Whether the vendor has this size switched on. */
+    isAvailable: boolean;
     /** Null when the size has no tag. */
     tag: LocalizedText | null;
   }>[];

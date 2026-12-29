@@ -1340,6 +1340,96 @@ describe('Reserved animals (e2e)', () => {
     }
   });
 
+  it('registers only a switched-on product and size, and quotes, schedules and links a deposit-paid animal whose product was switched off since (#1061)', async () => {
+    const switchTo = async (product: boolean, size: boolean) => {
+      await prisma.product.update({
+        where: { id: productId },
+        data: { isAvailable: product },
+      });
+      await prisma.productSize.update({
+        where: { id: sizeId },
+        data: { isAvailable: size },
+      });
+    };
+    const offered = async () =>
+      (
+        (
+          await http()
+            .get('/v1/vendor/animals/products')
+            .set('Authorization', as(owner))
+            .expect(200)
+        ).body as { items: { id: string; sizes: { id: string }[] }[] }
+      ).items.find((item) => item.id === productId);
+    const animal = await paidUp();
+    try {
+      await switchTo(true, false);
+      expect((await offered())?.sizes.map((s) => s.id) ?? []).not.toContain(
+        sizeId,
+      );
+      expect((await register(spentBookingId).expect(404)).body).toMatchObject({
+        code: 'NOT_FOUND',
+      });
+      await switchTo(false, true);
+      expect(await offered()).toBeUndefined();
+      expect((await register(spentBookingId).expect(404)).body).toMatchObject({
+        code: 'NOT_FOUND',
+      });
+
+      // Already set aside: the switch no longer matters (manager, 2026-12-29).
+      await switchTo(false, false);
+      const date = await firstDay(animal.id, 'delivery');
+      const quoted = (await quote(animal.id, choice(date)).expect(200))
+        .body as { totalHalalas: number };
+      expect(quoted.totalHalalas).toBe(210_000 + VACUUM + DELIVERY_FEE);
+
+      // A product no longer for sale still refuses; the vendor can cancel.
+      await prisma.product.update({
+        where: { id: productId },
+        data: { status: 'draft' },
+      });
+      expect(
+        (await quote(animal.id, choice(date)).expect(409)).body,
+      ).toMatchObject({ code: 'PRODUCT_UNAVAILABLE' });
+      await prisma.product.update({
+        where: { id: productId },
+        data: { status: 'published' },
+      });
+
+      const scheduled = (await schedule(animal.id, choice(date)).expect(201))
+        .body as Scheduled;
+      expect(scheduled.order.totalHalalas).toBe(quoted.totalHalalas);
+    } finally {
+      await prisma.product.update({
+        where: { id: productId },
+        data: { isAvailable: true, status: 'published' },
+      });
+      await prisma.productSize.update({
+        where: { id: sizeId },
+        data: { isAvailable: true },
+      });
+    }
+
+    // The occasion link reads no availability either.
+    const bookingId = await visited(platformId, null, host);
+    const platform = await platformAnimal(bookingId, 100_000, 0);
+    const open = await newOccasion(platformOther, 'رأس محجوز');
+    await prisma.product.update({
+      where: { id: platformProduct.productId },
+      data: { isAvailable: false },
+    });
+    try {
+      expect((await link(platform, open.id).expect(200)).body).toMatchObject({
+        status: 'linked_occasion',
+      });
+    } finally {
+      await prisma.product.update({
+        where: { id: platformProduct.productId },
+        data: { isAvailable: true },
+      });
+      await cancelOccasion(open.id);
+    }
+  });
+
   it('answers 404 for another customer’s animal and another vendor’s booking or animal, 422 for a deposit above the agreed price, and 403 VISITS_NOT_ENABLED', async () => {
     const animal = await registered(spentBookingId);
     await http()

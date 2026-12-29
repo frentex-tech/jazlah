@@ -33,6 +33,7 @@ export class PrismaSizedProductRepository implements SizedProductRepository {
           vendorId: true,
           status: true,
           orderType: true,
+          isAvailable: true,
           nameAr: true,
           nameEn: true,
           images: {
@@ -45,6 +46,7 @@ export class PrismaSizedProductRepository implements SizedProductRepository {
             select: {
               id: true,
               approxWeightGrams: true,
+              isAvailable: true,
               tagAr: true,
               tagEn: true,
             },
@@ -56,11 +58,13 @@ export class PrismaSizedProductRepository implements SizedProductRepository {
         vendorId: row.vendorId,
         status: row.status,
         orderType: toProductOrderType(row.orderType),
+        isAvailable: row.isAvailable,
         name: { ar: row.nameAr, en: row.nameEn },
         coverMediaId: row.images[0]?.mediaId ?? null,
         sizes: row.sizes.map((size) => ({
           id: size.id,
           approxWeightGrams: size.approxWeightGrams,
+          isAvailable: size.isAvailable,
           tag:
             size.tagAr === null || size.tagEn === null
               ? null

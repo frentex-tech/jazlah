@@ -5,7 +5,7 @@ import { FakeCheckoutCartSource } from '../domain/fakes/fake-checkout-cart-sourc
 import { FakeCheckoutSettings } from '../domain/fakes/fake-checkout-settings.fake';
 import { ListPaymentMethodsUseCase } from './list-payment-methods.use-case';
 
-function setUp(balance: Money | null = null) {
+function setUp(balance: Money | null = null, provider?: 'fake') {
   const carts = new FakeCheckoutCartSource();
   const settings = new FakeCheckoutSettings();
   carts.cart = {
@@ -23,7 +23,7 @@ function setUp(balance: Money | null = null) {
     useCase: new ListPaymentMethodsUseCase(
       carts,
       settings,
-      { activeProvider: undefined },
+      { activeProvider: provider },
       { execute: () => Promise.reject(new AppError(ErrorCode.NOT_FOUND)) },
       { execute: () => Promise.resolve(null) },
       { balanceOf: () => Promise.resolve(balance) },
@@ -93,16 +93,23 @@ describe('ListPaymentMethodsUseCase', () => {
     expect((await useCase.execute('user-1')).items).toEqual([]);
   });
 
-  it('is CART_EMPTY for an empty cart', async () => {
-    const { carts, useCase } = setUp();
-    carts.cart = { ...carts.cart, vendorId: null, lineFulfilments: [] };
+  it('answers an empty cart with the online methods, the wallet against 0 and no cash (#1060)', async () => {
+    const { carts, useCase } = setUp(Money.of(500), 'fake');
+    carts.cart = {
+      ...carts.cart,
+      vendorId: null,
+      lineFulfilments: [],
+      total: Money.of(0),
+    };
 
-    const error: unknown = await useCase
-      .execute('user-1')
-      .catch((caught: unknown) => caught);
+    const result = await useCase.execute('user-1');
 
-    expect(error instanceof AppError ? error.code : error).toBe(
-      ErrorCode.CART_EMPTY,
-    );
+    expect(result.items).toEqual([
+      { method: 'mada', isAvailable: true, reason: null },
+      { method: 'card', isAvailable: true, reason: null },
+      { method: 'wallet', isAvailable: true, reason: null },
+    ]);
+    expect(result.walletBalance.halalas).toBe(500);
+    expect(result.total.halalas).toBe(0);
   });
 });
