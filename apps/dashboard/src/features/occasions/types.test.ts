@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { quoteTotals, vatOf } from './money.mock.ts';
-import { adminActions, windowsError } from './types.ts';
+import { readFileSync } from 'node:fs';
+import { adminActions, coveredByAnimal, windowsError } from './types.ts';
 
 // §3: quote from needs_quote and expired; reject before any payment; nothing after.
 assert.deepEqual(adminActions('needs_quote'), ['quote', 'reject']);
@@ -25,3 +26,18 @@ assert.deepEqual(windowsError([w('10:00', '10:00')]), { index: 0, error: 'order'
 assert.deepEqual(windowsError([w('12:00', '14:00'), w('08:00', '12:30')]), { index: 0, error: 'overlap' });
 assert.equal(windowsError([w('08:00', '10:00'), w('10:00', '12:00')]), null); // touching is not overlapping
 console.log('occasions: ok');
+
+// #1068: OCCASION_QUOTE_COVERED_BY_ANIMAL maps to its own text with the prepaid amount; other codes are left alone.
+assert.equal(coveredByAnimal({ code: 'OCCASION_QUOTE_COVERED_BY_ANIMAL', details: { prepaidHalalas: 155_000 } }), 155_000);
+assert.equal(coveredByAnimal({ code: 'OCCASION_QUOTE_COVERED_BY_ANIMAL', details: { prepaidHalalas: 0 } }), 0);
+assert.equal(coveredByAnimal({ code: 'OCCASION_QUOTE_COVERED_BY_ANIMAL' }), null);
+assert.equal(coveredByAnimal({ code: 'OCCASION_QUOTE_COVERED_BY_ANIMAL', details: { prepaidHalalas: '155000' } }), null);
+assert.equal(coveredByAnimal({ code: 'QUOTE_NOT_ALLOWED', details: { prepaidHalalas: 155_000 } }), undefined);
+for (const lang of ['ar', 'en']) {
+  const text = JSON.parse(readFileSync(new URL(`../../../messages/${lang}.json`, import.meta.url), 'utf8')).occasions.detail.errors.coveredByAnimal as string;
+  assert.ok(text.includes('{amount}'), `${lang} coveredByAnimal names the amount`);
+}
+assert.equal(
+  JSON.parse(readFileSync(new URL('../../../messages/ar.json', import.meta.url), 'utf8')).occasions.detail.errors.coveredByAnimal,
+  'مبلغ العرض لازم يكون أكبر من المدفوع مقدمًا للحيوان ({amount})، أضف باقي بنود المناسبة',
+);

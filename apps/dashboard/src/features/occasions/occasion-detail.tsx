@@ -23,7 +23,7 @@ import { halalasOf, sar, sarInput } from '@/lib/money';
 import { ApiError, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
 import { STATUS_BADGE } from './occasions-list';
-import { type AdminOccasion, FEATURE_DISABLED, QUOTE, REASON } from './types';
+import { type AdminOccasion, coveredByAnimal, FEATURE_DISABLED, QUOTE, REASON } from './types';
 
 const box = 'flex w-full flex-col gap-s12 border-b border-line pb-s20 tabular-nums';
 type Draft = { unit: string; services: string; delivery: string; note: string };
@@ -97,10 +97,10 @@ export function OccasionDetail({ id }: { id: string }) {
       toast('error', t('detail.notAllowed'));
       setRejecting(false);
       void load();
-    } else if (e instanceof ApiError && e.code === 'OCCASION_QUOTE_COVERED_BY_ANIMAL') {
+    } else if (e instanceof ApiError && coveredByAnimal(e) !== undefined) {
       // #1068: the linked animal's deposit and credit already cover the total; the details say how much.
-      const prepaid = (e.details as { prepaidHalalas?: number } | undefined)?.prepaidHalalas;
-      toast('error', t('detail.errors.coveredByAnimal', { amount: prepaid === undefined ? '—' : sar(prepaid, locale) }));
+      const prepaid = coveredByAnimal(e);
+      toast('error', t('detail.errors.coveredByAnimal', { amount: prepaid == null ? '—' : sar(prepaid, locale) }));
     } else if (e instanceof ApiError && (e.code === PERMISSION_DENIED || e.code === FEATURE_DISABLED)) {
       // The area or the flag was taken away mid-session: the page shows why, with nothing left open over it.
       setRejecting(false);
