@@ -191,7 +191,7 @@ Request:
 
 Rules:
 - The booking is this vendor's and is `checked_in` or `completed`.
-- The product is this vendor's, active, `orderType = carcass`, and has this size.
+- The product is this vendor's, active, `orderType = carcass`, and has this size. Active means published and switched on (`isAvailable`), the size too; a switched-off one is left out of `GET /v1/vendor/animals/products` and answers `404 NOT_FOUND` here (#1061).
 - `tagNumber` is 1–32 characters after trim and unique among this vendor's animals that are not `cancelled`.
 - `agreedPriceHalalas` is 1–100,000,000.
 - `depositHalalas` is 0–agreed. A deposit of 0 skips the deposit step: the animal is created as `deposit_paid` with `depositDueAt = null`.
@@ -587,3 +587,4 @@ Approved by the manager on 2026-12-28 unless marked *for review*.
 8. **The animal line in an occasion quote** *(for review)*: the admin quote has one carcass unit price, so "at the agreed price" means that price equals `agreedPriceHalalas`.
 9. **Slaughtered** *(for review)*: the animal is `slaughtered` when its order reaches `preparing` (a carcass order enters `preparing` only with a slaughter time), or is delivered or collected. A cancelled occasion order counts as before slaughter.
 10. **Field limits**: `notes` 1–500 characters, `exclusionItemIds` at most 20, `product.imageUrl` nullable; the vendor sees the customer's phone in full; `pickupPoint` is `PickupPointResponseDto`.
+11. **Availability after the deposit** (manager, 2026-12-29, #1061): once the animal is `deposit_paid` or later, quote, schedule and the occasion link ignore the product's and size's `isAvailable` switch, since the animal is already set aside. The product must still be for sale (published, store active, category on), otherwise `409 PRODUCT_UNAVAILABLE`; the vendor can then cancel the animal (full refund).

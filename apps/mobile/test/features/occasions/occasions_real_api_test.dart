@@ -483,6 +483,27 @@ void main() {
     expect(find.textContaining('30%'), findsNothing); // 650 is not 30% of the total
   });
 
+  testWidgets('a linked animal shows what it prepaid while the request still waits for its price', (t) async {
+    final (repo, _) = _repo(
+      (_) => {
+        ..._detail(status: 'needs_quote', actions: ['cancel']),
+        'prepaidHalalas': 55000,
+        'depositHalalas': null,
+        'balanceHalalas': null,
+        'quote': null,
+        'payments': <Object>[],
+      },
+    );
+    await t.pumpScreen(
+      const OccasionDetailScreen(id: _id),
+      overrides: [occasionsRepositoryProvider.overrideWithValue(repo)],
+    );
+    t.view.physicalSize = const Size(390, 3000);
+    await t.pumpAndSettle();
+    expect(find.text('المدفوع مسبقًا للحيوان المرتبط'), findsOneWidget);
+    expect(find.text('550.00 ر.س'), findsOneWidget);
+  });
+
   test('detail: GET /v1/customer/occasions/:id, Ex A after the deposit, field by field', () async {
     final (repo, http) = _repo((r) => r.path == '/v1/customer/occasions/$_id' ? _detail() : null);
     final d = await repo.detail(_id);

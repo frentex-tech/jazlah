@@ -376,13 +376,13 @@ describe('Checkout (e2e)', () => {
       }
     });
 
-    it('is CART_EMPTY for an empty cart, and NOT_FOUND for an unknown order', async () => {
+    it('answers an empty cart with total 0 and no cash (#1060), and NOT_FOUND for an unknown order', async () => {
       const customer = await vendors.customer('pay-empty');
 
       const empty = await catalog.http
         .get('/v1/customer/checkout/payment-methods')
         .set(...bearer(customer))
-        .expect(409);
+        .expect(200);
       const again = await catalog.http
         .get(
           '/v1/customer/checkout/payment-methods?orderId=7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b',
@@ -390,7 +390,15 @@ describe('Checkout (e2e)', () => {
         .set(...bearer(customer))
         .expect(404);
 
-      expect(codeOf(empty.body)).toBe('CART_EMPTY');
+      expect(empty.body).toMatchObject({
+        totalHalalas: 0,
+        walletBalanceHalalas: 0,
+      });
+      expect(
+        (empty.body as { items: { method: string }[] }).items.map(
+          (item) => item.method,
+        ),
+      ).not.toContain('cod');
       expect(codeOf(again.body)).toBe('NOT_FOUND');
     });
   });

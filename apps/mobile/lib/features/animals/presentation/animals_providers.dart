@@ -63,16 +63,26 @@ final FutureProviderFamily<AnimalQuote, (String, AnimalSchedule)> animalQuotePro
       retry: (_, _) => null,
     );
 
-/// The occasion requests an animal can be linked to: the ones still waiting for a price (animals.md §4.4).
+/// The occasion requests an animal can be linked to: still waiting for a price, with no other animal (animals.md §4.4).
 final FutureProvider<List<OccasionSummary>> linkableOccasionsProvider =
     FutureProvider.autoDispose<List<OccasionSummary>>((ref) async {
       final repo = ref.watch(occasionsRepositoryProvider);
+      final animals = ref.watch(animalsRepositoryProvider);
+      // The occasions list doesn't say which requests have an animal; the customer's animals do.
+      final taken = <String?>{};
       final found = <OccasionSummary>[];
       String? cursor;
-      // shortcut: the newest 10 pages; ask the API for a status filter if a customer ever has more requests.
+      // shortcut: the newest 10 pages of each; ask the API for a linkable filter if a customer ever has more.
+      for (var i = 0; i < 10; i++) {
+        final page = await animals.list(cursor: cursor);
+        taken.addAll(page.items.map((a) => a.occasionRequestId));
+        cursor = page.nextCursor;
+        if (cursor == null) break;
+      }
+      cursor = null;
       for (var i = 0; i < 10; i++) {
         final page = await repo.list(cursor: cursor);
-        found.addAll(page.items.where((o) => o.status == OccasionStatus.needsQuote));
+        found.addAll(page.items.where((o) => o.status == OccasionStatus.needsQuote && !taken.contains(o.id)));
         cursor = page.nextCursor;
         if (cursor == null) break;
       }
