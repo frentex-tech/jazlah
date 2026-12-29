@@ -35,7 +35,7 @@ export function VisitsWeek({ days, selected, onSelect, canChange, busy, onCloseD
 
   return (
     <div className="flex w-full items-start gap-s20 max-lg:flex-col">
-      <div role="tablist" aria-label={t('week.days')} className="flex min-w-0 flex-1 gap-s8 overflow-x-auto">
+      <div role="tablist" aria-label={t('week.days')} className="flex min-w-0 flex-1 gap-s8 overflow-x-auto max-lg:w-full">
         {days.map((d) => (
           <button
             key={d.date}

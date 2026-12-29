@@ -66,7 +66,9 @@ function connect(backend: Pick<OrdersBackend, 'get'>, panel: OrdersPanel, token:
       connections.get(key)?.listeners.forEach((listener) => listener.onVisit?.({ bookingId: payload?.bookingId }));
     });
   }
-  socket.on('connect_error', () => {
+  socket.on('connect_error', (err: Error) => {
+    // The one trace of a relay that can't reach /rt (the API's refusal reason or the transport error; never the token).
+    console.warn(`realtime relay (${panel}): /rt unavailable: ${err.message}`);
     const connection = connections.get(key);
     // A socket that has never connected (an API without the gateway, or one that is
     // down) must not hold the streams: tell the routes, so the browsers poll.
