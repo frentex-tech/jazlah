@@ -1578,6 +1578,7 @@
   "animalRefunded": "Your deposit was refunded.",
   "animalErrStatus": "The animal's status changed. Check it, then try again.",
   "animalErrNotLinkable": "The animal can't be linked to this request. Choose another one.",
+  "animalErrLinkCooked": "You can't link the animal to a cooked request.",
   "menuVisits": "My visits",
   "visitsServiceTitle": "Farm visits",
   "visitsServiceSubtitle": "Book a visit and pick your animal yourself",

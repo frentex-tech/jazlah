@@ -1007,6 +1007,7 @@ class MockOccasionsRepository implements OccasionsRepository {
         OccasionSummary.fromJson({
           ...j,
           'nextAction': (j['allowedActions'] as List).firstOrNull,
+          'hasCooking': r.input.lines.any((l) => l.cookDishId != null),
         }),
       );
     }
