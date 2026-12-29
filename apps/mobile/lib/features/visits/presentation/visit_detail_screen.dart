@@ -173,10 +173,18 @@ class _VisitDetailScreenState extends ConsumerState<VisitDetailScreen> {
         final until = b.freeCancelUntil;
         if (b.feeHalalas == 0 || until == null) {
           if (instructions) return null;
-          return VisitNote(kind: VisitNoteKind.info, title: l10n.visitsFreeCancelTitle, body: l10n.visitsCancelAnyTimeBody);
+          return VisitNote(
+            kind: VisitNoteKind.info,
+            title: l10n.visitsFreeCancelTitle,
+            body: l10n.visitsCancelAnyTimeBody,
+          );
         }
         if (now.isAfter(until)) {
-          return VisitNote(kind: VisitNoteKind.warning, title: l10n.visitsLateCancelTitle, body: l10n.visitsLateCancelBody);
+          return VisitNote(
+            kind: VisitNoteKind.warning,
+            title: l10n.visitsLateCancelTitle,
+            body: l10n.visitsLateCancelBody,
+          );
         }
         return instructions
             ? null

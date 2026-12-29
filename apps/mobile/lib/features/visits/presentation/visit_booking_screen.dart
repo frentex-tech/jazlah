@@ -152,9 +152,7 @@ class _VisitBookingScreenState extends ConsumerState<VisitBookingScreen> {
                 JChip(
                   label: visitClock(l10n, x.start),
                   selected: x.start == _start,
-                  onTap: x.fits(_visitors)
-                      ? () => setState(() => _start = x.start)
-                      : null,
+                  onTap: x.fits(_visitors) ? () => setState(() => _start = x.start) : null,
                 ),
             ],
           ),

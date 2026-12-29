@@ -22,8 +22,11 @@ final visitsRepositoryProvider = Provider<VisitsRepository>((ref) {
 final visitsClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 /// «زيارات المزارع»: the vendors offering visits.
-final AsyncNotifierProvider<VisitVendorPages, PagedList<VisitVendor>> visitVendorsProvider = AsyncNotifierProvider
-    .autoDispose<VisitVendorPages, PagedList<VisitVendor>>(VisitVendorPages.new, retry: (_, _) => null);
+final AsyncNotifierProvider<VisitVendorPages, PagedList<VisitVendor>> visitVendorsProvider =
+    AsyncNotifierProvider.autoDispose<VisitVendorPages, PagedList<VisitVendor>>(
+      VisitVendorPages.new,
+      retry: (_, _) => null,
+    );
 
 class VisitVendorPages extends PagedNotifier<VisitVendor> {
   @override
@@ -35,7 +38,10 @@ class VisitVendorPages extends PagedNotifier<VisitVendor> {
 
 /// A vendor's slots for the next two weeks.
 final FutureProviderFamily<VisitSlots, String> visitSlotsProvider = FutureProvider.autoDispose
-    .family<VisitSlots, String>((ref, vendorId) => ref.watch(visitsRepositoryProvider).slots(vendorId), retry: (_, _) => null);
+    .family<VisitSlots, String>(
+      (ref, vendorId) => ref.watch(visitsRepositoryProvider).slots(vendorId),
+      retry: (_, _) => null,
+    );
 
 /// The booking screen's vendor card: the vendor from the list, when it is there.
 final FutureProviderFamily<VisitVendor?, String> visitVendorProvider = FutureProvider.autoDispose
@@ -58,7 +64,8 @@ class MyVisitPages extends PagedNotifier<VisitBooking> {
   final VisitsWhen when;
 
   @override
-  Future<CatalogPage<VisitBooking>> fetch(String? cursor) => ref.read(visitsRepositoryProvider).mine(when, cursor: cursor);
+  Future<CatalogPage<VisitBooking>> fetch(String? cursor) =>
+      ref.read(visitsRepositoryProvider).mine(when, cursor: cursor);
 
   @override
   String idOf(VisitBooking item) => item.id;
