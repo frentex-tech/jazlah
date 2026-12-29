@@ -170,7 +170,7 @@ class _AnimalScheduleScreenState extends ConsumerState<AnimalScheduleScreen> {
         children: [
           AnimalBanner.error(
             title: l10n.animalLoadError,
-            body: conflict ? l10n.animalErrStatus : l10n.animalCheckConnection,
+            body: conflict ? l10n.animalErrStatus : errorText(context, optionsAsync.error!),
           ),
         ],
       );

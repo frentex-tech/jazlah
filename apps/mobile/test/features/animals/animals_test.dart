@@ -172,7 +172,7 @@ Future<ProviderContainer> pumpAnimals(
 
 /// The seeded request `oc-1042`, back to waiting for its price.
 Future<OccasionsRepository> waitingOccasion() async {
-  final repo = MockOccasionsRepository(delay: Duration.zero);
+  final repo = MockOccasionsRepository(now: figmaNow, delay: Duration.zero);
   await repo.requestChange('oc-1042', 'x');
   return repo;
 }
@@ -499,7 +499,12 @@ void main() {
     });
 
     testWidgets('a quoted request cannot be linked: make a new one', (t) async {
-      await pumpAnimals(t, detail, FakeAnimals(), occasions: MockOccasionsRepository(delay: Duration.zero));
+      await pumpAnimals(
+        t,
+        detail,
+        FakeAnimals(),
+        occasions: MockOccasionsRepository(now: figmaNow, delay: Duration.zero),
+      );
       await tapText(t, 'اربطه بطلب مناسبة');
       expect(find.byType(JRadio), findsNothing);
       await tapText(t, 'اطلب مناسبة');
@@ -634,6 +639,13 @@ void main() {
       await pumpAnimals(t, const AnimalScheduleScreen(id: 'a3'), FakeAnimals());
       expect(find.textContaining('تغيّرت حالة الحيوان'), findsOneWidget);
       expect(find.text('رجوع'), findsOneWidget);
+    });
+
+    testWidgets('a product no longer sold: the reason from the server, not «check your connection»', (t) async {
+      final repo = FakeAnimals()
+        ..failWith = const ApiError(code: 'PRODUCT_UNAVAILABLE', message: 'هذا المنتج غير متاح حالياً');
+      await pumpAnimals(t, schedule, repo);
+      expect(find.text('هذا المنتج غير متاح حالياً'), findsOneWidget);
     });
   });
 
