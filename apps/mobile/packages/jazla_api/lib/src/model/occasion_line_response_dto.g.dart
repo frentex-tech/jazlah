@@ -83,6 +83,7 @@ OccasionLineResponseDto _$OccasionLineResponseDtoFromJson(
       (v) => (v as num).toInt(),
     ),
     totalHalalas: $checkedConvert('totalHalalas', (v) => (v as num).toInt()),
+    reservedAnimalId: $checkedConvert('reservedAnimalId', (v) => v as String?),
   );
   return val;
 });
@@ -105,6 +106,7 @@ Map<String, dynamic> _$OccasionLineResponseDtoToJson(
   'unitPriceHalalas': instance.unitPriceHalalas,
   'cookExtraHalalas': instance.cookExtraHalalas,
   'totalHalalas': instance.totalHalalas,
+  'reservedAnimalId': ?instance.reservedAnimalId,
 };
 
 const _$OccasionLineResponseDtoPackagingEnumEnumMap = {

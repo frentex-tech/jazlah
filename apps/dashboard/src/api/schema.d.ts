@@ -5014,7 +5014,7 @@ export interface paths {
         put?: never;
         /**
          * Quote an occasion request
-         * @description Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). OCCASION_QUOTE_ANIMAL_MISSING when a linked animal (`linkedAnimal`) is not one line of its product and size, quantity 1, at its agreed price; OCCASION_QUOTE_COVERED_BY_ANIMAL (`details.prepaidHalalas`) when the total is not above the animal’s deposit and credit (nothing would be left to pay). The customer is notified; audited.
+         * @description Admin dashboard, «تسعير الطلب»: the price per carcass replaces the unit price of every line the customer chose; a linked animal (`linkedAnimal`) is added as a line of its own at its agreed price (`lines[].reservedAnimalId`), never priced by the admin; total = carcass price × the customer’s carcasses + the animal’s agreed price + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). OCCASION_QUOTE_COVERED_BY_ANIMAL (`details.prepaidHalalas`) when the total is not above the animal’s deposit and credit (nothing would be left to pay). The customer is notified; audited.
          */
         post: operations["adminQuoteOccasion"];
         delete?: never;
@@ -16763,6 +16763,12 @@ export interface components {
              * @example 300000
              */
             totalHalalas: number;
+            /**
+             * Format: uuid
+             * @description The linked reserved animal this line sells (`linkedAnimal.id`): added by the admin quote at the animal’s agreed price, not priced by the carcass price (animals.md §4.4). Null on the lines the customer chose. Always sent by the API; optional in the schema only so clients built before it still parse.
+             * @example null
+             */
+            reservedAnimalId?: string | null;
         };
         /**
          * @description `line` (one per line), `cook` (one per line with a dish), `services`, `delivery`, `vat` (informational: included, never added).
@@ -49921,7 +49927,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: OCCASION_QUOTE_ANIMAL_MISSING, OCCASION_QUOTE_COVERED_BY_ANIMAL. */
+            /** @description Error. code: OCCASION_QUOTE_COVERED_BY_ANIMAL. */
             422: {
                 headers: {
                     [name: string]: unknown;
