@@ -4,6 +4,7 @@ import type { NewOccasionRequest } from '../new-occasion-request.type';
 import type { OccasionBalanceDue } from '../occasion-balance-due.type';
 import type { NewOccasionRequestEvent } from '../new-occasion-request-event.type';
 import type { OccasionAdminListFilter } from '../occasion-admin-list-filter.type';
+import type { OccasionAnimalLineChange } from '../occasion-animal-line-change.type';
 import type { OccasionRequest } from '../occasion-request.type';
 import type { OccasionStatusCounts } from '../occasion-status-counts.type';
 
@@ -25,6 +26,15 @@ export interface OccasionRequestRepository {
 
   /** The request with its row locked (`SELECT … FOR UPDATE`) for the rest of the transaction; null for none. */
   lockForWrite(id: string): Promise<OccasionRequest | null>;
+
+  /**
+   * Applies a locked request's linked-animal line change (`occasionAnimalLineChange`):
+   * deletes `removeLineIds`, adds `add` after the last line. Answers the request as stored.
+   */
+  applyAnimalLineChange(
+    id: string,
+    change: OccasionAnimalLineChange,
+  ): Promise<OccasionRequest>;
 
   /**
    * Writes a locked request after a transition: its status, quote, review, order and

@@ -12,6 +12,7 @@ import type { NewOccasionRequestEvent } from '../domain/new-occasion-request-eve
 import type { OccasionBalanceDue } from '../domain/occasion-balance-due.type';
 import { occasionAdminRank } from '../domain/occasion-admin-rank';
 import type { OccasionAdminListFilter } from '../domain/occasion-admin-list-filter.type';
+import type { OccasionAnimalLineChange } from '../domain/occasion-animal-line-change.type';
 import type { OccasionRequest } from '../domain/occasion-request.type';
 import { OCCASION_REMINDER_STATUSES } from '../domain/occasion-reminder-statuses.constants';
 import { OCCASION_REQUEST_STATUSES } from '../domain/occasion-request-statuses.constants';
@@ -118,6 +119,49 @@ export class PrismaOccasionRequestRepository implements OccasionRequestRepositor
         SELECT "id" FROM "occasion_requests" WHERE "id" = ${id}::uuid FOR UPDATE`,
     );
     return this.findOne({ id });
+  }
+
+  async applyAnimalLineChange(
+    id: string,
+    change: OccasionAnimalLineChange,
+  ): Promise<OccasionRequest> {
+    if (change.removeLineIds.length > 0)
+      await this.query(() =>
+        this.db.client.occasionRequestLine.deleteMany({
+          where: { requestId: id, id: { in: [...change.removeLineIds] } },
+        }),
+      );
+    const line = change.add;
+    if (line !== null) {
+      const last = await this.query(() =>
+        this.db.client.occasionRequestLine.aggregate({
+          where: { requestId: id },
+          _max: { position: true },
+        }),
+      );
+      await this.query(() =>
+        this.db.client.occasionRequestLine.create({
+          data: {
+            requestId: id,
+            position: (last._max.position ?? -1) + 1,
+            productId: line.productId,
+            sizeId: line.sizeId,
+            quantity: line.quantity,
+            cuttingStyleId: line.cuttingStyleId,
+            packaging: line.packaging,
+            exclusionItemIds: [...line.exclusionItemIds],
+            cookDishId: line.cookDishId,
+            estimateUnitHalalas: line.estimateUnit.halalas,
+            unitHalalas: line.unit.halalas,
+            cookExtraHalalas: line.cookExtraPerUnit.halalas,
+            snapshot: line.names,
+          },
+        }),
+      );
+    }
+    const stored = await this.findOne({ id });
+    if (stored === null) throw new RangeError(`Request ${id} vanished`);
+    return stored;
   }
 
   async save(

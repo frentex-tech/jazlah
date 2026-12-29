@@ -9,8 +9,9 @@ import { quoteExpiryFrom } from './quote-expiry-from';
 
 /**
  * An admin prices the request (contract §4.2), from `needs_quote` or `expired` (else
- * QUOTE_NOT_ALLOWED): every line's unit becomes `carcassUnit` (its `estimateUnit` stays),
- * quoted = carcassUnit × carcasses + cook extras + services + delivery, the settings'
+ * QUOTE_NOT_ALLOWED): every customer line's unit becomes `carcassUnit` (its `estimateUnit`
+ * stays), a linked animal's line (`names.reservedAnimalId`) stays at its agreed price,
+ * quoted = the lines + cook extras + services + delivery, the settings'
  * deposit share is taken, and it expires `quoteValidityHours` from now. The review reason
  * and change note stay as they were. Cooked and raw lines together (a request made before
  * the rule): OCCASION_COOKING_MIXED (`assertOccasionCookingIsolated`).
@@ -26,7 +27,10 @@ export function quoteOccasionRequest(
   assertOccasionCookingIsolated(request.lines);
   const lines = request.lines.map((line) => ({
     ...line,
-    unit: quote.carcassUnit,
+    unit:
+      line.names.reservedAnimalId === undefined
+        ? quote.carcassUnit
+        : line.estimateUnit,
   }));
   const { total } = priceOccasion({
     lines,

@@ -406,7 +406,12 @@ Allowed when:
 Effect:
 - The animal becomes `linked_occasion` with `occasionRequestId`.
 - The occasion request (customer and admin views) gains `linkedAnimal { id, number, product { id, nameAr, nameEn }, size { id, nameAr, nameEn }, tagNumber, agreedPriceHalalas, depositHalalas, visitFeeCreditHalalas, prepaidHalalas }`, where `prepaidHalalas` = deposit + credit. It is `null` without a linked animal.
-- **The admin's quote must include the animal (A2):** one quote line for the animal's product/size, quantity 1, at `agreedPriceHalalas`. Otherwise the quote is refused with `422 OCCASION_QUOTE_ANIMAL_MISSING`. This is a change to the occasions quote use case, made in #167.
+- **The quote adds the animal as a line of its own (A2, P5U2-1):** when the admin quotes, the API adds one line for the animal: its product and size, quantity 1, at `agreedPriceHalalas`, with no cutting, packaging, exclusions or dish. The admin's `carcassUnitHalalas` prices only the lines the customer chose. quoted = carcassUnit × the customer's carcasses + the animal's agreed price + cook extras + services + delivery.
+  - The line comes back in `lines[]` with `reservedAnimalId` = the animal's id (null on the customer's lines). It is added once, and dropped on a later quote if the animal is no longer linked (released at expiry).
+  - The order, the breakdown («1 × …») and the day's carcass count include it like any other line.
+  - `OCCASION_QUOTE_ANIMAL_MISSING` is no longer returned (the code stays reserved).
+  - The admin occasion detail shows the animal from `linkedAnimal` and `prepaidHalalas` (already in the response).
+- **No match between the animal and the request's lines:** link-occasion checks only the platform vendor and `needs_quote`. A lamb can be linked to a request for goats; the admin sees the animal in the detail and its line in the quote, and can reject the request.
 - **The quote must leave something to pay (#1068):** a total at or under the animal's deposit + credit is refused with `422 OCCASION_QUOTE_COVERED_BY_ANIMAL` (`details.prepaidHalalas`): the customer would have no payment to make, so the request could never move. The admin adds the occasion's other lines.
 - **The animal's deposit and credit count as already paid toward the occasion (A2):**
   - They are subtracted from the occasion's deposit first, then from the balance.
@@ -501,7 +506,7 @@ Notices: push + inbox through the outbox (`notifications.transactional`). They c
 | `ANIMAL_DEPOSIT_EXPIRED` | 409 | انتهت مهلة دفع العربون. | The deposit time has run out. |
 | `ANIMAL_DEPOSIT_TOO_HIGH` | 422 | العربون لازم يكون أقل من السعر المتفق عليه أو يساويه. | The deposit can't be more than the agreed price. |
 | `ANIMAL_TAG_TAKEN` | 409 | رقم الأذن مستخدم لحيوان ثاني. | This tag number is already used for another animal. |
-| `OCCASION_QUOTE_ANIMAL_MISSING` | 422 | العرض لازم يشمل الحيوان المرتبط بالطلب. | The quote must include the animal linked to the request. |
+| `OCCASION_QUOTE_ANIMAL_MISSING` | 422 | العرض لازم يشمل الحيوان المرتبط بالطلب. | The quote must include the animal linked to the request. No longer returned since P5U2-1 (the quote adds the animal itself); kept reserved. |
 | `OCCASION_QUOTE_COVERED_BY_ANIMAL` | 422 | مبلغ العرض ما يزيد عن المدفوع مسبقًا للحيوان، أضف باقي بنود المناسبة. | The quote doesn't exceed what the animal already paid. Add the occasion's other items. |
 | `ANIMAL_NOT_LINKABLE` | 422 | ما تقدر تربط هذا الحيوان بهذا الطلب. | This animal can't be linked to that request. |
 
@@ -563,7 +568,7 @@ Checked at 1.0 `67799505`, 1.1.0 `957c48f0` and 1.2.0 `6ba97aeb` (#1025; `bec736
   - deposit = agreed → credit 0, order total = packaging + delivery, no RangeError (A1);
   - a credit larger than agreed − deposit is capped (A1);
   - customer cancel after the deposit → no refund row; vendor cancel → a full refund to the original method; a late capture after cancel → an automatic refund;
-  - link-occasion: a non-platform vendor → 422; a `quoted` request → 422 `occasion_not_open`; occasions flag off → `FEATURE_DISABLED` and no `link_occasion` in `allowedActions`; a `needs_quote` request → `linked_occasion`; the admin quote without the animal line → `OCCASION_QUOTE_ANIMAL_MISSING`; the §4.4 example's deposit due 65,000 and balance due 280,000; the occasion cancelled before slaughter (paid or not) → the animal back to `deposit_paid` (C10);
+  - link-occasion: a non-platform vendor → 422; a `quoted` request → 422 `occasion_not_open`; occasions flag off → `FEATURE_DISABLED` and no `link_occasion` in `allowedActions`; a `needs_quote` request → `linked_occasion`; the admin quote adds the animal line at its agreed price, once (P5U2-1); the §4.4 example's deposit due 65,000 and balance due 280,000; the occasion cancelled before slaughter (paid or not) → the animal back to `deposit_paid` (C10);
   - the action answer equals the next GET.
 - Unit tests: the state machine (every row of §2.1), `priceOrder` with deposit and credit (0, 1 halala, deposit + credit = subtotal, over the subtotal → RangeError), and the expiry job twice → one cancel.
 

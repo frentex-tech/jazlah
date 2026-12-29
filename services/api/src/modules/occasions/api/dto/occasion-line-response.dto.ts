@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LocalizedTextResponseDto } from '@common/dto/localized-text-response.dto';
 import { PRODUCT_PACKAGINGS } from '@modules/catalog';
 import { OccasionCookDishResponseDto } from './occasion-cook-dish-response.dto';
@@ -113,4 +113,14 @@ export class OccasionLineResponseDto {
       'The line’s total, halalas: unit price × quantity + the cook extra.',
   })
   totalHalalas!: number;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    example: null,
+    description:
+      'The linked reserved animal this line sells (`linkedAnimal.id`): added by the admin quote at the animal’s agreed price, not priced by the carcass price (animals.md §4.4). Null on the lines the customer chose. Always sent by the API; optional in the schema only so clients built before it still parse.',
+  })
+  reservedAnimalId?: string | null;
 }

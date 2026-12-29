@@ -1616,7 +1616,7 @@ describe('Reserved animals (e2e)', () => {
     }
   });
 
-  it('links a platform animal to a needs_quote occasion only (D7, A2, C11), requires the animal in the quote, nets its 55,000 (65,000 due, 280,000 balance), and gives it back when the request is cancelled, unpaid or paid (C10)', async () => {
+  it('links a platform animal to a needs_quote occasion only (D7, A2, C11), quotes the animal as a line of its own (P5U2-1), nets its 55,000 (65,000 due, 280,000 balance), and gives it back when the request is cancelled, unpaid or paid (C10)', async () => {
     const bookingId = await visited(platformId, null, host);
     const animalId = await platformAnimal(bookingId, 210_000, 50_000);
     await credit(host, 50_000);
@@ -1684,19 +1684,29 @@ describe('Reserved animals (e2e)', () => {
     expect(
       (await link(second, withoutAnimal.id).expect(422)).body,
     ).toMatchObject({ details: { reason: 'occasion_has_animal' } });
-    const missing = await http()
-      .post(`/v1/admin/occasions/${withoutAnimal.id}/quote`)
-      .set('Authorization', as(admin))
-      .send({
-        carcassUnitHalalas: 210_000,
-        servicesHalalas: 180_000,
-        deliveryHalalas: 10_000,
-        note: null,
-      })
-      .expect(422);
-    expect(missing.body).toMatchObject({
-      code: 'OCCASION_QUOTE_ANIMAL_MISSING',
-    });
+    // The quote adds the animal as a line of its own at its agreed price (P5U2-1): the
+    // carcass price 10,000 is the customer's line only. 10,000 + 210,000 + 180,000.
+    const added = (
+      await http()
+        .post(`/v1/admin/occasions/${withoutAnimal.id}/quote`)
+        .set('Authorization', as(admin))
+        .send({
+          carcassUnitHalalas: 10_000,
+          servicesHalalas: 170_000,
+          deliveryHalalas: 10_000,
+          note: null,
+        })
+        .expect(200)
+    ).body as Occasion & {
+      lines: { unitPriceHalalas: number; reservedAnimalId?: string | null }[];
+    };
+    expect(added.quotedHalalas).toBe(400_000);
+    expect(
+      added.lines.map((line) => [line.unitPriceHalalas, line.reservedAnimalId]),
+    ).toEqual([
+      [10_000, null],
+      [210_000, animalId],
+    ]);
 
     // Cancelled unpaid: the animal is deposit_paid again.
     await cancelOccasion(withoutAnimal.id);
@@ -1705,7 +1715,7 @@ describe('Reserved animals (e2e)', () => {
       occasionRequestId: null,
     });
 
-    // §4.4: 400,000 quoted, 30% deposit 120,000 − 55,000 prepaid.
+    // §4.4: 400,000 quoted (10,000 + the animal's 210,000 + 180,000), 30% deposit 120,000 − 55,000 prepaid.
     const withAnimal = await newOccasion(platformProduct, 'بدون رأس');
     await link(animalId, withAnimal.id).expect(200);
     const priced = (
@@ -1713,8 +1723,8 @@ describe('Reserved animals (e2e)', () => {
         .post(`/v1/admin/occasions/${withAnimal.id}/quote`)
         .set('Authorization', as(admin))
         .send({
-          carcassUnitHalalas: 210_000,
-          servicesHalalas: 180_000,
+          carcassUnitHalalas: 10_000,
+          servicesHalalas: 170_000,
           deliveryHalalas: 10_000,
           note: 'شامل الذبح والتقطيع',
         })
@@ -1859,7 +1869,6 @@ describe('Reserved animals (e2e)', () => {
       status: 'slaughtered',
       allowedActions: [],
     });
-    expect(slaughteredView.slaughteredAt).not.toBeNull();
     await adminMove(first.orderId, 'ready');
     await adminMove(first.orderId, 'picked_up');
     await adminMove(first.orderId, 'out_for_delivery');

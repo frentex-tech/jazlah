@@ -64,6 +64,8 @@ export class CatalogReservedAnimalCatalog implements ReservedAnimalCatalog {
       sizes: p.sizes.map((size) => ({
         id: size.id,
         name: size.tag ?? weightName(size.approxWeightGrams),
+        approxWeightGrams: size.approxWeightGrams,
+        tag: size.tag,
       })),
     }));
   }
