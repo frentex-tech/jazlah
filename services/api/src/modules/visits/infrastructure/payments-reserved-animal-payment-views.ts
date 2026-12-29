@@ -23,7 +23,10 @@ import type { ReservedAnimalPaymentMethods } from '../domain/reserved-animal-pay
 export class PaymentsReservedAnimalPaymentViews implements ReservedAnimalPaymentViews {
   constructor(
     @Inject(PAYMENT_REPOSITORY)
-    private readonly payments: Pick<PaymentRepository, 'listOfReservedAnimal'>,
+    private readonly payments: Pick<
+      PaymentRepository,
+      'listOfReservedAnimal' | 'hasPendingRefund'
+    >,
     @Inject(paymentsConfig.KEY)
     private readonly config: Pick<PaymentsConfig, 'publicBaseUrl'>,
     @Inject(FeatureFlagsService)
@@ -39,9 +42,13 @@ export class PaymentsReservedAnimalPaymentViews implements ReservedAnimalPayment
     const latest = await Promise.all(
       animalIds.map(async (id) => {
         const attempts = await this.payments.listOfReservedAnimal(id);
-        // The kept deposit, not a later attempt refunded as a late capture (P5A-1).
+        // The kept deposit, not a late capture refunded or still being refunded (P5A-1, P5A2-3).
+        const captured = attempts.filter((a) => a.status === 'captured');
+        const pending = await Promise.all(
+          captured.map((a) => this.payments.hasPendingRefund(a.id)),
+        );
         const attempt =
-          attempts.find((a) => a.status === 'captured') ?? attempts[0];
+          captured.find((_, i) => !pending[i]) ?? captured[0] ?? attempts[0];
         return attempt === undefined
           ? null
           : ([id, this.toView(attempt)] as const);
