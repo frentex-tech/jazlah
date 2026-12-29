@@ -49,6 +49,7 @@ import { ANIMAL_DEPOSIT_DEADLINES } from './domain/ports/animal-deposit-deadline
 import { ANIMAL_DEPOSIT_REFUNDS } from './domain/ports/animal-deposit-refunds.port';
 import { ANIMAL_DEPOSIT_WALLET } from './domain/ports/animal-deposit-wallet.port';
 import { ANIMAL_NOTICES } from './domain/ports/animal-notices.port';
+import { VISIT_EARNINGS } from './domain/ports/visit-earnings.port';
 import { RESERVED_ANIMAL_CATALOG } from './domain/ports/reserved-animal-catalog.port';
 import { RESERVED_ANIMAL_CUSTOMERS } from './domain/ports/reserved-animal-customers.port';
 import { RESERVED_ANIMAL_ORDERS } from './domain/ports/reserved-animal-orders.port';
@@ -61,6 +62,7 @@ import { CatalogReservedAnimalCatalog } from './infrastructure/catalog-reserved-
 import { LedgerAnimalDepositWallet } from './infrastructure/ledger-animal-deposit-wallet';
 import { MediaServiceReservedAnimalPhotos } from './infrastructure/media-service-reserved-animal-photos';
 import { OrdersReservedAnimalOrders } from './infrastructure/orders-reserved-animal-orders';
+import { OutboxVisitEarnings } from './infrastructure/outbox-visit-earnings';
 import { OutboxAnimalNotices } from './infrastructure/outbox-animal-notices';
 import { PaymentsReservedAnimalPaymentViews } from './infrastructure/payments-reserved-animal-payment-views';
 import { PrismaAnimalDepositDeadlines } from './infrastructure/prisma-animal-deposit-deadlines';
@@ -175,6 +177,7 @@ import { VisitsScheduler } from './visits.scheduler';
       useExisting: RefundAnimalDepositUseCase,
     },
     { provide: ANIMAL_NOTICES, useClass: OutboxAnimalNotices },
+    { provide: VISIT_EARNINGS, useClass: OutboxVisitEarnings },
     { provide: ANIMAL_DEPOSIT_WALLET, useClass: LedgerAnimalDepositWallet },
     {
       provide: ANIMAL_DEPOSIT_DEADLINES,

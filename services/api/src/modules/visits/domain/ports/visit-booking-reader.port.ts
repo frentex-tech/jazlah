@@ -7,6 +7,11 @@ export interface VisitBookingReader {
     bookingId: string,
     vendorId: string,
   ): Promise<VisitBookingSummary | null>;
+  /** The same, with the booking row locked for the caller's transaction (its credit read once, against the lapse sweep). */
+  lockForVendor(
+    bookingId: string,
+    vendorId: string,
+  ): Promise<VisitBookingSummary | null>;
 }
 
 export const VISIT_BOOKING_READER = Symbol('VISIT_BOOKING_READER');

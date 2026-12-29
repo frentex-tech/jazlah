@@ -15,12 +15,12 @@ export interface ReservedAnimalRepository {
   /**
    * Stores a registered animal; the number comes from the sequence. ANIMAL_TAG_TAKEN when
    * a live animal of the vendor has the tag (any case); TRANSACTION_CONFLICT when another
-   * live animal took the booking's credit meanwhile (a retry reads `hasLiveCredit` true).
+   * live animal took the booking's credit meanwhile (a retry reads `hasTakenCredit` true).
    */
   create(animal: NewReservedAnimal): Promise<ReservedAnimal>;
 
-  /** Whether a live (not cancelled) animal took this booking's visit-fee credit. */
-  hasLiveCredit(bookingId: string): Promise<boolean>;
+  /** Whether any animal ever took this booking's visit-fee credit, cancelled ones included (usable once, §4.4). */
+  hasTakenCredit(bookingId: string): Promise<boolean>;
 
   /** Every animal registered from this booking, cancelled ones included, oldest `registeredAt` first, then id (animals.md §4.5). */
   listForBooking(bookingId: string): Promise<ReservedAnimal[]>;

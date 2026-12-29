@@ -13,6 +13,7 @@ import { InMemoryReservedAnimals } from '../domain/fakes/in-memory-reserved-anim
 import { InMemoryVisitSchedule } from '../domain/fakes/in-memory-visit-schedule.fake';
 import { RecordedAnimalDepositRefunds } from '../domain/fakes/recorded-animal-deposit-refunds.fake';
 import { RecordedAnimalNotices } from '../domain/fakes/recorded-animal-notices.fake';
+import { RecordedVisitEarnings } from '../domain/fakes/recorded-visit-earnings.fake';
 import { ReservedAnimalStateMachine } from '../domain/reserved-animal.state-machine';
 import type { ReservedAnimal } from '../domain/reserved-animal.type';
 import { ReservedAnimalViewLoader } from './reserved-animal-view-loader';
@@ -57,9 +58,11 @@ export function reservedAnimalsKit() {
   const bookings = new FixedVisitBookingReader();
   bookings.bookings.push({
     id: KIT.booking,
+    number: 1001,
     vendorId: KIT.vendor,
     userId: KIT.customer,
     status: 'checked_in',
+    feeHalalas: 5000,
     feeCreditHalalas: 5000,
   });
   const photos = new FixedReservedAnimalPhotos();
@@ -102,6 +105,7 @@ export function reservedAnimalsKit() {
     schedule,
     settings: new FixedReservedAnimalSettings(),
     notices: new RecordedAnimalNotices(),
+    earnings: new RecordedVisitEarnings(),
     refunds: new RecordedAnimalDepositRefunds(),
     clock: new FixedClock(KIT.now),
     transactions: { run: <T>(work: () => Promise<T>) => work() },

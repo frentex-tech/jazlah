@@ -7,6 +7,11 @@ import {
   VISIT_BOOKINGS,
   type VisitBookingRepository,
 } from '../domain/ports/visit-bookings.port';
+import {
+  VISIT_EARNINGS,
+  type VisitEarnings,
+} from '../domain/ports/visit-earnings.port';
+import { paidFeeOf, visitFeeEarning } from '../domain/visit-earnings-of';
 import type { VisitBookingVendorAction } from '../domain/visit-booking-vendor-action.type';
 import { visitBookingVendorActions } from '../domain/visit-booking-vendor-actions';
 import type { VisitBooking } from '../domain/visit-booking.type';
@@ -29,7 +34,8 @@ const DONE: Readonly<
  * booking's lock, whatever `visitsEnabled` (D4). A repeat in the state it left answers the
  * booking with no second effect; an action the vendor can't use now is
  * VISIT_ACTION_NOT_ALLOWED `{status, action}`. A cancel refunds the paid fee in full and
- * notifies the customer. NOT_FOUND for another vendor's booking or one never `booked`.
+ * notifies the customer; a no-show earns the vendor the paid fee (E1, §4.4), in the same
+ * transaction. NOT_FOUND for another vendor's booking or one never `booked`.
  */
 @Injectable()
 export class ActOnVendorVisitBookingUseCase {
@@ -46,6 +52,7 @@ export class ActOnVendorVisitBookingUseCase {
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(VISIT_EARNINGS) private readonly earnings: VisitEarnings,
   ) {}
 
   async execute(
@@ -70,12 +77,18 @@ export class ActOnVendorVisitBookingUseCase {
         });
       if (action === 'cancel')
         return this.canceller.cancel(locked, 'vendor', reason, moment.now);
-      return this.bookings.update(
-        locked.id,
-        action === 'check_in'
-          ? { status: 'checked_in', checkedInAt: moment.now }
-          : { status: 'no_show', noShowAt: moment.now },
-      );
+      if (action === 'check_in')
+        return this.bookings.update(locked.id, {
+          status: 'checked_in',
+          checkedInAt: moment.now,
+        });
+      const missed = await this.bookings.update(locked.id, {
+        status: 'no_show',
+        noShowAt: moment.now,
+      });
+      const earned = visitFeeEarning(missed, paidFeeOf(missed));
+      if (earned !== null) await this.earnings.earned(earned);
+      return missed;
     });
     return this.views.one(booking);
   }

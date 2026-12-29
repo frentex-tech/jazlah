@@ -1,5 +1,6 @@
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { Money } from '@common/money/money';
 import { CancelMyReservedAnimalUseCase } from './cancel-my-reserved-animal.use-case';
 import { InMemoryAnimalPayments } from './in-memory-animal-payments.fake';
 import {
@@ -19,6 +20,7 @@ describe('CancelMyReservedAnimalUseCase', () => {
       kit.transactions,
       kit.clock,
       kit.views,
+      kit.earnings,
     );
     return { kit, payments, useCase };
   }
@@ -85,5 +87,41 @@ describe('CancelMyReservedAnimalUseCase', () => {
 
     expect(view.animal.status).toBe('cancelled');
     expect(payments.moves).toEqual([{ id: attempt.id, to: 'cancelled' }]);
+  });
+
+  it('earns the vendor the credit (E2) and the paid deposit (E3) on a customer cancel', async () => {
+    const { kit, useCase } = setup();
+    const animal = await seedAnimal(kit.animals, (a) => ({
+      ...a,
+      status: 'deposit_paid',
+      depositPaidWith: 'mada',
+      depositPaidAt: KIT.now,
+      visitFeeCredit: Money.of(5_000),
+      creditedBookingId: KIT.booking,
+    }));
+    await useCase.execute({ userId: KIT.customer, animalId: animal.id });
+    expect(kit.earnings.entries).toEqual([
+      {
+        referenceType: 'visit-fee-credit',
+        referenceId: animal.id,
+        vendorId: KIT.vendor,
+        grossHalalas: 5_000,
+        reference: 'AN-000001',
+      },
+      {
+        referenceType: 'animal-deposit',
+        referenceId: animal.id,
+        vendorId: KIT.vendor,
+        grossHalalas: 50_000,
+        reference: 'AN-000001',
+      },
+    ]);
+  });
+
+  it('earns nothing for an unpaid animal with no credit', async () => {
+    const { kit, useCase } = setup();
+    const animal = await seedAnimal(kit.animals);
+    await useCase.execute({ userId: KIT.customer, animalId: animal.id });
+    expect(kit.earnings.entries).toEqual([]);
   });
 });

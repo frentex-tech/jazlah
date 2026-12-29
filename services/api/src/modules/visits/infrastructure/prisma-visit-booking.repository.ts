@@ -221,6 +221,38 @@ export class PrismaVisitBookingRepository implements VisitBookingRepository {
     return rows.map((row) => row.id);
   }
 
+  async creditLapsed(
+    completedAfter: Date,
+    completedUpTo: Date,
+  ): Promise<string[]> {
+    const rows = await this.query(() =>
+      this.db.client.visitBooking.findMany({
+        where: {
+          status: 'completed',
+          feeCreditAvailable: true,
+          feeHalalas: { gt: 0 },
+          feePaidAt: { not: null },
+          refundStatus: null,
+          completedAt: { gt: completedAfter, lte: completedUpTo },
+          creditedAnimals: { none: {} },
+        },
+        orderBy: { completedAt: 'asc' },
+        select: { id: true },
+      }),
+    );
+    if (rows.length === 0) return [];
+    // Skip what an earlier run already sent (OutboxVisitEarnings' key), so the 15-minute job doesn't relock them.
+    const keyOf = (id: string) => `visit-earning:visit-fee:${id}`;
+    const sent = await this.query(() =>
+      this.db.client.outboxEvent.findMany({
+        where: { sourceKey: { in: rows.map((row) => keyOf(row.id)) } },
+        select: { sourceKey: true },
+      }),
+    );
+    const done = new Set(sent.map((row) => row.sourceKey));
+    return rows.map((row) => row.id).filter((id) => !done.has(keyOf(id)));
+  }
+
   private async page(
     where: Prisma.VisitBookingWhereInput,
     order: 'asc' | 'desc',

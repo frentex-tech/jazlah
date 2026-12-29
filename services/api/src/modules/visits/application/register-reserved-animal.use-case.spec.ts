@@ -39,6 +39,7 @@ describe('RegisterReservedAnimalUseCase', () => {
       kit.clock,
       kit.views,
       kit.schedule,
+      kit.earnings,
     );
     return { kit, useCase };
   }
@@ -69,6 +70,50 @@ describe('RegisterReservedAnimalUseCase', () => {
     const second = await useCase.execute(command({ tagNumber: 'SA-4472' }));
     expect(second.animal.visitFeeCredit.halalas).toBe(0);
     expect(second.animal.creditedBookingId).toBeNull();
+    // The whole fee became credit: no E1 (c = fee).
+    expect(kit.earnings.entries).toEqual([]);
+  });
+
+  it('writes E1 for the fee left over when the A1 cap makes the credit smaller (fee − c)', async () => {
+    const { kit, useCase } = setup();
+    const view = await useCase.execute(
+      command({ agreedPriceHalalas: 52_000, depositHalalas: 50_000 }),
+    );
+    expect(view.animal.visitFeeCredit.halalas).toBe(2_000);
+    expect(kit.earnings.entries).toEqual([
+      {
+        referenceType: 'visit-fee',
+        referenceId: KIT.booking,
+        vendorId: KIT.vendor,
+        grossHalalas: 3_000,
+        reference: 'VS-1001',
+      },
+    ]);
+  });
+
+  it('gives no credit to a second animal once the credited one was cancelled (usable once)', async () => {
+    const { kit, useCase } = setup();
+    const first = await useCase.execute(command());
+    await kit.animals.save({
+      ...first.animal,
+      status: 'cancelled',
+      cancelReason: 'customer_cancelled',
+    });
+    const second = await useCase.execute(command({ tagNumber: 'SA-4472' }));
+    expect(second.animal.visitFeeCredit.halalas).toBe(0);
+    expect(second.animal.creditedBookingId).toBeNull();
+    expect(kit.earnings.entries).toEqual([]);
+  });
+
+  it('writes nothing when the booking has no credit to give', async () => {
+    const { kit, useCase } = setup();
+    kit.bookings.bookings.splice(0, 1, {
+      ...kit.bookings.bookings[0],
+      feeCreditHalalas: 0,
+    });
+    const view = await useCase.execute(command());
+    expect(view.animal.visitFeeCredit.halalas).toBe(0);
+    expect(kit.earnings.entries).toEqual([]);
   });
 
   it('starts deposit_paid with no due time for a deposit of 0, and takes no photo when none is given', async () => {
@@ -93,9 +138,11 @@ describe('RegisterReservedAnimalUseCase', () => {
     const { kit, useCase } = setup();
     kit.bookings.bookings.splice(0, 1, {
       id: KIT.booking,
+      number: 1001,
       vendorId: KIT.vendor,
       userId: KIT.customer,
       status: 'booked',
+      feeHalalas: 5000,
       feeCreditHalalas: 0,
     });
     await expect(useCase.execute(command())).rejects.toMatchObject({

@@ -15,4 +15,11 @@ export class FixedVisitBookingReader implements VisitBookingReader {
       ) ?? null,
     );
   }
+
+  lockForVendor(
+    bookingId: string,
+    vendorId: string,
+  ): Promise<VisitBookingSummary | null> {
+    return this.findForVendor(bookingId, vendorId);
+  }
 }

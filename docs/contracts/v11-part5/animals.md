@@ -140,7 +140,7 @@ Field rules:
 - **`photo`** is `null` without a photo. Its `url` is a presigned GET that lives 15 minutes; the client re-reads the animal for a new one.
 - **`visitFeeCreditHalalas`** comes from the booking's `feeCreditHalalas` (visits.md). That is the booking-time `feeHalalas` when `feeCreditAvailable` was true and the fee was captured and not refunded; otherwise it is 0.
   - **Once per booking:** only the first animal registered from a booking takes the credit. Later animals from the same booking get `0`.
-  - If the credited animal is cancelled, the next animal registered from that booking can take it.
+  - If the credited animal is cancelled, the credit lapses (#170, visits.md §4.4): the vendor earns it, and no other animal from that booking can take it.
   - The database holds this with a partial unique index on `credited_booking_id` (§9).
   - It is fixed at registration and subtracted once, in the order.
   - **Capped (A1):** credit = min(booking `feeCreditHalalas`, agreed − deposit). So deposit + credit never exceeds agreed, and `priceOrder` never throws. With deposit = agreed the credit is 0, and the order total is packaging + delivery.
@@ -544,7 +544,7 @@ Checked at 1.0 `67799505`, 1.1.0 `957c48f0` and 1.2.0 `6ba97aeb` (#1025; `bec736
 - Admin animal screens.
 - Several animals in one order.
 - Coupons and points on an animal order.
-- Finance entries (#170, API-3): this contract only fixes the amounts finance reads. The deposit is counted once in the order. A forfeited deposit and the visit fee are vendor earnings at the vendor's commission. The credit is vendor-funded, so the sale counts `subtotal − credit` and the fee isn't counted twice.
+- Finance entries (#170, API-3): this contract only fixes the amounts finance reads; the entries are in visits.md §4.4. The deposit and the credit are counted once, inside the order: its sale is the full subtotal. A forfeited deposit and the visit fee (`fee − credit` when an animal takes credit) are vendor earnings at the vendor's commission. When the order is cancelled or returned after slaughter, the vendor keeps the deposit and the credit, and the order's refund covers only what was paid on the order (a vendor-fault compensation is a manual admin decision).
 
 ## 12. Acceptance tests (CI)
 

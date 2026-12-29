@@ -11,6 +11,7 @@ function setUp() {
     kit.views,
     kit.transactions,
     kit.clock,
+    kit.earnings,
   );
   return { kit, useCase };
 }
@@ -83,5 +84,51 @@ describe('ActOnVendorVisitBookingUseCase', () => {
     expect(
       await visitErrorOf(useCase.execute('vendor-1', pending.id, 'cancel')),
     ).toEqual(['NOT_FOUND', undefined]);
+  });
+
+  it('earns the vendor the paid fee on a no-show (E1), once', async () => {
+    const { kit, useCase } = setUp();
+    const booking = kit.bookings.seed({
+      ...today,
+      startsAt: new Date(kit.clock.now().getTime() - 60_000),
+      feeCreditAvailable: true,
+    });
+    await useCase.execute('vendor-1', booking.id, 'no_show');
+    await useCase.execute('vendor-1', booking.id, 'no_show');
+    expect(kit.earnings.entries).toEqual([
+      {
+        referenceType: 'visit-fee',
+        referenceId: booking.id,
+        vendorId: 'vendor-1',
+        grossHalalas: 5_000,
+        reference: `VS-${booking.number}`,
+      },
+    ]);
+  });
+
+  it('earns nothing on a check-in or a vendor cancel (full refund)', async () => {
+    const { kit, useCase } = setUp();
+    const visited = kit.bookings.seed(today);
+    await useCase.execute('vendor-1', visited.id, 'check_in');
+    const cancelled = kit.bookings.seed({ ...today, feePaidWith: 'wallet' });
+    await useCase.execute('vendor-1', cancelled.id, 'cancel', 'Rain');
+    expect(kit.earnings.entries).toEqual([]);
+  });
+
+  it('can’t cancel (and refund) a no-show whose fee was earned', async () => {
+    const { kit, useCase } = setUp();
+    const booking = kit.bookings.seed({
+      ...today,
+      status: 'no_show',
+      feePaidWith: 'wallet',
+    });
+    expect(
+      await visitErrorOf(useCase.execute('vendor-1', booking.id, 'cancel')),
+    ).toEqual([
+      'VISIT_ACTION_NOT_ALLOWED',
+      { status: 'no_show', action: 'cancel' },
+    ]);
+    expect(kit.wallet.movements).toEqual([]);
+    expect(kit.refunds.rows).toEqual([]);
   });
 });

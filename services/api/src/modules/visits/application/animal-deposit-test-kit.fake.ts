@@ -9,6 +9,7 @@ import type { IdempotencyRunner } from '@infra/database/idempotency-runner';
 import { InMemoryAnimalDepositDeadlines } from '../domain/fakes/in-memory-animal-deposit-deadlines.fake';
 import { InMemoryAnimalDepositWallet } from '../domain/fakes/in-memory-animal-deposit-wallet.fake';
 import { InMemoryReservedAnimals } from '../domain/fakes/in-memory-reserved-animals.fake';
+import { RecordedVisitEarnings } from '../domain/fakes/recorded-visit-earnings.fake';
 import { RecordedAnimalNotices } from '../domain/fakes/recorded-animal-notices.fake';
 import { ReservedAnimalStateMachine } from '../domain/reserved-animal.state-machine';
 import type { ReservedAnimal } from '../domain/reserved-animal.type';
@@ -37,6 +38,7 @@ export function animalDepositTestKit<P extends PaymentProvider>(
   const deadlines = new InMemoryAnimalDepositDeadlines(animals);
   const payments = new InMemoryAnimalPayments();
   const notices = new RecordedAnimalNotices();
+  const earnings = new RecordedVisitEarnings();
   const wallet = new InMemoryAnimalDepositWallet();
   const outbox = new InMemoryAnimalOutbox();
   const audit = new InMemoryAuditLog();
@@ -105,6 +107,7 @@ export function animalDepositTestKit<P extends PaymentProvider>(
   return {
     clock,
     animals,
+    earnings,
     deadlines,
     payments,
     notices,

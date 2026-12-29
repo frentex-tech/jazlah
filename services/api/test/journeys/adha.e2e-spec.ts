@@ -21,6 +21,7 @@ import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
 import { InvalidatePublicCatalogUseCase } from '@modules/catalog';
 import { AccrueOrderSaleUseCase } from '@modules/finance/application/accrue-order-sale.use-case';
+import { AccrueVisitEarningUseCase } from '@modules/finance/application/accrue-visit-earning.use-case';
 import { ProcessFinanceFeedUseCase } from '@modules/finance/application/process-finance-feed.use-case';
 import { ReverseOrderRefundUseCase } from '@modules/finance/application/reverse-order-refund.use-case';
 import { OutboxFinanceFeed } from '@modules/finance/infrastructure/outbox-finance-feed';
@@ -1226,6 +1227,7 @@ describe('Adha journeys (e2e)', () => {
       new OutboxFinanceFeed(ownStore(orderIds)),
       app.get(AccrueOrderSaleUseCase),
       app.get(ReverseOrderRefundUseCase),
+      app.get(AccrueVisitEarningUseCase),
       app.get(TransactionRunner),
     ).execute();
   const runPointsFeed = (orderIds: string[]) =>

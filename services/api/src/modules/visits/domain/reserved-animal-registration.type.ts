@@ -13,7 +13,7 @@ export type ReservedAnimalRegistration = Readonly<{
   photoMediaId: string | null;
   agreedPrice: Money;
   deposit: Money;
-  /** The booking's `feeCreditHalalas` still free to take (0 when another live animal took it). */
+  /** The booking's `feeCreditHalalas` still free to take (0 when another animal ever took it). */
   bookingFeeCredit: Money;
   /** `visits.depositPayHours`, read at registration. */
   depositPayHours: number;

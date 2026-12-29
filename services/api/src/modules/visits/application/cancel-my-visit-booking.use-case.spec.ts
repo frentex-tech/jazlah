@@ -71,6 +71,26 @@ describe('CancelMyVisitBookingUseCase', () => {
       refundHalalas: 0,
       refundStatus: null,
     });
+    await useCase.execute('user-1', booking.id, null);
+    // The fee the customer gave up is the vendor's (E1), once.
+    expect(kit.earnings.entries).toEqual([
+      {
+        referenceType: 'visit-fee',
+        referenceId: booking.id,
+        vendorId: 'vendor-1',
+        grossHalalas: 5_000,
+        reference: `VS-${booking.number}`,
+      },
+    ]);
+  });
+
+  it('earns nothing on a refunded cancel or an unpaid pending one', async () => {
+    const { kit, useCase } = setUp();
+    const early = kit.bookings.seed({ feePaidWith: 'wallet' });
+    await useCase.execute('user-1', early.id, null);
+    const { booking } = await pendingCardBooking(kit);
+    await useCase.execute('user-1', booking.id, null);
+    expect(kit.earnings.entries).toEqual([]);
   });
 
   it('cancels a pending booking’s open attempt', async () => {

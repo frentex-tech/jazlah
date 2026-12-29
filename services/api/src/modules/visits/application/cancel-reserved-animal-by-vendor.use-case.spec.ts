@@ -1,5 +1,6 @@
 import { AppError } from '@common/errors/app-error';
 import { ErrorCode } from '@common/errors/error-code.enum';
+import { Money } from '@common/money/money';
 import { CancelReservedAnimalByVendorUseCase } from './cancel-reserved-animal-by-vendor.use-case';
 import { InMemoryAnimalPayments } from './in-memory-animal-payments.fake';
 import {
@@ -21,6 +22,7 @@ describe('CancelReservedAnimalByVendorUseCase', () => {
       kit.clock,
       kit.views,
       kit.schedule,
+      kit.earnings,
     );
     return { kit, payments, useCase };
   }
@@ -113,5 +115,44 @@ describe('CancelReservedAnimalByVendorUseCase', () => {
     );
     expect(kit.animals.animals[0]?.status).toBe('reserved');
     expect(kit.notices.sent).toEqual([]);
+  });
+
+  it('earns the credit (E2) but refunds the deposit, so no E3', async () => {
+    const { kit, useCase } = setup();
+    const animal = await seedAnimal(kit.animals, (a) => ({
+      ...a,
+      status: 'deposit_paid',
+      depositPaidWith: 'wallet',
+      depositPaidAt: KIT.now,
+      visitFeeCredit: Money.of(5_000),
+      creditedBookingId: KIT.booking,
+    }));
+    await cancel(useCase, animal.id);
+    expect(kit.earnings.entries).toEqual([
+      {
+        referenceType: 'visit-fee-credit',
+        referenceId: animal.id,
+        vendorId: KIT.vendor,
+        grossHalalas: 5_000,
+        reference: 'AN-000001',
+      },
+    ]);
+  });
+
+  it('can’t refund a deposit the customer forfeited (already cancelled)', async () => {
+    const { kit, useCase } = setup();
+    const animal = await seedAnimal(kit.animals, (a) => ({
+      ...a,
+      status: 'cancelled',
+      cancelReason: 'customer_cancelled',
+      depositPaidWith: 'wallet',
+      depositPaidAt: KIT.now,
+    }));
+    await expect(cancel(useCase, animal.id)).rejects.toMatchObject({
+      code: ErrorCode.ANIMAL_STATUS_CONFLICT,
+      details: { status: 'cancelled' },
+    });
+    expect(kit.refunds.refunded).toEqual([]);
+    expect(kit.earnings.entries).toEqual([]);
   });
 });

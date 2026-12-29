@@ -7,4 +7,6 @@ export const VISIT_BOOKING_RULES = {
   /** The reminders' leads before `startsAt` (§7.2). */
   reminder24hMs: 24 * HOUR_MS,
   reminder2hMs: 2 * HOUR_MS,
+  /** The fee credit ends this long after `completedAt` (§3.4). */
+  feeCreditMs: 7 * 24 * HOUR_MS,
 } as const;

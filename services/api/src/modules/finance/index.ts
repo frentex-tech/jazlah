@@ -11,3 +11,9 @@ export type { PayoutFilter } from './domain/payout-filter.type';
 export type { PayoutView } from './application/payout-view.type';
 export type { SalesReport } from './application/sales-report.type';
 export type { VatReport } from './application/vat-report.type';
+export { FINANCE_REFERENCE_TYPES } from './domain/finance-reference-types.constants';
+export { FINANCE_TOPICS } from './infrastructure/finance-topics.constants';
+export type {
+  VisitEarningPayload,
+  VisitEarningReferenceType,
+} from './domain/visit-earning-payload.type';

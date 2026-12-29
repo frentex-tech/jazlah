@@ -30,6 +30,7 @@ import { VisitBookingBooker } from './application/visit-booking-booker';
 import { VisitBookingCanceller } from './application/visit-booking-canceller';
 import { VisitBookingViews } from './application/visit-booking-views';
 import { VisitRefundCompleter } from './application/visit-refund-completer';
+import { VISIT_EARNINGS } from './domain/ports/visit-earnings.port';
 import { RESERVED_ANIMALS } from './domain/ports/reserved-animal-repository.port';
 import { VISIT_BOOKING_NOTICES } from './domain/ports/visit-booking-notices.port';
 import { VISIT_BOOKING_PARTIES } from './domain/ports/visit-booking-parties.port';
@@ -38,6 +39,7 @@ import { VISIT_BOOKING_WALLET } from './domain/ports/visit-booking-wallet.port';
 import { VISIT_BOOKINGS } from './domain/ports/visit-bookings.port';
 import { VISIT_REFUND_REQUESTS } from './domain/ports/visit-refund-requests.port';
 import { LedgerVisitBookingWallet } from './infrastructure/ledger-visit-booking-wallet';
+import { OutboxVisitEarnings } from './infrastructure/outbox-visit-earnings';
 import { OutboxVisitBookingNotices } from './infrastructure/outbox-visit-booking-notices';
 import { OutboxVisitRefundRequests } from './infrastructure/outbox-visit-refund-requests';
 import { PrismaReservedAnimalsRepository } from './infrastructure/prisma-reserved-animals.repository';
@@ -107,6 +109,7 @@ import { VisitScheduleModule } from './visit-schedule.module';
     { provide: VISIT_BOOKING_WALLET, useClass: LedgerVisitBookingWallet },
     { provide: VISIT_BOOKING_NOTICES, useClass: OutboxVisitBookingNotices },
     { provide: VISIT_REFUND_REQUESTS, useClass: OutboxVisitRefundRequests },
+    { provide: VISIT_EARNINGS, useClass: OutboxVisitEarnings },
     { provide: VISIT_BOOKING_READER, useClass: RepositoryVisitBookingReader },
     // The booking detail's animals (animals.md §4.5); stateless, so a second instance beside the animals module's is harmless.
     { provide: RESERVED_ANIMALS, useClass: PrismaReservedAnimalsRepository },

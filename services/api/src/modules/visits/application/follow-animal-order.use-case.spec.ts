@@ -1,3 +1,4 @@
+import { Money } from '@common/money/money';
 import type { Order } from '@modules/orders';
 import { ReservedAnimalStateMachine } from '../domain/reserved-animal.state-machine';
 import { FollowAnimalOrderUseCase } from './follow-animal-order.use-case';
@@ -15,11 +16,16 @@ function setup(slaughteredAt: Date | null = null) {
     { execute: () => Promise.resolve({ slaughteredAt } as Order) },
     kit.transactions,
     kit.clock,
+    kit.earnings,
   );
-  const seedScheduled = () =>
+  const seedScheduled = (credit = 0) =>
     seedAnimal(kit.animals, (a) =>
       ReservedAnimalStateMachine.schedule(
-        ReservedAnimalStateMachine.depositCaptured(a, 'mada', KIT.now),
+        ReservedAnimalStateMachine.depositCaptured(
+          { ...a, visitFeeCredit: Money.of(credit) },
+          'mada',
+          KIT.now,
+        ),
         'order-1',
         KIT.now,
       ),
@@ -63,5 +69,31 @@ describe('FollowAnimalOrderUseCase', () => {
     await follow.execute({ orderId: 'order-1', to: 'cancelled' });
     await follow.execute({ orderId: 'order-9', to: 'delivered' });
     expect(await kit.animals.findById(animal.id)).toEqual(once);
+  });
+
+  it("keeps the credit and the paid deposit the vendor's when the order is cancelled or returned after slaughter, once (H1)", async () => {
+    for (const to of ['cancelled', 'returned'] as const) {
+      const { kit, follow, seedScheduled } = setup(KIT.now);
+      const animal = await seedScheduled(5_000);
+      await follow.execute({ orderId: 'order-1', to: 'preparing' });
+      await follow.execute({ orderId: 'order-1', to });
+      await follow.execute({ orderId: 'order-1', to });
+      expect(
+        kit.earnings.entries.map((e) => [e.referenceType, e.grossHalalas]),
+      ).toEqual([
+        ['visit-fee-credit', 5_000],
+        ['animal-deposit', 50_000],
+      ]);
+      expect(kit.earnings.entries[0]?.referenceId).toBe(animal.id);
+    }
+  });
+
+  it('earns nothing when the order is cancelled before slaughter or is delivered', async () => {
+    for (const to of ['cancelled', 'delivered'] as const) {
+      const { kit, follow, seedScheduled } = setup();
+      await seedScheduled(5_000);
+      await follow.execute({ orderId: 'order-1', to });
+      expect(kit.earnings.entries).toEqual([]);
+    }
   });
 });

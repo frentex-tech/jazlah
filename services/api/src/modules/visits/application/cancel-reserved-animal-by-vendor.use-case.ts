@@ -4,6 +4,11 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { TransactionRunner } from '@infra/database/transaction-runner';
 import { PAYMENT_REPOSITORY, type PaymentRepository } from '@modules/payments';
+import {
+  VISIT_EARNINGS,
+  type VisitEarnings,
+} from '../domain/ports/visit-earnings.port';
+import { cancelledAnimalEarnings } from '../domain/visit-earnings-of';
 import { ReservedAnimalStateMachine } from '../domain/reserved-animal.state-machine';
 import {
   ANIMAL_DEPOSIT_REFUNDS,
@@ -32,7 +37,8 @@ import type { ReservedAnimalView } from './reserved-animal-view.type';
  * The vendor cancels an animal while `reserved` or `deposit_paid` (animals.md §4.1), with
  * the note shown to the customer. A paid deposit is refunded in full (`refundStatus`); the
  * refund and the customer's notice are written in the same transaction (wallet ledger,
- * outbox), so they happen exactly when the cancel commits. NOT_FOUND for another vendor's.
+ * outbox), so they happen exactly when the cancel commits; so is E2 for a credit the
+ * animal took (visits.md §4.4). NOT_FOUND for another vendor's.
  * A card/mada deposit attempt still `initiated` is cancelled under the animal's lock (C9).
  */
 @Injectable()
@@ -59,6 +65,7 @@ export class CancelReservedAnimalByVendorUseCase {
     private readonly views: Pick<ReservedAnimalViewLoader, 'load'>,
     @Inject(VISIT_SCHEDULE)
     private readonly schedule: Pick<VisitSchedule, 'vendor'>,
+    @Inject(VISIT_EARNINGS) private readonly earnings: VisitEarnings,
   ) {}
 
   async execute(
@@ -83,6 +90,8 @@ export class CancelReservedAnimalByVendorUseCase {
       await cancelOpenAnimalDepositPayments(this.payments, saved.id);
       if (saved.refundStatus !== null) await this.refunds.refund(saved);
       await this.notices.cancelledByVendor(saved);
+      for (const entry of cancelledAnimalEarnings(saved))
+        await this.earnings.earned(entry);
       return saved;
     });
     return loadOneAnimalView(this.views, animal, 'vendor');

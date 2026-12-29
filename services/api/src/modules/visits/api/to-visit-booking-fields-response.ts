@@ -3,9 +3,10 @@ import { visitBookingFeeCredit } from '../domain/visit-booking-fee-credit';
 import type { VisitBooking } from '../domain/visit-booking.type';
 import type { VisitBookingFieldsResponseDto } from './dto/visit-booking-fields-response.dto';
 
-/** The fields every audience's booking shows (visits.md §3.4). */
+/** The fields every audience's booking shows (visits.md §3.4), read at `now`. */
 export function toVisitBookingFieldsResponse(
   booking: VisitBooking,
+  now: Date,
 ): VisitBookingFieldsResponseDto {
   return {
     id: booking.id,
@@ -19,7 +20,7 @@ export function toVisitBookingFieldsResponse(
     visitors: booking.visitors,
     feeHalalas: booking.feeHalalas,
     feeCreditAvailable: booking.feeCreditAvailable,
-    feeCreditHalalas: visitBookingFeeCredit(booking),
+    feeCreditHalalas: visitBookingFeeCredit(booking, now),
     paidWith: booking.feePaidWith,
     feePaidAt: booking.feePaidAt,
     cancelledBy: booking.cancelledBy,
