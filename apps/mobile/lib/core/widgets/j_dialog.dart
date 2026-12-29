@@ -49,28 +49,54 @@ class JDialog extends StatelessWidget {
             const SizedBox(height: JSpace.s16),
             Text(body, style: JText.bodyM.copyWith(color: JColors.ink2)),
             const SizedBox(height: JSpace.s16),
-            Row(
-              children: [
-                Expanded(
-                  child: type == JDialogType.destructiveText
-                      ? _TextConfirm(label: confirmLabel, onPressed: onConfirm)
-                      : JButton(
-                          label: confirmLabel,
-                          onPressed: onConfirm,
-                          expand: true,
-                          variant: type == JDialogType.destructive ? JButtonVariant.danger : JButtonVariant.primary,
-                        ),
-                ),
-                const SizedBox(width: JSpace.s12),
-                Expanded(
-                  child: JButton(
-                    label: cancelLabel,
-                    onPressed: onCancel,
-                    expand: true,
-                    variant: JButtonVariant.secondary,
-                  ),
-                ),
-              ],
+            LayoutBuilder(
+              builder: (context, box) {
+                final confirm = type == JDialogType.destructiveText
+                    ? _TextConfirm(label: confirmLabel, onPressed: onConfirm)
+                    : JButton(
+                        label: confirmLabel,
+                        onPressed: onConfirm,
+                        expand: true,
+                        variant: type == JDialogType.destructive ? JButtonVariant.danger : JButtonVariant.primary,
+                      );
+                final cancel = JButton(
+                  label: cancelLabel,
+                  onPressed: onCancel,
+                  expand: true,
+                  variant: JButtonVariant.secondary,
+                );
+                // Side by side (Figma) while both labels fit half the width; stacked, confirm first, when one
+                // would be cut (a longer language or a larger text size).
+                final half = (box.maxWidth - JSpace.s12) / 2;
+                final scaler = MediaQuery.textScalerOf(context);
+                bool fits(String label, TextStyle style, double padding) {
+                  final text = TextPainter(
+                    text: TextSpan(text: label, style: style),
+                    textDirection: Directionality.of(context),
+                    textScaler: scaler,
+                    maxLines: 1,
+                  )..layout();
+                  final ok = text.width <= half - 2 * padding;
+                  text.dispose();
+                  return ok;
+                }
+
+                final side =
+                    fits(cancelLabel, JText.h3, JSpace.s24) &&
+                    (type == JDialogType.destructiveText
+                        ? fits(confirmLabel, _TextConfirm.style, JSpace.s16)
+                        : fits(confirmLabel, JText.h3, JSpace.s24));
+                if (!side) {
+                  return Column(spacing: JSpace.s12, children: [confirm, cancel]);
+                }
+                return Row(
+                  children: [
+                    Expanded(child: confirm),
+                    const SizedBox(width: JSpace.s12),
+                    Expanded(child: cancel),
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -118,6 +144,8 @@ class _TextConfirm extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
+  static final TextStyle style = JText.raw(13, FontWeight.w500, color: JColors.danger).copyWith(height: 1.5);
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -132,7 +160,7 @@ class _TextConfirm extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(
             label,
-            style: JText.raw(13, FontWeight.w500, color: JColors.danger).copyWith(height: 1.5),
+            style: style,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
