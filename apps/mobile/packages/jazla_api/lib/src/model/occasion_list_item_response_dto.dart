@@ -43,6 +43,8 @@ class OccasionListItemResponseDto {
     required  this.nextAction,
 
     required  this.createdAt,
+
+     this.hasCooking,
   });
 
       /// The request (UUID).
@@ -190,6 +192,19 @@ class OccasionListItemResponseDto {
 
 
 
+      /// Whether any line is cooked (has a cook dish). A cooked request takes no animal: leave it out of the «link animal» sheet (link-occasion answers ANIMAL_NOT_LINKABLE `occasion_cooked`). Always sent by the API; optional in the schema only so clients built before it still parse.
+  @JsonKey(
+    
+    name: r'hasCooking',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? hasCooking;
+
+
+
 
 
     @override
@@ -204,7 +219,8 @@ class OccasionListItemResponseDto {
       other.totalHalalas == totalHalalas &&
       other.quoteExpiresAt == quoteExpiresAt &&
       other.nextAction == nextAction &&
-      other.createdAt == createdAt;
+      other.createdAt == createdAt &&
+      other.hasCooking == hasCooking;
 
     @override
     int get hashCode =>
@@ -218,7 +234,8 @@ class OccasionListItemResponseDto {
         totalHalalas.hashCode +
         (quoteExpiresAt == null ? 0 : quoteExpiresAt.hashCode) +
         (nextAction == null ? 0 : nextAction.hashCode) +
-        createdAt.hashCode;
+        createdAt.hashCode +
+        hasCooking.hashCode;
 
   factory OccasionListItemResponseDto.fromJson(Map<String, dynamic> json) => _$OccasionListItemResponseDtoFromJson(json);
 

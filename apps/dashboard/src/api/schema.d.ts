@@ -7534,7 +7534,7 @@ export interface paths {
         put?: never;
         /**
          * Link my animal to an occasion request
-         * @description Customer app, only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT) and the `occasions` flag is on (else FEATURE_DISABLED, `details.feature: "occasions"`): the animal becomes `linked_occasion`, and its deposit and credit count as paid toward the request. ANIMAL_NOT_LINKABLE (`details.reason`: `vendor_not_platform`, `occasion_not_open`, `occasion_has_animal`). NOT_FOUND for an unknown request or another customer’s.
+         * @description Customer app, only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT) and the `occasions` flag is on (else FEATURE_DISABLED, `details.feature: "occasions"`): the animal becomes `linked_occasion`, and its deposit and credit count as paid toward the request. ANIMAL_NOT_LINKABLE (`details.reason`: `vendor_not_platform`, `occasion_not_open`, `occasion_cooked` (a request with a cooked line), `occasion_has_animal`). NOT_FOUND for an unknown request or another customer’s.
          */
         post: operations["customerLinkAnimalOccasion"];
         delete?: never;
@@ -17462,6 +17462,11 @@ export interface components {
              * @example 2027-01-04T09:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description Whether any line is cooked (has a cook dish). A cooked request takes no animal: leave it out of the «link animal» sheet (link-occasion answers ANIMAL_NOT_LINKABLE `occasion_cooked`). Always sent by the API; optional in the schema only so clients built before it still parse.
+             * @example false
+             */
+            hasCooking?: boolean;
         };
         OccasionPageResponseDto: {
             /** @description The requests on this page. */

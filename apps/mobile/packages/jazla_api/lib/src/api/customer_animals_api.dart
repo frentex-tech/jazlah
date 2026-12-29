@@ -262,7 +262,7 @@ _responseData = rawData == null ? null : deserialize<ReservedAnimalResponseDto, 
   }
 
   /// Link my animal to an occasion request
-  /// Customer app, only while &#x60;deposit_paid&#x60; (else ANIMAL_STATUS_CONFLICT) and the &#x60;occasions&#x60; flag is on (else FEATURE_DISABLED, &#x60;details.feature: \&quot;occasions\&quot;&#x60;): the animal becomes &#x60;linked_occasion&#x60;, and its deposit and credit count as paid toward the request. ANIMAL_NOT_LINKABLE (&#x60;details.reason&#x60;: &#x60;vendor_not_platform&#x60;, &#x60;occasion_not_open&#x60;, &#x60;occasion_has_animal&#x60;). NOT_FOUND for an unknown request or another customer’s.
+  /// Customer app, only while &#x60;deposit_paid&#x60; (else ANIMAL_STATUS_CONFLICT) and the &#x60;occasions&#x60; flag is on (else FEATURE_DISABLED, &#x60;details.feature: \&quot;occasions\&quot;&#x60;): the animal becomes &#x60;linked_occasion&#x60;, and its deposit and credit count as paid toward the request. ANIMAL_NOT_LINKABLE (&#x60;details.reason&#x60;: &#x60;vendor_not_platform&#x60;, &#x60;occasion_not_open&#x60;, &#x60;occasion_cooked&#x60; (a request with a cooked line), &#x60;occasion_has_animal&#x60;). NOT_FOUND for an unknown request or another customer’s.
   ///
   /// Parameters:
   /// * [id] - The id (a UUID) of the item the path names; another value is VALIDATION_FAILED on `id`.
