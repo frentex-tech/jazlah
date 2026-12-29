@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import { useFeatures } from '@/features/flags/context';
 import { Link } from '@/i18n/navigation';
 
-const PAGES = { operations: '/admin/settings/operations', coverage: '/admin/settings/coverage', charity: '/admin/settings/charity', occasions: '/admin/settings/occasions', feed: '/admin/settings/feed', features: '/admin/settings/features' } as const;
-/** Tabs shown only while their flag is on. Occasions and feed are not: their settings stay open before launch (occasions §2, feed.md §1). */
+const PAGES = { operations: '/admin/settings/operations', coverage: '/admin/settings/coverage', charity: '/admin/settings/charity', occasions: '/admin/settings/occasions', feed: '/admin/settings/feed', visits: '/admin/settings/visits', features: '/admin/settings/features' } as const;
+/** Tabs shown only while their flag is on. Occasions, feed and visits are not: their settings stay open before launch (occasions §2, feed.md §1, visits.md §1). */
 const FLAGGED = { charity: 'charity' } as const;
 
 /**

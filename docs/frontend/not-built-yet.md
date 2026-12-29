@@ -357,3 +357,13 @@ These sit behind `visits` ([visits.md](../contracts/v11-part5/visits.md)). Entry
 | Several photos | «تسجيل حيوان»: «صور الحيوان» | animals.md has one optional `photoMediaId` | VIS-API-2 #167 |
 | A vendor «المواشي» list | «تسجيل حيوان» breadcrumb | No frame; the vendor sees and cancels animals on the booking they came from (`GET /v1/vendor/animals` is in the contract for later) | — |
 | The slaughter date in «مجدول: {date}» | Booking detail: the booking's animals | The booking's `animals[]` (animals.md §4.5) has no order; the date is on the animal (`order.fulfilmentDate`), which the vendor opens from its order | VIS-API-2 #167 |
+
+### #168 VIS-DSH-1 part B (admin visits)
+
+`docs/design/screens.md` «المواعيد والزيارة» has no admin frame, so `/admin/settings/visits` (default weekly slots, the visit numbers, and the vendors with `visitsEnabled`, fee, credit and farm) and `/admin/visits` (bookings across vendors, read only) follow the existing admin settings and list patterns.
+
+| Not built | Screen | Why | Issue |
+|---|---|---|---|
+| A Figma frame for each admin visits screen | `/admin/settings/visits`, `/admin/visits`, `/admin/visits/[id]` | Figma has the vendor visit screens only (131-78708…) | — |
+| Cancel, refund or move a booking | `/admin/visits/[id]` | The admin only reads bookings in this part (visits.md §11) | — |
+| Partial refund of a visit fee | `/admin/visits/[id]` | visits.md §11 | — |

@@ -41,7 +41,8 @@
       "adha": "Eid al-Adha",
       "feed": "Feed marketplace",
       "settings": "Settings",
-      "occasions": "Occasions"
+      "occasions": "Occasions",
+      "visits": "Farm visits"
     },
     "vendor": {
       "home": "Home",
@@ -916,7 +917,8 @@
       "status": "Status",
       "since": "Active since {date}",
       "commission": "Commission",
-      "suspend": "Suspend store"
+      "suspend": "Suspend store",
+      "visits": "Visit settings"
     },
     "suspended": {
       "title": "Store is suspended",
@@ -1499,7 +1501,8 @@
       "features": "Features",
       "charity": "Sahm Al-Khair",
       "occasions": "Occasions",
-      "feed": "Feed marketplace"
+      "feed": "Feed marketplace",
+      "visits": "Farm visits"
     },
     "pause": {
       "section": "Taking orders",
@@ -5914,6 +5917,237 @@
       },
       "save": "Save settings",
       "saved": "Visit settings saved."
+    }
+  },
+  "visitSettings": {
+    "breadcrumb": "Settings",
+    "pageTitle": "Farm visits",
+    "days": {
+      "sun": "Sunday",
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday"
+    },
+    "slots": {
+      "title": "Default slots",
+      "body": "Each weekday's slots for every store that hasn't changed them. A day with no slots is closed by default. Existing bookings stay as they are.",
+      "closed": "Closed by default",
+      "summary": "{count, plural, one {# slot} other {# slots}} · {from} – {to}",
+      "count": "{count, plural, one {# slot} other {# slots}}",
+      "start": "Slot {n} start, {day}",
+      "end": "Slot {n} end, {day}",
+      "capacity": "Slot {n} visitors, {day}",
+      "remove": "Remove slot {n}, {day}",
+      "add": "Add slot",
+      "addTo": "Add a slot on {day}",
+      "errors": {
+        "count": "At most {max} slots a day",
+        "time": "Pick a time in 15-minute steps",
+        "order": "The end must be after the start",
+        "capacity": "Visitors from {min} to {max}",
+        "overlap": "Overlaps another slot that day",
+        "invalid": "Check this slot"
+      }
+    },
+    "numbers": {
+      "title": "Booking rules",
+      "body": "These apply to every visit booking.",
+      "maxVisitorsPerBooking": "Most visitors per booking",
+      "maxVisitorsPerBookingHint": "{min} to {max} visitors",
+      "bookingHorizonDays": "Book up to (days ahead)",
+      "bookingHorizonDaysHint": "{min} to {max} days",
+      "minLeadMinutes": "Least notice before a slot (minutes)",
+      "minLeadMinutesHint": "{min} to {max} minutes",
+      "depositPayHours": "Deposit payment window (hours)",
+      "depositPayHoursHint": "{min} to {max} hours, to reserve an animal after the visit"
+    },
+    "errors": {
+      "required": "Enter a whole number",
+      "range": "Enter a number from {min} to {max}"
+    },
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Visit settings saved",
+    "invalid": "Check the highlighted fields",
+    "failed": "Couldn't save. Try again.",
+    "vendors": {
+      "title": "Stores and visits",
+      "body": "Turn visits on per store. Customers see a store's visits only when they are on, the farm is set and the store isn't suspended.",
+      "filter": {
+        "label": "Filter stores",
+        "all": "All",
+        "enabled": "On",
+        "disabled": "Off"
+      },
+      "platform": "Platform store",
+      "suspended": "Suspended",
+      "offered": "Open to customers",
+      "notOffered": "Not open to customers",
+      "fee": "Visit fee {fee}",
+      "free": "Free visit",
+      "credit": {
+        "yes": "Credited to the animal purchase",
+        "no": "Not credited"
+      },
+      "noFarm": "Farm not set",
+      "why": {
+        "suspended": "The store is suspended",
+        "disabled": "Visits are off",
+        "noFarm": "Set the farm location to open it to customers"
+      },
+      "switch": "Visits for {name}",
+      "edit": "Edit",
+      "editOf": "Edit visits for {name}",
+      "more": "Show more",
+      "enabled": "Visits turned on for {name}",
+      "disabled": "Visits turned off for {name}",
+      "failed": "Couldn't save. Try again.",
+      "empty": {
+        "title": "No stores",
+        "body": "No stores match this filter."
+      },
+      "sheet": {
+        "title": "Visits for {name}",
+        "body": "The fee and the farm location. Turn visits on with the switch in the list.",
+        "fee": "Visit fee (SAR)",
+        "feeHint": "SAR 0 to 1,000; 0 means a free visit",
+        "feeCredit": "Credit the fee to an animal bought after the visit",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "address": "Farm address (optional)",
+        "farmHint": "Leave the coordinates empty if the farm isn't set yet.",
+        "clearFarm": "Remove the farm location",
+        "save": "Save",
+        "saved": "Visits for {name} saved",
+        "errors": {
+          "fee": "Enter an amount from SAR 0 to 1,000",
+          "latitude": "Latitude from {min} to {max}",
+          "longitude": "Longitude from {min} to {max}",
+          "address": "Address from {min} to {max} characters",
+          "instructions": "At most {max} characters"
+        },
+        "instructionsAr": "Arrival directions (Arabic)",
+        "instructionsEn": "Arrival directions (English)",
+        "counter": "{count} / {max}"
+      },
+      "instructionsShown": "Directions: {text}"
+    }
+  },
+  "adminVisits": {
+    "breadcrumb": "Operations / Farm visits",
+    "title": "Farm visits",
+    "tabsLabel": "Booking status",
+    "all": "All",
+    "vendor": "Store",
+    "allVendors": "All stores",
+    "from": "From date",
+    "to": "To date",
+    "clear": "Clear filters",
+    "range": "Pick a range of {days} days or less.",
+    "chip": {
+      "vendor": "Store: {value}",
+      "from": "From: {value}",
+      "to": "To: {value}"
+    },
+    "cols": {
+      "number": "Number",
+      "day": "Slot",
+      "vendor": "Store",
+      "customer": "Customer",
+      "visitors": "Visitors",
+      "fee": "Visit fee",
+      "payment": "Payment",
+      "status": "Status"
+    },
+    "open": "Open booking {number}",
+    "platform": "Jazlah",
+    "free": "Free",
+    "visitors": "{count, plural, one {# visitor} other {# visitors}}",
+    "statuses": {
+      "pending_payment": "Awaiting payment",
+      "booked": "Booked",
+      "checked_in": "Checked in",
+      "completed": "Visit done",
+      "cancelled": "Cancelled",
+      "no_show": "No-show",
+      "expired": "Payment expired"
+    },
+    "paidWith": {
+      "mada": "mada",
+      "card": "Card",
+      "wallet": "Wallet"
+    },
+    "paymentStatus": {
+      "initiated": "Awaiting payment",
+      "authorized": "Authorized",
+      "captured": "Paid",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded",
+      "partially_refunded": "Partly refunded"
+    },
+    "refund": {
+      "none": "No refund",
+      "amount": "Refund {amount} · {status}"
+    },
+    "refundStatus": {
+      "pending": "Refund pending",
+      "refunded": "Refunded"
+    },
+    "empty": {
+      "title": "No visits",
+      "body": "Farm visit bookings show here.",
+      "filtered": "No visits match these filters."
+    },
+    "disabled": {
+      "title": "Visits are turned off in settings.",
+      "body": "Turn them on in Settings → Features to see visit bookings."
+    },
+    "detail": {
+      "title": "Visit booking",
+      "titleOf": "Visit {number}",
+      "back": "Back",
+      "booking": "Booking details",
+      "vendor": "Store",
+      "customer": "Customer",
+      "day": "Day",
+      "slot": "Slot",
+      "visitors": "Visitors",
+      "timeline": "Booking history",
+      "events": {
+        "createdAt": "Booking made",
+        "bookedAt": "Booking confirmed",
+        "checkedInAt": "Checked in",
+        "completedAt": "Visit done",
+        "cancelledAt": "Booking cancelled",
+        "noShowAt": "No-show",
+        "expiredAt": "Payment expired"
+      },
+      "money": "Fee and payment",
+      "fee": "Visit fee",
+      "feeCredit": "Fee off the animal price",
+      "creditLater": "After check-in",
+      "noCredit": "Not offered",
+      "paidWith": "Paid with",
+      "feePaidAt": "Paid at",
+      "payment": "Payment",
+      "cancellation": "Cancellation and refund",
+      "refundTitle": "Refund",
+      "cancelledBy": "Cancelled by",
+      "by": {
+        "customer": "Customer",
+        "vendor": "Store"
+      },
+      "cancelReason": "Reason",
+      "refund": "Refund",
+      "refundStatus": "Refund status",
+      "notFound": {
+        "title": "Booking not found",
+        "body": "The link may have changed. Go back to the visits list."
+      }
     }
   }
 }
