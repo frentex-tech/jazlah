@@ -1,6 +1,7 @@
 "use client";
 import type { components } from "@jazlah/api-client";
-import { Button, Skeleton } from "@jazlah/ui";
+import { Button, Link, Skeleton } from "@jazlah/ui";
+import { MapPinIcon } from "@jazlah/icons";
 import { sar } from "@jazlah/ui/format";
 import { BffError } from "@/client";
 import { feed } from "@/content/feed";
@@ -200,11 +201,15 @@ export function Summary({
           )}
           {x.location && (
             <p>
-              {t.place}{" "}
-              <bdi>
-                {x.location.latitude.toFixed(2)},{" "}
-                {x.location.longitude.toFixed(2)}
-              </bdi>
+              <Link
+                className="action-link"
+                href={`https://www.google.com/maps/search/?api=1&query=${x.location.latitude.toFixed(2)},${x.location.longitude.toFixed(2)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MapPinIcon aria-hidden size={18} />
+                {t.openMap}
+              </Link>
             </p>
           )}
         </>

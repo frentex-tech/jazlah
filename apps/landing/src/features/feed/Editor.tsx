@@ -2,7 +2,7 @@
 import { MapPicker, type Point } from "@/features/customer/MapPicker";
 import { customer } from "@/content/customer";
 import { cityCentre } from "@/cities";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Button,
@@ -50,13 +50,48 @@ export function Editor({
   const [unit, setUnit] = useState<Schema["FeedUnit"]>(item?.unit ?? "bale");
   const [delivery, setDelivery] = useState(listing?.deliveryAvailable ?? false);
   const [city, setCity] = useState(item?.city ?? "");
-  const [map, showMap] = useState(false);
-  const [lat, setLat] = useState(String(item?.location?.latitude ?? ""));
-  const [lng, setLng] = useState(String(item?.location?.longitude ?? ""));
-  const move = useCallback((point: Point) => {
-    setLat(String(point.latitude));
-    setLng(String(point.longitude));
+  const [map, showMap] = useState(!wanted || !!item?.location);
+  const [point, setPoint] = useState<Point | null>(item?.location ?? null);
+  const [missingLocation, setMissingLocation] = useState(false);
+  const [missingPhotos, setMissingPhotos] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const saved = useRef(false);
+  const markDirty = useCallback(() => {
+    if (!saved.current) setDirty(true);
   }, []);
+  const move = useCallback(
+    (next: Point) => {
+      setPoint(next);
+      setMissingLocation(false);
+      markDirty();
+    },
+    [markDirty],
+  );
+  useEffect(() => {
+    if (!dirty || saved.current) return;
+    const onUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    const onClick = (e: MouseEvent) => {
+      const anchor = (e.target as Element | null)?.closest("a[href]");
+      if (!anchor || anchor.getAttribute("target") === "_blank") return;
+      if (!window.confirm(t.discardConfirm)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", onUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [dirty, t.discardConfirm]);
+  const handleCancel = () => {
+    if (dirty && !saved.current && !window.confirm(t.discardConfirm)) return;
+    done();
+  };
   const price = listing?.priceHalalasPerUnit ?? buy?.budgetHalalasPerUnit;
   const save = useMutation({
     networkMode: "always",
@@ -87,9 +122,6 @@ export function Editor({
         unit,
         unitWeightKg: +get("weight") || null,
       };
-      const location = { latitude: +get("lat"), longitude: +get("lng") };
-      if (!!get("lat") !== !!get("lng"))
-        throw new BffError("VALIDATION_FAILED", 400, null);
       const money = Math.round(+get("price") * 100);
       if (wanted) {
         const body: Schema["CreateFeedBuyRequestDto"] = {
@@ -97,7 +129,7 @@ export function Editor({
           notes,
           budgetHalalasPerUnit: money || null,
           neededBy: get("needed") || null,
-          location: get("lat") ? location : null,
+          location: point,
         };
         if (item)
           await request("/v1/customer/feed/my/buy-requests/{id}", "patch", {
@@ -113,9 +145,10 @@ export function Editor({
           a.complete();
         }
       } else {
+        if (!point) throw new BffError("VALIDATION_FAILED", 400, null);
         const body: Schema["CreateMyFeedListingDto"] = {
           ...common,
-          location,
+          location: point,
           title: get("title"),
           description: notes,
           minOrderQuantity: +get("min") || null,
@@ -140,6 +173,8 @@ export function Editor({
       }
     },
     onSuccess: async () => {
+      saved.current = true;
+      setDirty(false);
       await cache.invalidateQueries({ queryKey: ["feed"] });
       done();
     },
@@ -176,10 +211,19 @@ export function Editor({
   return (
     <form
       className="grid gap-s16"
+      onChange={markDirty}
+      onInput={markDirty}
       onSubmit={(e) => {
         e.preventDefault();
-        if (!save.isPending && !save.isSuccess && !busy)
-          save.mutate(new FormData(e.currentTarget));
+        if (save.isPending || save.isSuccess || busy) return;
+        if (!seller && !wanted) {
+          const noLoc = !point;
+          const noPhotos = !files.length;
+          setMissingLocation(noLoc);
+          setMissingPhotos(noPhotos);
+          if (noLoc || noPhotos) return;
+        }
+        save.mutate(new FormData(e.currentTarget));
       }}
     >
       <fieldset
@@ -291,48 +335,50 @@ export function Editor({
               defaultValue={price == null ? "" : price / 100}
             />
             <div className="grid min-w-0 gap-s8 md:col-span-2">
-              <Button
-                type="button"
-                className="action-outline justify-self-start"
-                aria-expanded={map}
-                onClick={() => showMap(!map)}
-              >
-                {wanted ? t.optionalPin : t.pin}
-              </Button>
+              {wanted && (
+                <div className="flex flex-wrap items-center gap-s8">
+                  <Button
+                    type="button"
+                    className="action-outline"
+                    aria-expanded={map}
+                    onClick={() => showMap(!map)}
+                  >
+                    {t.optionalPin}
+                  </Button>
+                  {point && (
+                    <Button
+                      type="button"
+                      className="action-outline"
+                      onClick={() => {
+                        setPoint(null);
+                        markDirty();
+                      }}
+                    >
+                      {t.removeLocation}
+                    </Button>
+                  )}
+                </div>
+              )}
               <p className="text-web-sm text-ink-2">{t.locationHint}</p>
-              {map && (
+              {point && (
+                <p role="status" className="text-web-sm font-medium text-primary">
+                  {t.locationSelected}
+                </p>
+              )}
+              {missingLocation && (
+                <p role="alert" className="text-web-sm text-danger">
+                  {t.locationMissing}
+                </p>
+              )}
+              {(!wanted || map) && (
                 <MapPicker
                   t={customer[lang]}
                   move={move}
                   near={cityCentre(city)}
-                  point={
-                    lat && lng ? { latitude: +lat, longitude: +lng } : undefined
-                  }
+                  point={point ?? undefined}
                 />
               )}
             </div>
-            <TextField
-              name="lat"
-              label={t.lat}
-              type="number"
-              step="any"
-              min={16}
-              max={33}
-              required={!wanted}
-              value={lat}
-              onChange={(e) => setLat(e.target.value)}
-            />
-            <TextField
-              name="lng"
-              label={t.lng}
-              type="number"
-              step="any"
-              min={34}
-              max={56}
-              required={!wanted}
-              value={lng}
-              onChange={(e) => setLng(e.target.value)}
-            />
             {wanted ? (
               <TextField
                 name="needed"
@@ -373,13 +419,24 @@ export function Editor({
           defaultValue={buy?.notes ?? listing?.description ?? ""}
         />
         {!wanted && (
-          <Photos
-            lang={lang}
-            purpose={seller ? "feed.seller-document" : "feed.listing-image"}
-            items={files}
-            change={change}
-            busy={setBusy}
-          />
+          <div className="grid min-w-0 gap-s8 md:col-span-2">
+            <Photos
+              lang={lang}
+              purpose={seller ? "feed.seller-document" : "feed.listing-image"}
+              items={files}
+              change={(next) => {
+                change(next);
+                if (next.length) setMissingPhotos(false);
+                markDirty();
+              }}
+              busy={setBusy}
+            />
+            {missingPhotos && (
+              <p role="alert" className="text-web-sm text-danger">
+                {t.photosMissing}
+              </p>
+            )}
+          </div>
         )}
       </fieldset>
       {save.error && <Failure error={save.error} lang={lang} />}
@@ -387,12 +444,7 @@ export function Editor({
         <Button
           type="submit"
           className="action-primary"
-          disabled={
-            busy ||
-            save.isPending ||
-            save.isSuccess ||
-            (!seller && !wanted && !files.length)
-          }
+          disabled={busy || save.isPending || save.isSuccess}
         >
           {seller ? t.applySeller : t.save}
         </Button>
@@ -401,7 +453,7 @@ export function Editor({
             type="button"
             className="action-outline"
             disabled={save.isPending}
-            onClick={done}
+            onClick={handleCancel}
           >
             {t.cancel}
           </Button>
