@@ -344,6 +344,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
             placeholder: l10n.feedSellerNotesPlaceholder,
             maxLines: 3,
             inputFormatters: [LengthLimitingTextInputFormatter(500)],
+            onChanged: (_) => edit(),
           ),
           JButton(
             label: l10n.feedSendApplication,

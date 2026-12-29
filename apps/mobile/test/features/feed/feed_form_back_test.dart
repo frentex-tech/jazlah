@@ -85,6 +85,16 @@ void main() {
     expect(find.text('root'), findsOneWidget);
   });
 
+  testWidgets('SellerApplyScreen asks on system Back when only the notes were typed', (t) async {
+    await _pumpForm(t, const SellerApplyScreen(), _SlowFeed(sellerStatus: FeedSellerStatus.none));
+    await t.enterText(find.byType(TextField).last, 'Open all week');
+    await t.pumpAndSettle();
+
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('Discard changes?'), findsOneWidget);
+  });
+
   testWidgets('BuyRequestFormScreen asks before discarding dirty form on header and system Back', (t) async {
     final repo = _SlowFeed();
     await _pumpForm(t, const BuyRequestFormScreen(), repo);
