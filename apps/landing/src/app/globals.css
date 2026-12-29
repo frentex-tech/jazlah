@@ -45,6 +45,26 @@
   .help-panel { @apply absolute end-0 top-full z-10 mt-s8 grid min-w-s256 rounded-card border border-border bg-surface p-s8 shadow-pop; }
   .header-icon { @apply relative inline-grid size-touch shrink-0 place-items-center rounded-control text-ink motion-safe:transition-colors motion-safe:duration-base hover:bg-primary-soft hover:text-primary; }
   .header-count { @apply absolute end-0 top-0 grid h-s20 min-w-s20 place-items-center rounded-pill bg-primary px-s4 text-web-xs font-bold leading-none tabular-nums text-white empty:hidden; }
+  .chat-pane {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--jz-spacing-header) - var(--jz-spacing-s16));
+    min-height: 22rem;
+  }
+  @media (min-width: 1024px) {
+    .chat-pane {
+      height: calc(100dvh - var(--jz-spacing-header) - var(--jz-spacing-s64));
+    }
+  }
+  .chat-composer-input {
+    min-height: var(--jz-spacing-touch);
+    max-height: 6.75rem;
+    overflow-y: auto;
+    resize: none;
+  }
+  .chat-composer-field > label {
+    @apply sr-only;
+  }
   .wrap {
     @apply mx-auto w-full max-w-store px-s16 md:px-s24 lg:px-s32;
   }

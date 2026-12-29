@@ -10,8 +10,14 @@ export function Report({
   lang,
   targetId,
   targetType,
-}: Lang & Pick<Schema["CreateFeedReportDto"], "targetId" | "targetType">) {
-  const [open, setOpen] = useState(false),
+  defaultOpen = false,
+  onClose,
+}: Lang &
+  Pick<Schema["CreateFeedReportDto"], "targetId" | "targetType"> & {
+    defaultOpen?: boolean;
+    onClose?: () => void;
+  }) {
+  const [open, setOpen] = useState(defaultOpen),
     t = chat[lang],
     request = useBff();
   const report = useMutation({
@@ -62,7 +68,10 @@ export function Report({
           type="button"
           className="action-outline"
           disabled={report.isPending}
-          onClick={() => setOpen(false)}
+          onClick={() => {
+            setOpen(false);
+            onClose?.();
+          }}
         >
           {feed[lang].cancel}
         </Button>

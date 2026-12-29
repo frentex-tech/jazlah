@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { usePathname } from "next/navigation";
 import { IconButton, Link } from "@jazlah/ui";
 import { ChatCircleTextIcon, InfoIcon, XCircleIcon } from "@jazlah/icons";
 import { contact } from "@/content/contact";
@@ -8,6 +9,7 @@ import { url, type Locale } from "@/site";
 
 /** In the corner of every page: opens the ways to reach support, one above the other. */
 export function ContactButton({ lang }: { lang: Locale }) {
+  const pathname = usePathname();
   const t = contact[lang].button;
   const channels = useChannels(lang);
   const [open, setOpen] = useState(false);
@@ -30,6 +32,9 @@ export function ContactButton({ lang }: { lang: Locale }) {
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
+
+  if (pathname && /^\/(ar|en)\/chat\/(?!blocked\/?$)[^/]+\/?$/.test(pathname))
+    return null;
 
   // The nearest to the button comes first, on screen and in the animation.
   const step = (i: number) => ({ "--i": i }) as CSSProperties;

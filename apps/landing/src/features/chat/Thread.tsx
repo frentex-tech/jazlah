@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, Textarea, type FileUploadItem } from "@jazlah/ui";
+import { Button, IconButton, Textarea, type FileUploadItem } from "@jazlah/ui";
+import { ArrowUpIcon, PlusIcon, XIcon } from "@jazlah/icons";
 import { useBff } from "@/client";
 import { chat } from "@/content/chat";
 import { feed } from "@/content/feed";
@@ -88,10 +89,12 @@ export function Thread({ lang, user, c }: Props) {
   }, [history.data, own]);
   const [draft, setDraft] = useState(""),
     [files, change] = useState<FileUploadItem[]>([]),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [showPhoto, setShowPhoto] = useState(false);
   const [outbox, setOutbox] = useState<{ body: Send; error?: Error }[]>([]);
   const sending = useRef(false);
   const composing = useRef(false);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const send = useMutation({
     networkMode: "always",
     mutationFn: (body: Send) =>
@@ -139,7 +142,7 @@ export function Thread({ lang, user, c }: Props) {
       !c.canSend ||
       c.readOnlyReason
     )
-      return;
+      return false;
     sending.current = true;
     bottom.current = true;
     setOutbox((rows) => [
@@ -149,10 +152,11 @@ export function Thread({ lang, user, c }: Props) {
       { body },
     ]);
     send.mutate(body);
+    return true;
   }
   function submit() {
     if (!draft.trim() && !files.length) return;
-    deliver(
+    const sent = deliver(
       matching?.body ?? {
         clientMessageId: crypto.randomUUID(),
         type: files.length ? "image" : "text",
@@ -160,6 +164,15 @@ export function Thread({ lang, user, c }: Props) {
         mediaId: files[0]?.id,
       },
     );
+    if (sent) {
+      setDraft("");
+      change([]);
+      setShowPhoto(false);
+      if (inputRef.current) {
+        inputRef.current.style.height = "auto";
+        inputRef.current.focus();
+      }
+    }
   }
   useLayoutEffect(() => {
     const el = box.current;
@@ -227,7 +240,7 @@ export function Thread({ lang, user, c }: Props) {
     <>
       <div
         ref={box}
-        className="grid h-phone md:h-pick min-w-0 content-start gap-s12 overflow-y-auto border-y border-border py-s12"
+        className="grid min-h-0 flex-1 min-w-0 content-start gap-s12 overflow-y-auto py-s12"
         onScroll={(e) => {
           const el = e.currentTarget;
           bottom.current =
@@ -330,54 +343,93 @@ export function Thread({ lang, user, c }: Props) {
         />
       )}
       {c.canSend && !c.readOnlyReason ? (
-        <fieldset disabled={send.isPending} className="grid min-w-0 gap-s8">
-          <Textarea
-            label={t.write}
-            value={draft}
-            maxLength={2000}
-            onChange={(e) => {
-              setDraft(e.target.value);
-            }}
-            onCompositionStart={() => {
-              composing.current = true;
-            }}
-            onCompositionEnd={() => {
-              composing.current = false;
-            }}
-            onKeyDown={(e) => {
-              if (
-                e.key === "Enter" &&
-                !e.shiftKey &&
-                !composing.current &&
-                !e.nativeEvent.isComposing &&
-                e.keyCode !== 229
-              ) {
-                e.preventDefault();
-                if (!e.repeat) submit();
+        <div className="grid shrink-0 min-w-0 gap-s8 border-t border-border pt-s8">
+          {showPhoto && (
+            <div className="rounded-card border border-border bg-surface-muted p-s8">
+              <Photos
+                lang={lang}
+                purpose="chat.image"
+                items={files}
+                busy={setBusy}
+                change={(items) => {
+                  change(items);
+                }}
+              />
+            </div>
+          )}
+          {!showPhoto && files[0] && (
+            <div className="flex items-center gap-s8 rounded-control border border-border bg-surface-muted px-s8 py-s4 text-web-sm">
+              <span className="truncate">{files[0].name}</span>
+              <IconButton
+                type="button"
+                label={t.removePhoto}
+                onClick={() => change([])}
+              >
+                <XIcon aria-hidden size={16} />
+              </IconButton>
+            </div>
+          )}
+          <div className="flex min-w-0 items-end gap-s8">
+            <IconButton
+              type="button"
+              label={t.addPhoto}
+              aria-expanded={showPhoto}
+              className="header-icon shrink-0 border border-border"
+              disabled={busy}
+              onClick={() => setShowPhoto((v) => !v)}
+            >
+              <PlusIcon aria-hidden size={20} />
+            </IconButton>
+            <div className="chat-composer-field min-w-0 flex-1">
+              <Textarea
+                ref={inputRef}
+                rows={1}
+                label={t.write}
+                placeholder={t.write}
+                value={draft}
+                maxLength={2000}
+                className="chat-composer-input"
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  e.currentTarget.style.height = "auto";
+                  e.currentTarget.style.height =
+                    Math.min(e.currentTarget.scrollHeight, 108) + "px";
+                }}
+                onCompositionStart={() => {
+                  composing.current = true;
+                }}
+                onCompositionEnd={() => {
+                  composing.current = false;
+                }}
+                onKeyDown={(e) => {
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !composing.current &&
+                    !e.nativeEvent.isComposing &&
+                    e.keyCode !== 229
+                  ) {
+                    e.preventDefault();
+                    if (!e.repeat) submit();
+                  }
+                }}
+              />
+            </div>
+            <IconButton
+              type="button"
+              label={t.send}
+              className="inline-grid size-touch shrink-0 place-items-center rounded-control bg-primary text-white hover:bg-primary-hover active:bg-primary-pressed disabled:opacity-50"
+              disabled={
+                busy || send.isPending || (!draft.trim() && !files.length)
               }
-            }}
-          />
-          <Photos
-            lang={lang}
-            purpose="chat.image"
-            items={files}
-            busy={setBusy}
-            change={(items) => {
-              change(items);
-            }}
-          />
-          <Button
-            className="action-primary justify-self-end"
-            disabled={
-              busy || send.isPending || (!draft.trim() && !files.length)
-            }
-            onClick={submit}
-          >
-            {t.send}
-          </Button>
-        </fieldset>
+              onClick={submit}
+            >
+              <ArrowUpIcon aria-hidden size={20} />
+            </IconButton>
+          </div>
+        </div>
       ) : (
-        <p>{t[reason(c)]}</p>
+        <p className="shrink-0 border-t border-border pt-s8">{t[reason(c)]}</p>
       )}
     </>
   );

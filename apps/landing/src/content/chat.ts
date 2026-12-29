@@ -33,6 +33,10 @@ export const chat = {
     harassment: "Harassment or spam",
     other: "Other reason",
     thanks: "Thank you. We have your report.",
+    back: "Back",
+    moreActions: "Conversation options",
+    addPhoto: "Attach photo",
+    removePhoto: "Remove photo",
   },
   ar: {
     title: "المحادثات",
@@ -67,5 +71,9 @@ export const chat = {
     harassment: "إزعاج أو تحرش",
     other: "سبب آخر",
     thanks: "شكرًا لك، وصلنا بلاغك.",
+    back: "رجوع",
+    moreActions: "خيارات المحادثة",
+    addPhoto: "إرفاق صورة",
+    removePhoto: "إزالة الصورة",
   },
 };
