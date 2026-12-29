@@ -15,8 +15,8 @@ import 'package:jazlah/l10n/app_localizations.dart';
 
 enum MainTab { home, services, orders, account }
 
-/// The tabs (Figma `Bottom tab bar`, home at the start). Services shows only with `kitchens`, `occasions` or `feed`
-/// on, or an Adha season to show («موسم الأضحى»), so with the flags off the bar is the 1.0 one.
+/// The tabs (Figma `Bottom tab bar`, home at the start). Services shows only with `kitchens`, `occasions`, `feed`,
+/// `chat` or `visits` on, or an Adha season to show («موسم الأضحى»), so with the flags off the bar is the 1.0 one.
 class MainShell extends ConsumerWidget {
   const MainShell({required this.location, required this.child, super.key});
 
@@ -40,6 +40,7 @@ class MainShell extends ConsumerWidget {
             ref.watch(featureOnProvider(Feature.occasions)) ||
             ref.watch(featureOnProvider(Feature.feed)) ||
             ref.watch(featureOnProvider(Feature.chat)) ||
+            ref.watch(featureOnProvider(Feature.visits)) ||
             ref.watch(adhaVisibleProvider))
           t,
     ];
@@ -109,8 +110,8 @@ class PlaceholderTab extends StatelessWidget {
 
 /// The Services tab: build 4's "coming soon", with «موسم الأضحى» first while there is an Adha season to show, then
 /// «ذبائح المناسبات» (and «مناسباتي») once `occasions` is on,
-/// «الأطباق الجاهزة» once `kitchens` is on, «سوق الأعلاف» once `feed` is on and the Sahm Al-Khair card once
-/// `charity` is on.
+/// «الأطباق الجاهزة» once `kitchens` is on, «سوق الأعلاف» once `feed` is on, «زيارات المزارع» once `visits` is
+/// on and the Sahm Al-Khair card once `charity` is on.
 class ServicesTab extends ConsumerWidget {
   const ServicesTab({super.key});
 
@@ -122,12 +123,14 @@ class ServicesTab extends ConsumerWidget {
     final adha = ref.watch(adhaVisibleProvider);
     final feed = ref.watch(featureOnProvider(Feature.feed));
     final chat = ref.watch(featureOnProvider(Feature.chat));
+    final visits = ref.watch(featureOnProvider(Feature.visits));
     final tiles = [
       if (adha) const AdhaServiceCard(),
       if (occasions) ...const [OccasionsServiceCard(), MyOccasionsLink()],
       if (kitchens) const CookedDishesServiceCard(),
       if (feed) const FeedServiceCard(),
       if (chat) const ChatsServiceCard(),
+      if (visits) const VisitsServiceCard(),
       if (charity) const CharityServiceCard(),
     ];
     if (tiles.isEmpty) return const PlaceholderTab(tab: MainTab.services);
@@ -212,6 +215,22 @@ class FeedServiceCard extends StatelessWidget {
       title: l10n.feedMarketTitle,
       subtitle: l10n.feedMarketSubtitle,
       route: Routes.feed,
+    );
+  }
+}
+
+/// The «زيارات المزارع» row on the Services tab (the `visits` flag), into the farms offering visits.
+class VisitsServiceCard extends StatelessWidget {
+  const VisitsServiceCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _ServiceRow(
+      icon: JIcons.calendarBlank,
+      title: l10n.visitsServiceTitle,
+      subtitle: l10n.visitsServiceSubtitle,
+      route: Routes.visits,
     );
   }
 }

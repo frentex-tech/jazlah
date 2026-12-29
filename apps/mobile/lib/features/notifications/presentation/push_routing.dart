@@ -36,6 +36,8 @@ String? notificationLocation(Object? route, Object? id, {Object? conversationId}
     'feed_buy_request' => Routes.myFeedRequests,
     // Push only, with no inbox row (chat.md §10); the route is flag-gated.
     'chat' => Routes.chat(Uri.encodeComponent(id)),
+    // Every visit notice (visits.md §7.1): the booking; the route is flag-gated.
+    'visit' => Routes.visit(Uri.encodeComponent(id)),
     _ => null,
   };
 }

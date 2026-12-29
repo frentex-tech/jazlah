@@ -295,6 +295,29 @@ Behind `chat` ([chat.md](../contracts/v11-part4/chat.md)): the list, the chat sc
 
 When one of these lands, its endpoints appear in `openapi.json`, and this file and the module guides are updated in the same pull request.
 
+### Farm visits «زيارات المزارع» (VIS-MOB-1 #169 part A)
+
+These sit behind `visits` ([visits.md](../contracts/v11-part5/visits.md)). Entry points: a Services row and the «زياراتي» row in «حسابي». They open:
+- the farms list;
+- the booking screen (day, time and visitors, then the fee through the payment methods sheet and the hosted page);
+- the booking detail (map, the call, Directions, pay and cancel);
+- «زياراتي» (upcoming and past).
+
+«حجز زيارة» and «تفاصيل حجز الزيارة» are built to Figma in every state. These parts have no Figma frame, so they are built from the design system:
+- the farms list;
+- «زياراتي»;
+- the method sheet;
+- the cancel dialog with the refund line for each path (§4.2);
+- the `pending_payment`, `expired`, `checked_in`, `completed` and `no_show` states of the detail;
+- the free-cancel note shown when a farm has no arrival instructions.
+
+| Not built | Screen | Why | Issue |
+|---|---|---|---|
+| Moving a booking to another time | Booking detail | Not in the API (visits.md §11): the customer cancels and books again | VIS-API-1 #166 |
+| «احجز زيارة» on a store page | Store | No Figma frame for it; visits open from Services, «زياراتي» and CMS links | VIS-MOB-1 #169 |
+| A cancel reason field | Cancel dialog | The API takes an optional reason; the dialog confirms only | VIS-MOB-1 #169 |
+| The booking's reserved animals | Booking detail | `animals.md` adds them to the detail; the «مواشيّ» link comes with MOB-2's `openAnimal` | VIS-MOB-1 #169 |
+
 ### #151 FED-DSH-1
 
 | Not built | Screen | Why | Issue |
