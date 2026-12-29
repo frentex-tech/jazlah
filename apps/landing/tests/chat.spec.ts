@@ -194,3 +194,144 @@ test("a reconnect fills an entire missed page once and advances the cursor", asy
   );
   await expect(page.getByText("Hay", { exact: true })).toHaveCount(0);
 });
+test("message box keeps focus while sending and preserves text typed in flight", async ({
+  page,
+}) => {
+  let releaseFirst!: () => void;
+  const firstInFlight = new Promise<void>((resolve) => {
+    releaseFirst = resolve;
+  });
+  let postCount = 0;
+  await page.route("**/bff/**", async (route) => {
+    const req = route.request(),
+      path = new URL(req.url()).pathname;
+    const respond = (json: object, status = 200) =>
+      route.fulfill({ status, json });
+    if (path === "/bff/cart/") return respond(EMPTY_CART);
+    if (path === "/bff/notifications/unread-count/")
+      return respond({ count: 0 });
+    if (path.endsWith("/events/")) return route.abort();
+    if (path.endsWith("/settings/client/"))
+      return respond({ features: { feed: true, chat: true } });
+    if (path.endsWith("/me/"))
+      return respond({
+        userId,
+        phone: "",
+        audience: "customer",
+        organisationId: null,
+        sessionId: id,
+        fullName: "Buyer",
+        email: null,
+        preferredLanguage: "en",
+        profileComplete: true,
+        marketingConsent: { granted: false, changedAt: null },
+      });
+    if (path.endsWith("/session/"))
+      return respond({ authenticated: true, csrf: "fixture" });
+    if (path.endsWith("/unread/"))
+      return respond({ messages: 0, conversations: 0 });
+    if (path.endsWith("/conversations/" + id + "/")) return respond(c);
+    if (path.endsWith("/messages/") && req.method() === "POST") {
+      postCount++;
+      const { body, clientMessageId } = req.postDataJSON();
+      if (postCount === 1) await firstInFlight;
+      return respond({
+        id: id.slice(0, -1) + postCount,
+        clientMessageId,
+        conversationId: id,
+        createdAt,
+        senderId: userId,
+        sentByMe: true,
+        type: "text",
+        image: null,
+        readAt: null,
+        body,
+      } satisfies Message);
+    }
+    return respond({ items: [], nextCursor: null });
+  });
+  await page.goto("/en/chat/" + id + "/");
+  const field = page.getByLabel("Write a message");
+  await field.click();
+  await field.fill("First message");
+  await field.press("Enter");
+  await expect(field).toBeFocused();
+  await expect(field).toBeEnabled();
+  await field.type("Second draft");
+  await field.press("Enter");
+  expect(postCount).toBe(1);
+  releaseFirst();
+  await expect(page.getByText("First message", { exact: true })).toBeVisible();
+  await expect(field).toHaveValue("Second draft");
+  await expect(field).toBeFocused();
+});
+for (const lang of ["ar", "en"] as const)
+  test("phone conversation fits messages, box and send in 375x812 (" + lang + ")", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    const latest: Message = {
+      id: id.slice(0, -2) + "99",
+      clientMessageId: userId,
+      conversationId: id,
+      createdAt,
+      senderId: id,
+      sentByMe: false,
+      type: "text",
+      image: null,
+      body: "Latest message",
+      readAt: createdAt,
+    };
+    await page.route("**/bff/**", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      const ok = (json: object) => route.fulfill({ json });
+      if (path === "/bff/cart/") return ok(EMPTY_CART);
+      if (path === "/bff/notifications/unread-count/") return ok({ count: 0 });
+      if (path.endsWith("/events/")) return route.abort();
+      if (path.endsWith("/settings/client/"))
+        return ok({ features: { feed: true, chat: true } });
+      if (path.endsWith("/me/"))
+        return ok({
+          userId,
+          phone: "",
+          audience: "customer",
+          organisationId: null,
+          sessionId: id,
+          fullName: "Buyer",
+          email: null,
+          preferredLanguage: lang,
+          profileComplete: true,
+          marketingConsent: { granted: false, changedAt: null },
+        });
+      if (path.endsWith("/session/"))
+        return ok({ authenticated: true, csrf: "fixture" });
+      if (path.endsWith("/unread/"))
+        return ok({ messages: 0, conversations: 0 });
+      if (path.endsWith("/conversations/" + id + "/")) return ok(c);
+      if (path.endsWith("/messages/"))
+        return ok({ items: [latest], nextCursor: null });
+      return ok({ items: [], nextCursor: null });
+    });
+    await page.goto("/" + lang + "/chat/" + id + "/");
+    const field = page.getByLabel(
+      lang === "ar" ? "اكتب رسالة" : "Write a message",
+    );
+    const sendBtn = page.getByRole("button", {
+      name: lang === "ar" ? "إرسال" : "Send",
+    });
+    await expect(page.getByText("Latest message")).toBeVisible();
+    await expect(field).toBeVisible();
+    await expect(sendBtn).toBeVisible();
+    await expect(page.locator(".contact-corner")).toHaveCount(0);
+    await expect(
+      page.locator(`a[href="/${lang}/chat/blocked/"]`),
+    ).toHaveCount(0);
+    const fieldBox = await field.boundingBox();
+    const sendBox = await sendBtn.boundingBox();
+    expect(fieldBox).not.toBeNull();
+    expect(sendBox).not.toBeNull();
+    expect(fieldBox!.y).toBeGreaterThanOrEqual(0);
+    expect(fieldBox!.y + fieldBox!.height).toBeLessThanOrEqual(812);
+    expect(sendBox!.y).toBeGreaterThanOrEqual(0);
+    expect(sendBox!.y + sendBox!.height).toBeLessThanOrEqual(812);
+  });

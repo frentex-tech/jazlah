@@ -361,3 +361,56 @@ test("nearest uses the browser point only in API requests", async ({
   );
   expect(new URL(page.url()).searchParams.has("near")).toBe(false);
 });
+test("phone filters collapse behind a toggle with active count", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/en/feed/?city=Riyadh");
+  const toggle = page.getByRole("button", { name: "Filters (1)" });
+  await expect(toggle).toBeVisible();
+  await expect(page.getByLabel("Search listings")).toBeVisible();
+  await expect(page.getByLabel("Feed type")).toBeHidden();
+  await toggle.click();
+  await expect(page.getByLabel("Feed type")).toBeVisible();
+});
+test("listing editor hides coordinates, validates missing fields and guards unsaved cancel", async ({
+  page,
+}) => {
+  await page.route("**/bff/me/", (r) => r.fulfill({ json: customer }));
+  await page.route("**/bff/session/", (r) =>
+    r.fulfill({ json: { authenticated: true, csrf: "fixture" } }),
+  );
+  await page.route("**/bff/feed/me/", (r) =>
+    r.fulfill({
+      json: { ...profile, isSeller: true, sellerStatus: "approved" },
+    }),
+  );
+  await page.route("**/bff/catalog/feed/types/", (r) =>
+    r.fulfill({ json: { items: [{ ...item.type, sortOrder: 1 }] } }),
+  );
+  await page.route("**/bff/feed/my/listings/**", (r) =>
+    r.fulfill({ json: { items: [], nextCursor: null } }),
+  );
+  await page.goto("/en/feed/my/listings/");
+  await page.getByRole("button", { name: "Post listing" }).click();
+  await expect(page.getByLabel("Latitude")).toHaveCount(0);
+  await expect(page.getByLabel("Longitude")).toHaveCount(0);
+  await expect(page.getByRole("group", { name: /location/i })).toBeVisible();
+  await page.getByLabel("Listing title").fill("Fresh alfalfa");
+  await page.locator("main").getByLabel("City").fill("Riyadh");
+  await page.getByLabel("Quantity").fill("10");
+  await page.getByLabel("Your price per unit (SAR)").fill("25");
+  const saveBtn = page.getByRole("button", { name: "Save" });
+  await expect(saveBtn).toBeEnabled();
+  await saveBtn.click();
+  await expect(page.getByText("Choose a location on the map.")).toBeVisible();
+  await expect(page.getByText("Add at least one photo.")).toBeVisible();
+  let prompted = false;
+  page.once("dialog", async (dialog) => {
+    prompted = true;
+    await dialog.dismiss();
+  });
+  await page.getByRole("button", { name: "Cancel" }).click();
+  expect(prompted).toBe(true);
+  await expect(page.getByLabel("Listing title")).toHaveValue("Fresh alfalfa");
+});
