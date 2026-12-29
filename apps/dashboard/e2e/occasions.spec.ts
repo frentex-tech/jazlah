@@ -158,6 +158,23 @@ test('an empty or invalid quote amount shows a field error and sends nothing', a
   await expect(page.getByText(AR.needs_quote).first()).toBeVisible();
 });
 
+test('a quote not above the linked animal\'s prepaid amount says so and changes nothing (#1068)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await open(page, 'OC-1043');
+  const send = page.getByRole('button', { name: UI.quoteButton });
+  test.skip((await send.count()) === 0, 'OC-1043 was quoted by a later test of an earlier run on this server');
+  // OC-1043's animal prepaid 1,550.00 SAR (1,500 deposit + 50 credit): 8 × 100 SAR with no services or delivery is under it.
+  await page.getByLabel(UI.carcassUnit).fill('100');
+  await page.getByLabel(UI.services).fill('0');
+  await page.getByLabel(UI.delivery).fill('0');
+  await send.click();
+  await expect(page.getByText(/مبلغ العرض لازم يكون أكبر من المدفوع مقدمًا للحيوان \(.*1,550\.00.*\)، أضف باقي بنود المناسبة/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(AR.needs_quote).first()).toBeVisible();
+  expect(await post(page, `/api/admin/occasions/${ID.oc1043}/quote`, { carcassUnitHalalas: 10_000, servicesHalalas: 0, deliveryHalalas: 0 })).toEqual({ status: 422, code: 'OCCASION_QUOTE_COVERED_BY_ANIMAL' });
+});
+
 /** After a quote of Ex B's amounts: the server totals, VAT included and not added, and reject the only action. */
 async function expectExBQuoted(page: Page) {
   await expect(page.getByText(AR.quoted).first()).toBeVisible();

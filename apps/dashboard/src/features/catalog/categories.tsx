@@ -24,7 +24,7 @@ const URL_LIST = '/api/admin/catalog/lists/categories';
 // Column widths of 131:19875, start side first.
 const COLS = [320, 160, 110, 90, 130] as const;
 /** `image`: a new upload, `'remove'` to drop the current one, or null to keep it. */
-type Editing = { item: RefItem | null; ar: string; en: string; active: boolean; image: { mediaId: string; preview: string } | 'remove' | null };
+type Editing = { item: RefItem | null; ar: string; en: string; active: boolean; wholeAnimal: boolean; image: { mediaId: string; preview: string } | 'remove' | null };
 
 /**
  * CAT-DSH-1: «التصنيفات» (131:19875 and its states, 131:21038 the dialog). GET/POST/PATCH /v1/admin/lists/categories.
@@ -52,7 +52,7 @@ export function Categories() {
   const rows = order ?? items;
   const nameOf = (x: RefItem) => (locale === 'en' ? x.name.en : x.name.ar);
   const open = (item: RefItem | null) =>
-    setEditing({ item, ar: item?.name.ar ?? '', en: item?.name.en ?? '', active: item?.isActive ?? true, image: null });
+    setEditing({ item, ar: item?.name.ar ?? '', en: item?.name.en ?? '', active: item?.isActive ?? true, wholeAnimal: item?.isWholeAnimal ?? false, image: null });
 
   async function saveOrder() {
     if (!order) return;
@@ -179,7 +179,8 @@ function CategoryTable({
                   ) : (
                     <span aria-hidden className="size-11 rounded-sm bg-sand" />
                   )}
-                  {nameOf(x)}
+                  <span>{nameOf(x)}</span>
+                  {x.isWholeAnimal && <Badge type="brand">{t('wholeAnimal')}</Badge>}
                 </div>
                 <div role="cell" className={cn(cell, mobileCardCell, 'max-lg:order-1 max-lg:justify-end max-lg:text-caption max-lg:text-ink-2')} style={col(1)} dir="ltr">{x.name.en}</div>
                 {/* shortcut: no product count on a list entry, API gap: shown as a dash (#51). */}
@@ -263,11 +264,13 @@ function CategoryDialog({
         // A new entry starts active: hiding it is a second call. From here the dialog edits the created entry, so a
         // retry after a failed second call PATCHes it instead of adding it again.
         onChange({ ...editing, item: created, image: null });
-        if (!editing.active) await panelFetch('admin', `${URL_LIST}/${created.id}`, { method: 'PATCH', body: JSON.stringify({ isActive: false }) });
+        const after = { ...(!editing.active && { isActive: false }), ...(editing.wholeAnimal && { isWholeAnimal: true }) };
+        if (Object.keys(after).length) await panelFetch('admin', `${URL_LIST}/${created.id}`, { method: 'PATCH', body: JSON.stringify(after) });
       } else {
         const body = {
           ...((ar !== item.name.ar || en !== item.name.en) && { name }),
           ...(editing.active !== item.isActive && { isActive: editing.active }),
+          ...(editing.wholeAnimal !== (item.isWholeAnimal ?? false) && { isWholeAnimal: editing.wholeAnimal }),
           ...(fresh && { imageMediaId: fresh.mediaId }),
           ...(editing.image === 'remove' && item.imageUrl && { imageMediaId: null }),
         };
@@ -335,6 +338,10 @@ function CategoryDialog({
         <InputField label={t('nameEn')} hint={t('nameEnHint')} value={editing.en} maxLength={100} dir="ltr" error={errors.en} onChange={(e) => onChange({ ...editing, en: e.target.value })} />
       </div>
       <Switch label={t('visibleSwitch')} checked={editing.active} onChange={(active) => onChange({ ...editing, active })} />
+      <div className="flex flex-col">
+        <Switch label={t('wholeAnimal')} checked={editing.wholeAnimal} describedBy="cat-whole-hint" onChange={(wholeAnimal) => onChange({ ...editing, wholeAnimal })} />
+        <p id="cat-whole-hint" className="text-caption text-ink-2">{t('wholeAnimalHint')}</p>
+      </div>
     </ConfirmDialog>
   );
 }

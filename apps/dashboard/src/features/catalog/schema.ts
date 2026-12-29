@@ -18,7 +18,7 @@ export const ListSchema = z.enum(LISTS);
 export const IdSchema = uuid;
 export const ListQuerySchema = z.object({ cursor: z.string().min(1).optional(), limit: z.coerce.number().int().min(1).max(50).optional(), isActive: z.enum(['true', 'false']).optional() });
 export const CreateItemSchema = z.object({ name, sortOrder: z.number().int().min(0).max(100_000).optional(), imageMediaId: uuid.nullable().optional() });
-export const UpdateItemSchema = z.object({ name: name.optional(), isActive: z.boolean().optional(), sortOrder: z.number().int().min(0).max(100_000).optional(), imageMediaId: uuid.nullable().optional() });
+export const UpdateItemSchema = z.object({ name: name.optional(), isActive: z.boolean().optional(), sortOrder: z.number().int().min(0).max(100_000).optional(), imageMediaId: uuid.nullable().optional(), isWholeAnimal: z.boolean().optional() });
 export const CreateRuleSchema = z.object({ cuttingStyleId: uuid, packaging: z.enum(PACKAGINGS as [string, ...string[]]) });
 export const ProductQuerySchema = z.object({
   status: z.enum(PRODUCT_STATUSES as [string, ...string[]]).optional(),

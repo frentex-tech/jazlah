@@ -97,6 +97,10 @@ export function OccasionDetail({ id }: { id: string }) {
       toast('error', t('detail.notAllowed'));
       setRejecting(false);
       void load();
+    } else if (e instanceof ApiError && e.code === 'OCCASION_QUOTE_COVERED_BY_ANIMAL') {
+      // #1068: the linked animal's deposit and credit already cover the total; the details say how much.
+      const prepaid = (e.details as { prepaidHalalas?: number } | undefined)?.prepaidHalalas;
+      toast('error', t('detail.errors.coveredByAnimal', { amount: prepaid === undefined ? '—' : sar(prepaid, locale) }));
     } else if (e instanceof ApiError && (e.code === PERMISSION_DENIED || e.code === FEATURE_DISABLED)) {
       // The area or the flag was taken away mid-session: the page shows why, with nothing left open over it.
       setRejecting(false);
