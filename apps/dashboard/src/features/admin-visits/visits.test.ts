@@ -4,7 +4,7 @@ import { refundOf, STATUS_BADGE, timelineOf } from './format.ts';
 import { rangeOk, VisitQuerySchema } from './schema.ts';
 import { STATUSES } from './types.ts';
 
-const messages = (lang: string) => JSON.parse(readFileSync(new URL(`../../../messages/${lang}.json`, import.meta.url), 'utf8')).visits;
+const messages = (lang: string) => JSON.parse(readFileSync(new URL(`../../../messages/${lang}.json`, import.meta.url), 'utf8')).adminVisits;
 
 // §2: the client texts, exactly, and a badge for each status.
 assert.deepEqual(messages('ar').statuses, { pending_payment: 'بانتظار الدفع', booked: 'مؤكدة', checked_in: 'تم الحضور', completed: 'تمت الزيارة', cancelled: 'ملغاة', no_show: 'لم يحضر', expired: 'انتهت مهلة الدفع' });

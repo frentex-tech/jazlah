@@ -30,7 +30,7 @@ const ok = (k: 'vendorId' | 'status' | 'from' | 'to') => (v: string) => VisitQue
 
 /** «زيارات المزارع» (#168 part B): every booking, `startsAt` ascending (visits.md §5.4), read only (§11). */
 export function VisitsList() {
-  const t = useTranslations('visits');
+  const t = useTranslations('adminVisits');
   const ts = useTranslations('state');
   const locale = useLocale();
   const router = useRouter();

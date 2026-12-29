@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { IdSchema } from '@/features/catalog/schema';
-import { visitsBackend } from '@/features/visits/backend';
+import { visitsBackend } from '@/features/admin-visits/backend';
 import { withPanelSession } from '@/lib/auth/panel-session';
 import { langOf } from '@/lib/route';
 

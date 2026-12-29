@@ -30,7 +30,7 @@ function Kv({ k, v }: { k: string; v: React.ReactNode }) {
 
 /** One farm-visit booking for the admin (visits.md §3.4 admin view), read only: no actions in this part (§11). */
 export function VisitDetail({ id }: { id: string }) {
-  const t = useTranslations('visits');
+  const t = useTranslations('adminVisits');
   const ts = useTranslations('state');
   const locale = useLocale();
   const [v, setV] = useState<AdminVisit | 'loading' | 'error' | 'denied' | 'soon' | 'missing' | 'disabled'>('loading');

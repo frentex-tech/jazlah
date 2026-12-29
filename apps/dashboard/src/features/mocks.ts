@@ -30,4 +30,5 @@ export { mockAdha as adha } from './adha/backend.mock';
 export { mockOccasions as occasions } from './occasions/backend.mock';
 export { mockFeed as feed } from './feed/backend.mock';
 export { mockVisits as visits } from './visits/backend.mock';
-export { mockVisitSettings as visitSettings } from './visits/settings-backend.mock';
+export { mockVisits as adminVisits } from './admin-visits/backend.mock';
+export { mockVisitSettings as visitSettings } from './admin-visits/settings-backend.mock';

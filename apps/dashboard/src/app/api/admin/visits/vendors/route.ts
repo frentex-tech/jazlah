@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
-import { visitSettingsBackend } from '@/features/visits/settings-backend';
-import { VisitVendorQuerySchema } from '@/features/visits/settings-schema';
+import { visitSettingsBackend } from '@/features/admin-visits/settings-backend';
+import { VisitVendorQuerySchema } from '@/features/admin-visits/settings-schema';
 import { withPanelSession } from '@/lib/auth/panel-session';
 import { invalidBody, langOf } from '@/lib/route';
 
