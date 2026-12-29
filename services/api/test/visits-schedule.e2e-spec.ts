@@ -347,8 +347,9 @@ describe('Visit schedule (e2e)', () => {
     });
 
     it('closes a date, replaces a weekday and restores it (VIS-2, VIS-11)', async () => {
-      const closedDay = day(3);
-      const nextDay = day(4);
+      // The default template has no Friday slots, so a Friday is closed already.
+      const closedDay = weekdayOf(day(3)) === 'fri' ? day(4) : day(3);
+      const nextDay = RiyadhCalendar.addDays(closedDay, 1);
       const before = await publicDays(closedDay, nextDay);
       expect(before[0]?.closed).toBe(false);
 
