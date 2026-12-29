@@ -1052,7 +1052,9 @@
       "nameEn": "English name",
       "nameEnHint": "Shown in the app in English",
       "visibleSwitch": "Visible in the store",
-      "removeImage": "Remove image"
+      "removeImage": "Remove image",
+      "wholeAnimal": "Whole animal",
+      "wholeAnimalHint": "Shown to the vendor when registering an animal"
     },
     "products": {
       "breadcrumb": "Catalog / All products",
@@ -4774,7 +4776,8 @@
         "unitMin": "The carcass price must be at least SAR 0.01",
         "range": "SAR {min} to {max}",
         "note": "500 characters at most",
-        "reason": "Write the reason (500 characters at most)"
+        "reason": "Write the reason (500 characters at most)",
+        "coveredByAnimal": "The quote must be more than the animal's prepaid amount ({amount}). Add the occasion's other items."
       },
       "timeline": "Request progress",
       "events": {
