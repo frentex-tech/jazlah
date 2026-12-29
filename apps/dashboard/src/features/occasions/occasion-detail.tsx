@@ -241,6 +241,21 @@ export function OccasionDetail({ id }: { id: string }) {
               ))}
             </ul>
           </section>
+          {o.linkedAnimal && (
+            // The animal reserved at a farm visit (animals.md §4.4): what it already paid comes off the quote.
+            <section aria-labelledby="occ-animal" className={box}>
+              <h2 id="occ-animal" className="text-h3 text-ink">{t('detail.animal.title')}</h2>
+              <dl className="flex flex-col gap-s12">
+                <Kv k={t('detail.animal.number')} v={<bdi dir="ltr">{o.linkedAnimal.number}</bdi>} />
+                <Kv k={t('detail.animal.tag')} v={<bdi dir="ltr">{o.linkedAnimal.tagNumber}</bdi>} />
+                <Kv k={t('detail.animal.product')} v={[o.linkedAnimal.product, o.linkedAnimal.size].map((x) => (locale === 'en' ? x.nameEn : x.nameAr)).join(' · ')} />
+                <Kv k={t('detail.animal.price')} v={sar(o.linkedAnimal.agreedPriceHalalas, locale)} />
+                <Kv k={t('detail.animal.deposit')} v={sar(o.linkedAnimal.depositHalalas, locale)} />
+                {o.linkedAnimal.visitFeeCreditHalalas > 0 && <Kv k={t('detail.animal.credit')} v={sar(o.linkedAnimal.visitFeeCreditHalalas, locale)} />}
+                <Kv strong k={t('detail.animal.prepaid')} v={sar(o.linkedAnimal.prepaidHalalas, locale)} />
+              </dl>
+            </section>
+          )}
           {can('quote') ? (
             <section aria-labelledby="occ-pricing" className={box}>
               <h2 id="occ-pricing" className="text-h3 text-ink">{t('detail.pricing')}</h2>

@@ -73,7 +73,7 @@ const ADMIN = EX_B.quote!.quotedBy!;
 
 /** OC-1043's animal reserved at a farm visit (animals.md §4.4): 1,500 SAR deposit + 50 SAR visit-fee credit prepaid. */
 const LINKED_ANIMAL: NonNullable<AdminOccasion['linkedAnimal']> = {
-  id: '3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b9a', number: 'AN-3101', tagNumber: 'SA-1024',
+  id: '3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b9a', number: 'AN-000001', tagNumber: 'SA-1024',
   product: { id: NEEDS_QUOTE.lines[0]!.productId, nameAr: NEEDS_QUOTE.lines[0]!.name.ar, nameEn: NEEDS_QUOTE.lines[0]!.name.en },
   size: { id: NEEDS_QUOTE.lines[0]!.size.id, nameAr: 'كبير', nameEn: 'Large' },
   agreedPriceHalalas: 185_000, depositHalalas: 150_000, visitFeeCreditHalalas: 5_000, prepaidHalalas: 155_000,
@@ -109,7 +109,7 @@ function seed(): State {
   cancelledA.timeline = [...ADMIN_A.timeline, { kind: 'cancelled', at: '2027-01-06T10:00:00.000Z', actor: { type: 'customer', name: 'منيرة الزهراني' }, note: EX_A_REFUNDED.cancelReason }];
   return {
     seeds: [
-      { o: { ...structuredClone(NEEDS_QUOTE), linkedAnimal: LINKED_ANIMAL }, balanceOverdue: false },
+      { o: { ...structuredClone(NEEDS_QUOTE), linkedAnimal: LINKED_ANIMAL, prepaidHalalas: LINKED_ANIMAL.prepaidHalalas }, balanceOverdue: false },
       { o: structuredClone(ADMIN_A), balanceOverdue: false },
       { o: quoted, balanceOverdue: false },
       { o: expired, balanceOverdue: false },

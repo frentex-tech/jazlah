@@ -164,6 +164,14 @@ test('a quote not above the linked animal\'s prepaid amount says so and changes 
   await open(page, 'OC-1043');
   const send = page.getByRole('button', { name: UI.quoteButton });
   test.skip((await send.count()) === 0, 'OC-1043 was quoted by a later test of an earlier run on this server');
+  // The linked animal's card (animals.md §4.4).
+  const card = page.getByRole('region', { name: 'الحيوان المرتبط' });
+  await expect(card).toContainText('AN-000001');
+  await expect(card).toContainText('SA-1024');
+  await expect(card).toContainText('كبير');
+  await expect(card).toContainText('1,850.00');
+  await expect(card).toContainText('1,500.00');
+  await expect(card).toContainText('1,550.00');
   // OC-1043's animal prepaid 1,550.00 SAR (1,500 deposit + 50 credit): 8 × 100 SAR with no services or delivery is under it.
   await page.getByLabel(UI.carcassUnit).fill('100');
   await page.getByLabel(UI.services).fill('0');

@@ -4858,6 +4858,16 @@
           "succeeded": "Refunded",
           "failed": "Failed"
         }
+      },
+      "animal": {
+        "title": "Linked animal",
+        "number": "Animal number",
+        "tag": "Ear tag",
+        "product": "Product and size",
+        "price": "Agreed price",
+        "deposit": "Deposit paid",
+        "credit": "Visit fee credit",
+        "prepaid": "Prepaid"
       }
     },
     "reject": {
