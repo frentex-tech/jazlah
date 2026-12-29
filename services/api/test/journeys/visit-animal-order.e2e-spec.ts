@@ -1080,7 +1080,7 @@ describe('Visit → animal → order journey (e2e)', () => {
       // fee − c of 0 writes no earning: each halala the customer paid is taxed once.
       expect(await vat.change(booking.id, animal.id, orderId)).toEqual({
         orders: 1,
-        ordersTotalHalalas: TOTAL_WITH_CREDIT,
+        ordersTotalHalalas: AGREED,
         ordersVatHalalas: vatOf(AGREED),
         refundedHalalas: 0,
         earnings: [],
@@ -1329,7 +1329,7 @@ describe('Visit → animal → order journey (e2e)', () => {
       ]);
       expect(await vat.change(booking.id, animal.id, orderId)).toEqual({
         orders: 1,
-        ordersTotalHalalas: 0,
+        ordersTotalHalalas: agreed,
         ordersVatHalalas: vatOf(agreed),
         refundedHalalas: 0,
         earnings: [earned('visit-fee', booking.id, FEE - 2_000)],

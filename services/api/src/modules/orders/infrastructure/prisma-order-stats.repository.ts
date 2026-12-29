@@ -173,7 +173,8 @@ export class PrismaOrderStatsRepository implements OrderStatsRepository {
       >`
         SELECT ${dayIndexOf(Prisma.sql`h."created_at"`, from)} AS "dayIndex",
                count(*)::int AS "orders",
-               coalesce(sum(o."total_halalas"), 0)::bigint AS "total",
+               -- The whole sale (D4): a deposit and a visit-fee credit are prepaid parts of it.
+               coalesce(sum(o."total_halalas" + o."deposit_halalas" + o."visit_fee_credit_halalas"), 0)::bigint AS "total",
                coalesce(sum(o."vat_halalas"), 0)::bigint AS "vat"
         FROM "order_status_history" h
         JOIN "orders" o ON o."id" = h."order_id"
