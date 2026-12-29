@@ -90,6 +90,19 @@ void main() {
       await golden(t, 'detail_booked');
     });
 
+    // P5M-1: the English labels stack instead of being cut.
+    testWidgets('detail cancel dialog ($lang)', skip: !Platform.isLinux, (t) async {
+      final repo = visitsRepo();
+      final b = await seedBooking(repo);
+      await pump(t, VisitDetailScreen(id: b.id), repo);
+      final cancel = find.text(lang == 'ar' ? 'إلغاء الحجز' : 'Cancel booking');
+      await t.ensureVisible(cancel);
+      await t.pumpAndSettle();
+      await t.tap(cancel);
+      await t.pumpAndSettle();
+      await golden(t, 'detail_cancel_dialog');
+    });
+
     testWidgets('detail cancelled ($lang)', skip: !Platform.isLinux, (t) async {
       final repo = visitsRepo();
       final b = await seedBooking(repo);
