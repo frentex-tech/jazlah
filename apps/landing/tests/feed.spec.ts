@@ -369,9 +369,9 @@ test("phone filters collapse behind a toggle with active count", async ({
   const toggle = page.getByRole("button", { name: "Filters (1)" });
   await expect(toggle).toBeVisible();
   await expect(page.getByLabel("Search listings")).toBeVisible();
-  await expect(page.getByLabel("Feed type")).toBeHidden();
+  await expect(page.getByRole("combobox", { name: "Feed type" })).toBeHidden();
   await toggle.click();
-  await expect(page.getByLabel("Feed type")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Feed type" })).toBeVisible();
 });
 test("listing editor hides coordinates, validates missing fields and guards unsaved cancel", async ({
   page,

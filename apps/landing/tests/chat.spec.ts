@@ -255,6 +255,7 @@ test("message box keeps focus while sending and preserves text typed in flight",
   await field.click();
   await field.fill("First message");
   await field.press("Enter");
+  await expect.poll(() => postCount).toBe(1);
   await expect(field).toBeFocused();
   await expect(field).toBeEnabled();
   await field.type("Second draft");

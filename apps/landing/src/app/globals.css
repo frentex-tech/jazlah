@@ -48,8 +48,8 @@
   .chat-pane {
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - var(--jz-spacing-header) - var(--jz-spacing-s16));
-    min-height: 22rem;
+    height: calc(100dvh - 11rem);
+    min-height: 20rem;
   }
   @media (min-width: 1024px) {
     .chat-pane {
