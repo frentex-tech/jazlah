@@ -3526,7 +3526,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get occRequestChange => 'طلب تعديل';
 
   @override
-  String get occRequestChangeTitle => 'ماذا تريد أن نعدّل؟';
+  String get occRequestChangeTitle => 'وش تبينا نعدّل؟';
 
   @override
   String get occRequestChangeHint => 'مثال: نبيها 3 ذبائح بدل 2';
@@ -5225,7 +5225,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get animalsEmptyTitle => 'لا توجد مواشٍ بعد';
 
   @override
-  String get animalsEmptyBody => 'بعد زيارة المزرعة واختيار ذبيحتك ستظهر هنا مع العربون والموعد.';
+  String get animalsEmptyBody => 'بعد ما تزور المزرعة وتختار ذبيحتك بتلقاها هنا مع العربون والموعد.';
 
   @override
   String get animalsBookVisitEmpty => 'احجز زيارة';
@@ -5281,14 +5281,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String animalPayFirstBody(String time) {
-    return 'يُحجز الحيوان لك حتى $time.';
+    return 'الحيوان محجوز لك لين $time.';
   }
 
   @override
   String get animalPendingTitle => 'جاري تأكيد الدفع';
 
   @override
-  String get animalPendingBody => 'اسحب الشاشة لأسفل لتحديث الحالة.';
+  String get animalPendingBody => 'اسحب الشاشة لتحت عشان تتحدث الحالة.';
 
   @override
   String get animalPickDayTitle => 'اختر يوم الذبح';
@@ -5307,11 +5307,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get animalUnpaidTitle => 'أكمل الدفع لتأكيد الموعد';
+  String get animalUnpaidTitle => 'كمّل الدفع عشان يتأكد الموعد';
 
   @override
   String animalUnpaidBody(String time) {
-    return 'يُلغى الموعد إن لم يكتمل الدفع حتى $time.';
+    return 'إذا ما كمّلت الدفع لين $time بينلغي الموعد.';
   }
 
   @override
@@ -5356,10 +5356,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get animalCancelTitle => 'إلغاء حجز الحيوان؟';
 
   @override
-  String get animalCancelBody => 'سيُتاح الحيوان لغيرك.';
+  String get animalCancelBody => 'الحيوان بيصير متاح لغيرك.';
 
   @override
-  String get animalCancelPaidBody => 'العربون غير مسترد بعد الدفع، وسيُتاح الحيوان لغيرك.';
+  String get animalCancelPaidBody => 'العربون ما يرجع بعد الدفع، والحيوان بيصير متاح لغيرك.';
 
   @override
   String get animalCancelledExpired => 'انتهت مهلة دفع العربون';
@@ -5371,13 +5371,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get animalCancelledVendor => 'ألغاه البائع';
 
   @override
-  String get animalRefundPending => 'جاري رد العربون إليك.';
+  String get animalRefundPending => 'العربون في طريقه يرجع لك.';
 
   @override
-  String get animalRefunded => 'رُدّ العربون إليك.';
+  String get animalRefunded => 'رجّعنا لك العربون.';
 
   @override
-  String get animalErrStatus => 'تغيّرت حالة الحيوان. راجع آخر حالة ثم أعد المحاولة.';
+  String get animalErrStatus => 'حالة الحيوان تغيّرت. شيّك على آخر حالة وجرّب مرة ثانية.';
 
   @override
   String get animalErrNotLinkable => 'ما تقدر تربط الحيوان بهذا الطلب. اختر طلب ثاني.';
@@ -5401,7 +5401,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get visitsVendorsEmptyTitle => 'لا توجد مزارع متاحة';
 
   @override
-  String get visitsVendorsEmptyBody => 'لا تتوفر زيارات الآن، عد لاحقًا.';
+  String get visitsVendorsEmptyBody => 'ما فيه زيارات الحين، ارجع لنا بعدين.';
 
   @override
   String get visitsVendorsError => 'تعذّر تحميل المزارع';
@@ -5441,25 +5441,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get visitsVisitorsIncrease => 'زائر إضافي';
 
   @override
-  String get visitsFeeCreditBody => 'تُخصم من ثمن أي ذبيحة تحجزها خلال الزيارة.';
+  String get visitsFeeCreditBody => 'بتنخصم من سعر أي ذبيحة تحجزها في الزيارة.';
 
   @override
-  String get visitsFeePaidOnBooking => 'تُدفع عند تأكيد الحجز.';
+  String get visitsFeePaidOnBooking => 'تدفعها لما تأكد الحجز.';
 
   @override
   String get visitsFreeTitle => 'الزيارة مجانية';
 
   @override
-  String get visitsFreeBody => 'لا رسوم على هذه الزيارة.';
+  String get visitsFreeBody => 'هذي الزيارة بدون رسوم.';
 
   @override
   String get visitsDayFullTitle => 'اكتملت مواعيد هذا اليوم';
 
   @override
-  String get visitsDayClosedTitle => 'المزرعة مغلقة هذا اليوم';
+  String get visitsDayClosedTitle => 'المزرعة مسكّرة هذا اليوم';
 
   @override
-  String get visitsPickOtherDay => 'اختر يومًا آخر من التقويم أعلاه.';
+  String get visitsPickOtherDay => 'اختر يوم ثاني من التقويم فوق.';
 
   @override
   String get visitsConfirm => 'تأكيد الحجز';
@@ -5468,7 +5468,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get visitsSlotsEmptyTitle => 'لا توجد مواعيد متاحة';
 
   @override
-  String get visitsSlotsEmptyBody => 'لا تتوفر زيارات هذا الأسبوع، جرّب مزرعة أخرى.';
+  String get visitsSlotsEmptyBody => 'ما فيه زيارات هذا الأسبوع، جرّب مزرعة ثانية.';
 
   @override
   String get visitsBrowseFarms => 'تصفّح المزارع';
@@ -5488,13 +5488,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get visitsErrSlotFull => 'الموعد اكتمل، اختر موعدًا آخر';
+  String get visitsErrSlotFull => 'الموعد اكتمل، اختر موعد ثاني';
 
   @override
   String get visitsErrAlreadyBooked => 'عندك حجز في نفس الموعد';
 
   @override
-  String get visitsErrSlotUnavailable => 'هذا الموعد لم يعد متاحًا، اختر موعدًا آخر';
+  String get visitsErrSlotUnavailable => 'هذا الموعد ما عاد متاح، اختر موعد ثاني';
 
   @override
   String visitsErrVisitorsLimit(int max) {
@@ -5587,17 +5587,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String visitsFreeCancelBody(String when) {
-    return 'يمكنك الإلغاء واسترداد الرسوم كاملة حتى $when.';
+    return 'تقدر تلغي وترجع لك الرسوم كاملة لين $when.';
   }
 
   @override
   String get visitsLateCancelTitle => 'الإلغاء بدون استرداد';
 
   @override
-  String get visitsLateCancelBody => 'بقي أقل من 24 ساعة على الزيارة، فالإلغاء الآن لا يستردّ الرسوم.';
+  String get visitsLateCancelBody => 'باقي أقل من 24 ساعة على الزيارة، فلو ألغيت الحين ما بترجع لك الرسوم.';
 
   @override
-  String get visitsCancelAnyTimeBody => 'يمكنك إلغاء الزيارة قبل موعدها.';
+  String get visitsCancelAnyTimeBody => 'تقدر تلغي الزيارة قبل موعدها.';
 
   @override
   String get visitsCancelledTitle => 'تم إلغاء الحجز';
@@ -5607,31 +5607,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String visitsRefundedCard(String amount) {
-    return 'أُعيد مبلغ $amount إلى بطاقتك.';
+    return 'رجّعنا لك $amount على بطاقتك.';
   }
 
   @override
   String visitsRefundedWallet(String amount) {
-    return 'أُعيد مبلغ $amount إلى محفظتك.';
+    return 'رجّعنا لك $amount في محفظتك.';
   }
 
   @override
   String visitsRefundPending(String amount) {
-    return 'سيُعاد مبلغ $amount إلى بطاقتك خلال 3 أيام عمل.';
+    return 'بيرجع لك $amount على بطاقتك خلال 3 أيام عمل.';
   }
 
   @override
-  String get visitsNoRefund => 'لا يوجد استرداد لرسوم الزيارة.';
+  String get visitsNoRefund => 'رسوم الزيارة ما ترجع.';
 
   @override
-  String get visitsExpiredBody => 'لم يكتمل الدفع خلال 15 دقيقة فانتهت مهلة الحجز. احجز من جديد.';
+  String get visitsExpiredBody => 'ما كمّلت الدفع خلال 15 دقيقة فانتهت مهلة الحجز. احجز من جديد.';
 
   @override
-  String get visitsPendingTitle => 'أكمل الدفع لتأكيد الحجز';
+  String get visitsPendingTitle => 'كمّل الدفع عشان يتأكد الحجز';
 
   @override
   String visitsPendingBody(String time) {
-    return 'المقاعد محجوزة لك حتى $time.';
+    return 'المقاعد محجوزة لك لين $time.';
   }
 
   @override
@@ -5723,7 +5723,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get visitsPastEmptyTitle => 'لا توجد زيارات سابقة';
 
   @override
-  String get visitsPastEmptyBody => 'زياراتك المنتهية والملغاة ستظهر هنا.';
+  String get visitsPastEmptyBody => 'زياراتك اللي خلصت أو انلغت بتطلع هنا.';
 
   @override
   String get visitsMineError => 'تعذّر تحميل زياراتك';

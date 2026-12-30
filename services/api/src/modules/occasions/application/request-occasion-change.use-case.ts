@@ -26,7 +26,8 @@ import type { OccasionView } from './occasion-view.type';
 /**
  * The customer asks for another quote with a note (contract §5.1): from `quoted` or
  * `expired` to `needs_quote` (`reviewReason: change_request`), the quote cleared and kept
- * in the timeline; another status is OCCASION_ACTION_NOT_ALLOWED; NOT_FOUND for none or
+ * in the timeline, and the linked animal's line deleted (the next quote adds it back, P5A4-1);
+ * another status is OCCASION_ACTION_NOT_ALLOWED; NOT_FOUND for none or
  * another customer's. Under the request's row lock.
  */
 @Injectable()
@@ -35,7 +36,7 @@ export class RequestOccasionChangeUseCase {
     @Inject(OCCASION_REQUESTS)
     private readonly requests: Pick<
       OccasionRequestRepository,
-      'lockForWrite' | 'save'
+      'lockForWrite' | 'save' | 'applyAnimalLineChange'
     >,
     @Inject(TransactionRunner)
     private readonly transactions: Pick<TransactionRunner, 'run'>,
@@ -60,6 +61,15 @@ export class RequestOccasionChangeUseCase {
         note,
         this.clock.now(),
       );
+      const kept = new Set(request.lines.map((line) => line.id));
+      const removeLineIds = locked.lines
+        .filter((line) => !kept.has(line.id))
+        .map((line) => line.id);
+      if (removeLineIds.length > 0)
+        await this.requests.applyAnimalLineChange(id, {
+          removeLineIds,
+          add: null,
+        });
       return this.requests.save(request, [event]);
     });
     return loadOccasionView(

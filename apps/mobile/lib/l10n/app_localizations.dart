@@ -6113,7 +6113,7 @@ abstract class AppLocalizations {
   /// No description provided for @occRequestChangeTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ماذا تريد أن نعدّل؟'**
+  /// **'وش تبينا نعدّل؟'**
   String get occRequestChangeTitle;
 
   /// No description provided for @occRequestChangeHint.
@@ -8939,7 +8939,7 @@ abstract class AppLocalizations {
   /// No description provided for @animalsEmptyBody.
   ///
   /// In ar, this message translates to:
-  /// **'بعد زيارة المزرعة واختيار ذبيحتك ستظهر هنا مع العربون والموعد.'**
+  /// **'بعد ما تزور المزرعة وتختار ذبيحتك بتلقاها هنا مع العربون والموعد.'**
   String get animalsEmptyBody;
 
   /// No description provided for @animalsBookVisitEmpty.
@@ -9041,7 +9041,7 @@ abstract class AppLocalizations {
   /// No description provided for @animalPayFirstBody.
   ///
   /// In ar, this message translates to:
-  /// **'يُحجز الحيوان لك حتى {time}.'**
+  /// **'الحيوان محجوز لك لين {time}.'**
   String animalPayFirstBody(String time);
 
   /// No description provided for @animalPendingTitle.
@@ -9053,7 +9053,7 @@ abstract class AppLocalizations {
   /// No description provided for @animalPendingBody.
   ///
   /// In ar, this message translates to:
-  /// **'اسحب الشاشة لأسفل لتحديث الحالة.'**
+  /// **'اسحب الشاشة لتحت عشان تتحدث الحالة.'**
   String get animalPendingBody;
 
   /// No description provided for @animalPickDayTitle.
@@ -9083,13 +9083,13 @@ abstract class AppLocalizations {
   /// No description provided for @animalUnpaidTitle.
   ///
   /// In ar, this message translates to:
-  /// **'أكمل الدفع لتأكيد الموعد'**
+  /// **'كمّل الدفع عشان يتأكد الموعد'**
   String get animalUnpaidTitle;
 
   /// No description provided for @animalUnpaidBody.
   ///
   /// In ar, this message translates to:
-  /// **'يُلغى الموعد إن لم يكتمل الدفع حتى {time}.'**
+  /// **'إذا ما كمّلت الدفع لين {time} بينلغي الموعد.'**
   String animalUnpaidBody(String time);
 
   /// No description provided for @animalLinkedBody.
@@ -9173,13 +9173,13 @@ abstract class AppLocalizations {
   /// No description provided for @animalCancelBody.
   ///
   /// In ar, this message translates to:
-  /// **'سيُتاح الحيوان لغيرك.'**
+  /// **'الحيوان بيصير متاح لغيرك.'**
   String get animalCancelBody;
 
   /// No description provided for @animalCancelPaidBody.
   ///
   /// In ar, this message translates to:
-  /// **'العربون غير مسترد بعد الدفع، وسيُتاح الحيوان لغيرك.'**
+  /// **'العربون ما يرجع بعد الدفع، والحيوان بيصير متاح لغيرك.'**
   String get animalCancelPaidBody;
 
   /// No description provided for @animalCancelledExpired.
@@ -9203,19 +9203,19 @@ abstract class AppLocalizations {
   /// No description provided for @animalRefundPending.
   ///
   /// In ar, this message translates to:
-  /// **'جاري رد العربون إليك.'**
+  /// **'العربون في طريقه يرجع لك.'**
   String get animalRefundPending;
 
   /// No description provided for @animalRefunded.
   ///
   /// In ar, this message translates to:
-  /// **'رُدّ العربون إليك.'**
+  /// **'رجّعنا لك العربون.'**
   String get animalRefunded;
 
   /// No description provided for @animalErrStatus.
   ///
   /// In ar, this message translates to:
-  /// **'تغيّرت حالة الحيوان. راجع آخر حالة ثم أعد المحاولة.'**
+  /// **'حالة الحيوان تغيّرت. شيّك على آخر حالة وجرّب مرة ثانية.'**
   String get animalErrStatus;
 
   /// No description provided for @animalErrNotLinkable.
@@ -9263,7 +9263,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitsVendorsEmptyBody.
   ///
   /// In ar, this message translates to:
-  /// **'لا تتوفر زيارات الآن، عد لاحقًا.'**
+  /// **'ما فيه زيارات الحين، ارجع لنا بعدين.'**
   String get visitsVendorsEmptyBody;
 
   /// No description provided for @visitsVendorsError.
@@ -9335,13 +9335,13 @@ abstract class AppLocalizations {
   /// No description provided for @visitsFeeCreditBody.
   ///
   /// In ar, this message translates to:
-  /// **'تُخصم من ثمن أي ذبيحة تحجزها خلال الزيارة.'**
+  /// **'بتنخصم من سعر أي ذبيحة تحجزها في الزيارة.'**
   String get visitsFeeCreditBody;
 
   /// No description provided for @visitsFeePaidOnBooking.
   ///
   /// In ar, this message translates to:
-  /// **'تُدفع عند تأكيد الحجز.'**
+  /// **'تدفعها لما تأكد الحجز.'**
   String get visitsFeePaidOnBooking;
 
   /// No description provided for @visitsFreeTitle.
@@ -9353,7 +9353,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitsFreeBody.
   ///
   /// In ar, this message translates to:
-  /// **'لا رسوم على هذه الزيارة.'**
+  /// **'هذي الزيارة بدون رسوم.'**
   String get visitsFreeBody;
 
   /// No description provided for @visitsDayFullTitle.
@@ -9365,13 +9365,13 @@ abstract class AppLocalizations {
   /// No description provided for @visitsDayClosedTitle.
   ///
   /// In ar, this message translates to:
-  /// **'المزرعة مغلقة هذا اليوم'**
+  /// **'المزرعة مسكّرة هذا اليوم'**
   String get visitsDayClosedTitle;
 
   /// No description provided for @visitsPickOtherDay.
   ///
   /// In ar, this message translates to:
-  /// **'اختر يومًا آخر من التقويم أعلاه.'**
+  /// **'اختر يوم ثاني من التقويم فوق.'**
   String get visitsPickOtherDay;
 
   /// No description provided for @visitsConfirm.
@@ -9389,7 +9389,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitsSlotsEmptyBody.
   ///
   /// In ar, this message translates to:
-  /// **'لا تتوفر زيارات هذا الأسبوع، جرّب مزرعة أخرى.'**
+  /// **'ما فيه زيارات هذا الأسبوع، جرّب مزرعة ثانية.'**
   String get visitsSlotsEmptyBody;
 
   /// No description provided for @visitsBrowseFarms.
@@ -9425,7 +9425,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitsErrSlotFull.
   ///
   /// In ar, this message translates to:
-  /// **'الموعد اكتمل، اختر موعدًا آخر'**
+  /// **'الموعد اكتمل، اختر موعد ثاني'**
   String get visitsErrSlotFull;
 
   /// No description provided for @visitsErrAlreadyBooked.
@@ -9437,7 +9437,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitsErrSlotUnavailable.
   ///
   /// In ar, this message translates to:
-  /// **'هذا الموعد لم يعد متاحًا، اختر موعدًا آخر'**
+  /// **'هذا الموعد ما عاد متاح، اختر موعد ثاني'**
   String get visitsErrSlotUnavailable;
 
   /// No description provided for @visitsErrVisitorsLimit.
@@ -9569,7 +9569,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitsFreeCancelBody.
   ///
   /// In ar, this message translates to:
-  /// **'يمكنك الإلغاء واسترداد الرسوم كاملة حتى {when}.'**
+  /// **'تقدر تلغي وترجع لك الرسوم كاملة لين {when}.'**
   String visitsFreeCancelBody(String when);
 
   /// No description provided for @visitsLateCancelTitle.
@@ -9581,13 +9581,13 @@ abstract class AppLocalizations {
   /// No description provided for @visitsLateCancelBody.
   ///
   /// In ar, this message translates to:
-  /// **'بقي أقل من 24 ساعة على الزيارة، فالإلغاء الآن لا يستردّ الرسوم.'**
+  /// **'باقي أقل من 24 ساعة على الزيارة، فلو ألغيت الحين ما بترجع لك الرسوم.'**
   String get visitsLateCancelBody;
 
   /// No description provided for @visitsCancelAnyTimeBody.
   ///
   /// In ar, this message translates to:
-  /// **'يمكنك إلغاء الزيارة قبل موعدها.'**
+  /// **'تقدر تلغي الزيارة قبل موعدها.'**
   String get visitsCancelAnyTimeBody;
 
   /// No description provided for @visitsCancelledTitle.
@@ -9605,43 +9605,43 @@ abstract class AppLocalizations {
   /// No description provided for @visitsRefundedCard.
   ///
   /// In ar, this message translates to:
-  /// **'أُعيد مبلغ {amount} إلى بطاقتك.'**
+  /// **'رجّعنا لك {amount} على بطاقتك.'**
   String visitsRefundedCard(String amount);
 
   /// No description provided for @visitsRefundedWallet.
   ///
   /// In ar, this message translates to:
-  /// **'أُعيد مبلغ {amount} إلى محفظتك.'**
+  /// **'رجّعنا لك {amount} في محفظتك.'**
   String visitsRefundedWallet(String amount);
 
   /// No description provided for @visitsRefundPending.
   ///
   /// In ar, this message translates to:
-  /// **'سيُعاد مبلغ {amount} إلى بطاقتك خلال 3 أيام عمل.'**
+  /// **'بيرجع لك {amount} على بطاقتك خلال 3 أيام عمل.'**
   String visitsRefundPending(String amount);
 
   /// No description provided for @visitsNoRefund.
   ///
   /// In ar, this message translates to:
-  /// **'لا يوجد استرداد لرسوم الزيارة.'**
+  /// **'رسوم الزيارة ما ترجع.'**
   String get visitsNoRefund;
 
   /// No description provided for @visitsExpiredBody.
   ///
   /// In ar, this message translates to:
-  /// **'لم يكتمل الدفع خلال 15 دقيقة فانتهت مهلة الحجز. احجز من جديد.'**
+  /// **'ما كمّلت الدفع خلال 15 دقيقة فانتهت مهلة الحجز. احجز من جديد.'**
   String get visitsExpiredBody;
 
   /// No description provided for @visitsPendingTitle.
   ///
   /// In ar, this message translates to:
-  /// **'أكمل الدفع لتأكيد الحجز'**
+  /// **'كمّل الدفع عشان يتأكد الحجز'**
   String get visitsPendingTitle;
 
   /// No description provided for @visitsPendingBody.
   ///
   /// In ar, this message translates to:
-  /// **'المقاعد محجوزة لك حتى {time}.'**
+  /// **'المقاعد محجوزة لك لين {time}.'**
   String visitsPendingBody(String time);
 
   /// No description provided for @visitsNoShowTitle.
@@ -9803,7 +9803,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitsPastEmptyBody.
   ///
   /// In ar, this message translates to:
-  /// **'زياراتك المنتهية والملغاة ستظهر هنا.'**
+  /// **'زياراتك اللي خلصت أو انلغت بتطلع هنا.'**
   String get visitsPastEmptyBody;
 
   /// No description provided for @visitsMineError.

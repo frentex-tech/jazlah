@@ -44,7 +44,7 @@ describe('RequestOccasionChangeUseCase', () => {
     },
   );
 
-  it('leaves the linked animal’s line out of the estimate reset (P5A3-1)', async () => {
+  it('drops the linked animal’s line in the estimate reset (P5A3-1, P5A4-1)', async () => {
     const { useCase, seed, requests } = setUp();
     const request = await seed({ status: 'quoted' });
     const withAnimal = await requests.applyAnimalLineChange(
@@ -59,6 +59,12 @@ describe('RequestOccasionChangeUseCase', () => {
     );
     expect(view.request.status).toBe('needs_quote');
     expect(view.request.delivery.halalas).toBe(2_500);
+    // P5A4-1: the line is gone until the next quote, so the breakdown and carcasses match the total.
+    expect(view.request.lines).toHaveLength(1);
+    const stored = await requests.lockForWrite(request.id);
+    expect(stored?.lines.map((line) => line.names.reservedAnimalId)).toEqual([
+      undefined,
+    ]);
   });
 
   it('refuses any other status', async () => {
