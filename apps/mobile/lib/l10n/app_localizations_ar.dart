@@ -5315,7 +5315,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get animalLinkedBody => 'ستجد العربون مخصومًا في طلب المناسبة.';
+  String get animalLinkedBody => 'بتلقى العربون مخصوم في طلب المناسبة.';
 
   @override
   String animalPayDeposit(String amount) {
@@ -5338,10 +5338,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get animalLinkOccasion => 'اربطه بطلب مناسبة';
 
   @override
-  String get animalLinkBody => 'اختر طلب المناسبة الذي يُذبح له الحيوان. لا يمكن فك الربط من التطبيق.';
+  String get animalLinkBody => 'اختر طلب المناسبة اللي تبي الحيوان له. بعد الربط ما تقدر تفكه من التطبيق.';
 
   @override
-  String get animalLinkEmpty => 'لا يوجد طلب مناسبة ينتظر التسعير. أنشئ طلبًا أولًا ثم اربط الحيوان به.';
+  String get animalLinkEmpty => 'ما عندك طلب مناسبة ينتظر التسعير. سوّ طلب أول، وبعدها اربط الحيوان فيه.';
 
   @override
   String get animalLinkConfirm => 'ربط الحيوان';
@@ -5380,7 +5380,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get animalErrStatus => 'تغيّرت حالة الحيوان. راجع آخر حالة ثم أعد المحاولة.';
 
   @override
-  String get animalErrNotLinkable => 'لا يمكن ربط الحيوان بهذا الطلب. اختر طلبًا آخر.';
+  String get animalErrNotLinkable => 'ما تقدر تربط الحيوان بهذا الطلب. اختر طلب ثاني.';
 
   @override
   String get animalErrLinkCooked => 'ما ينفع تربط الحيوان بطلب طبخ.';
