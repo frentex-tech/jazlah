@@ -1775,9 +1775,35 @@ describe('Reserved animals (e2e)', () => {
           })
           .expect(200)
       ).body as Occasion & { lines: { reservedAnimalId?: string | null }[] };
-    expect(
-      ((await requestChange(withoutAnimal.id)).body as Occasion).status,
-    ).toBe('needs_quote');
+    // P5A4-1: until the re-quote the animal line is gone, so total, VAT, breakdown and
+    // carcasses all describe the estimate.
+    type Reset = Occasion & {
+      totalHalalas: number;
+      estimateHalalas: number;
+      vatHalalas: number;
+      carcasses: number;
+      lines: { reservedAnimalId?: string | null }[];
+      breakdown: { kind: string; amountHalalas: number }[];
+    };
+    const consistent = (changed: Reset) => {
+      expect(changed.status).toBe('needs_quote');
+      expect(changed.totalHalalas).toBe(changed.estimateHalalas);
+      expect(changed.carcasses).toBe(1);
+      expect(changed.lines.map((line) => line.reservedAnimalId)).toEqual([
+        null,
+      ]);
+      const vat = changed.breakdown.filter((entry) => entry.kind === 'vat');
+      expect(vat.map((entry) => entry.amountHalalas)).toEqual([
+        changed.vatHalalas,
+      ]);
+      expect(
+        changed.breakdown
+          .filter((entry) => entry.kind !== 'vat')
+          .reduce((sum, entry) => sum + entry.amountHalalas, 0),
+      ).toBe(changed.totalHalalas);
+    };
+    consistent((await requestChange(withoutAnimal.id)).body as Reset);
+    consistent((await occasion(withoutAnimal.id)) as Reset);
     const again = await requote(withoutAnimal.id);
     expect(again.quotedHalalas).toBe(400_000);
     expect(again.lines.map((line) => line.reservedAnimalId)).toEqual([
@@ -1794,9 +1820,7 @@ describe('Reserved animals (e2e)', () => {
       status: 'deposit_paid',
       occasionRequestId: null,
     });
-    expect(
-      ((await requestChange(withoutAnimal.id)).body as Occasion).status,
-    ).toBe('needs_quote');
+    consistent((await requestChange(withoutAnimal.id)).body as Reset);
     await link(animalId, withoutAnimal.id).expect(200);
     const relinked = await requote(withoutAnimal.id);
     expect(relinked.quotedHalalas).toBe(400_000);
