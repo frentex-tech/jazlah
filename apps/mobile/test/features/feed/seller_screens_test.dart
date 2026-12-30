@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/core/errors/api_error.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
 import 'package:jazlah/features/complaints/presentation/complaints_providers.dart';
@@ -87,6 +88,7 @@ Future<void> pumpSeller(
 }) async {
   await t.pumpScreen(
     screen,
+    flags: const {Feature.feed, Feature.chat},
     prefs: {'locale': locale, 'onboardingSeen': true, 'location.selected': jsonEncode(_here)},
     // «إعلاناتي» with a Scaffold, so the success toast shows over it.
     routes: [
