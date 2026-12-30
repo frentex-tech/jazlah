@@ -424,7 +424,7 @@ test("drafts, time only, jump to the latest and the block question", async ({
   await expect(jump).toHaveCount(0);
   // The day is on the separator, so a bubble carries the hour alone.
   expect(await log.locator(".bubble time").allInnerTexts()).toEqual(
-    rows.map(() => expect.stringMatching(/^\d{1,2}:\d{2}\s?[ap]m$/i)),
+    rows.map(() => expect.stringMatching(/^\d{1,2}:\d{2}$/)),
   );
   await log.evaluate((el) => (el.scrollTop = 100));
   await expect(jump).toBeVisible();
