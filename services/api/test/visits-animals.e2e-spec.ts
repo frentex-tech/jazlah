@@ -1127,7 +1127,11 @@ describe('Reserved animals (e2e)', () => {
 
   it('gives the animal back once its order is past the payment window, with no order route read: on its views and on schedule (P5A3-2, #1089)', async () => {
     const animal = await paidUp();
+    // A day still open at the last schedule (+32 min), so a run just before the carcass
+    // cut-off doesn't fail with DAY_NOT_AVAILABLE; a later cut-off leaves it open earlier too.
+    clock.set(new Date(clock.now().getTime() + 32 * 60_000));
     const date = await firstDay(animal.id, 'delivery');
+    resetClock();
     const first = (await schedule(animal.id, choice(date)).expect(201))
       .body as Scheduled;
 
