@@ -52,7 +52,7 @@ test('a new applicant sends a full application with documents', async ({ page })
 
   // VENDOR_CR_EXISTS: the wizard goes back to the business step with the error on the registration number field.
   await expect(page.getByRole('heading', { level: 1, name: 'بيانات المنشأة' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('يوجد متجر مسجّل في جزلة بهذا السجل التجاري')).toBeVisible();
+  await expect(page.getByText('فيه متجر مسجّل في جزلة بنفس السجل التجاري')).toBeVisible();
   await page.getByLabel('رقم السجل التجاري').fill('1010458216');
   for (const step of ['المستندات', 'الحساب البنكي', 'موقع المنشأة', 'الصور والمراجعة']) {
     await page.getByRole('button', { name: 'التالي' }).click();
