@@ -306,7 +306,7 @@ void main() {
       await pumpAnimals(t, reserved, FakeAnimals());
       expect(find.text('1,900.00 ر.س · مستحق'), findsOneWidget);
       expect(find.text('ادفع العربون لفتح المواعيد'), findsOneWidget);
-      expect(find.textContaining('يُحجز الحيوان لك حتى'), findsOneWidget);
+      expect(find.textContaining('الحيوان محجوز لك لين'), findsOneWidget);
       expect(t.widget<DayStrip>(find.byType(DayStrip)).locked, isTrue);
       expect(find.text('تأكيد موعد الذبح'), findsNothing);
       expect(find.text('اربطه بطلب مناسبة'), findsNothing);
@@ -458,7 +458,7 @@ void main() {
         'expiresAt': '2026-11-17T09:15:00.000Z',
       };
       await pumpAnimals(t, const AnimalDetailScreen(id: 'a3'), repo);
-      expect(find.text('أكمل الدفع لتأكيد الموعد'), findsOneWidget);
+      expect(find.text('كمّل الدفع عشان يتأكد الموعد'), findsOneWidget);
       expect(find.text('تتبّع الطلب'), findsNothing);
       await tapText(t, 'متابعة الدفع');
       expect(find.text('route:${Routes.payment('o-a3')}'), findsOneWidget);
@@ -468,7 +468,7 @@ void main() {
       final repo = FakeAnimals();
       await pumpAnimals(t, detail, repo);
       await tapText(t, 'إلغاء حجز الحيوان');
-      expect(find.textContaining('العربون غير مسترد'), findsOneWidget);
+      expect(find.textContaining('العربون ما يرجع'), findsOneWidget);
       await tapText(t, 'تراجع');
       expect(repo.of('a1')['status'], 'deposit_paid');
       await tapText(t, 'إلغاء حجز الحيوان');
@@ -487,7 +487,7 @@ void main() {
         ..['refundStatus'] = 'pending';
       await pumpAnimals(t, detail, repo);
       expect(find.text('ألغاه البائع'), findsOneWidget);
-      expect(find.text('مرض الحيوان\nجاري رد العربون إليك.'), findsOneWidget);
+      expect(find.text('مرض الحيوان\nالعربون في طريقه يرجع لك.'), findsOneWidget);
     });
 
     testWidgets('linking lists only the requests that wait for a price', (t) async {
@@ -697,7 +697,7 @@ void main() {
 
     testWidgets('an animal that moved on: the status message and back', (t) async {
       await pumpAnimals(t, const AnimalScheduleScreen(id: 'a3'), FakeAnimals());
-      expect(find.textContaining('تغيّرت حالة الحيوان'), findsOneWidget);
+      expect(find.textContaining('حالة الحيوان تغيّرت'), findsOneWidget);
       expect(find.text('رجوع'), findsOneWidget);
     });
 
