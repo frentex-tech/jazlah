@@ -63,7 +63,8 @@ final FutureProviderFamily<AnimalQuote, (String, AnimalSchedule)> animalQuotePro
       retry: (_, _) => null,
     );
 
-/// The occasion requests an animal can be linked to: still waiting for a price, with no other animal (animals.md §4.4).
+/// The occasion requests an animal can be linked to: waiting for a price, not cooked, with no other animal
+/// (animals.md §4.4).
 final FutureProvider<List<OccasionSummary>> linkableOccasionsProvider =
     FutureProvider.autoDispose<List<OccasionSummary>>((ref) async {
       final repo = ref.watch(occasionsRepositoryProvider);
@@ -82,7 +83,9 @@ final FutureProvider<List<OccasionSummary>> linkableOccasionsProvider =
       cursor = null;
       for (var i = 0; i < 10; i++) {
         final page = await repo.list(cursor: cursor);
-        found.addAll(page.items.where((o) => o.status == OccasionStatus.needsQuote && !taken.contains(o.id)));
+        found.addAll(
+          page.items.where((o) => o.status == OccasionStatus.needsQuote && !o.hasCooking && !taken.contains(o.id)),
+        );
         cursor = page.nextCursor;
         if (cursor == null) break;
       }

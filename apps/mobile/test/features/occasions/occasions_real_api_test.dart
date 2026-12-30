@@ -558,6 +558,7 @@ void main() {
             'totalHalalas': 302500,
             'quoteExpiresAt': '2027-01-06T09:00:00.000Z',
             'nextAction': 'accept',
+            'hasCooking': true,
             'createdAt': '2027-01-04T09:00:00.000Z',
           },
         ],
@@ -569,6 +570,7 @@ void main() {
     final row = first.items.single;
     expect((row.id, row.number, row.status, row.totalHalalas), (_id, 'OC-1042', OccasionStatus.quoted, 302500));
     expect(row.nextAction, OccasionAction.accept);
+    expect(row.hasCooking, isTrue);
     expect(http.requests.single.uri.queryParameters['cursor'], isNull);
     final second = await repo.list(cursor: 'c2');
     expect(http.requests.last.uri.queryParameters['cursor'], 'c2');

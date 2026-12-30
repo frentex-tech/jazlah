@@ -2248,6 +2248,7 @@
   "animalRefunded": "رُدّ العربون إليك.",
   "animalErrStatus": "تغيّرت حالة الحيوان. راجع آخر حالة ثم أعد المحاولة.",
   "animalErrNotLinkable": "لا يمكن ربط الحيوان بهذا الطلب. اختر طلبًا آخر.",
+  "animalErrLinkCooked": "ما ينفع تربط الحيوان بطلب طبخ.",
   "menuVisits": "زياراتي",
   "visitsServiceTitle": "زيارات المزارع",
   "visitsServiceSubtitle": "احجز زيارة واختر ذبيحتك بنفسك",

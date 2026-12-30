@@ -9224,6 +9224,12 @@ abstract class AppLocalizations {
   /// **'لا يمكن ربط الحيوان بهذا الطلب. اختر طلبًا آخر.'**
   String get animalErrNotLinkable;
 
+  /// No description provided for @animalErrLinkCooked.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما ينفع تربط الحيوان بطلب طبخ.'**
+  String get animalErrLinkCooked;
+
   /// No description provided for @menuVisits.
   ///
   /// In ar, this message translates to:

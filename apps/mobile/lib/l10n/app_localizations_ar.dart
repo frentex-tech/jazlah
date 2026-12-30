@@ -5383,6 +5383,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get animalErrNotLinkable => 'لا يمكن ربط الحيوان بهذا الطلب. اختر طلبًا آخر.';
 
   @override
+  String get animalErrLinkCooked => 'ما ينفع تربط الحيوان بطلب طبخ.';
+
+  @override
   String get menuVisits => 'زياراتي';
 
   @override

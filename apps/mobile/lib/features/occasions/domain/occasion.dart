@@ -831,6 +831,7 @@ class OccasionSummary {
     required this.createdAt,
     this.quoteExpiresAt,
     this.nextAction,
+    this.hasCooking = false,
   });
 
   factory OccasionSummary.fromJson(Json j) => OccasionSummary(
@@ -843,6 +844,7 @@ class OccasionSummary {
     totalHalalas: _int(j['totalHalalas'])!,
     quoteExpiresAt: _time(j['quoteExpiresAt']),
     nextAction: OccasionAction.from(j['nextAction'] as String?),
+    hasCooking: j['hasCooking'] as bool? ?? false,
     createdAt: _time(j['createdAt'])!,
   );
 
@@ -859,6 +861,9 @@ class OccasionSummary {
 
   /// The first of `allowedActions`, or null.
   final OccasionAction? nextAction;
+
+  /// Any line has a cook dish: the request takes no animal of the customer's.
+  final bool hasCooking;
   final DateTime createdAt;
 }
 

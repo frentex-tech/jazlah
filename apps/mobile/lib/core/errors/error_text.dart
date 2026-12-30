@@ -49,6 +49,7 @@ String errorText(BuildContext context, Object error) {
         'ANIMAL_STATUS_CONFLICT' => l10n.animalErrStatus,
         'ANIMAL_DEPOSIT_EXPIRED' => l10n.animalCancelledExpired,
         'ANIMAL_NOT_LINKABLE' => l10n.animalErrNotLinkable,
+        'ANIMAL_OCCASION_COOKED' => l10n.animalErrLinkCooked,
         _ => l10n.errorGeneric,
       };
 }
