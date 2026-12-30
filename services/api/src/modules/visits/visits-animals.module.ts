@@ -28,6 +28,7 @@ import { CancelMyReservedAnimalUseCase } from './application/cancel-my-reserved-
 import { CancelReservedAnimalByVendorUseCase } from './application/cancel-reserved-animal-by-vendor.use-case';
 import { ExpireAnimalDepositsUseCase } from './application/expire-animal-deposits.use-case';
 import { FollowAnimalOrderUseCase } from './application/follow-animal-order.use-case';
+import { ReleaseExpiredAnimalOrdersUseCase } from './application/release-expired-animal-orders.use-case';
 import { GetAnimalOptionsUseCase } from './application/get-animal-options.use-case';
 import { GetMyReservedAnimalUseCase } from './application/get-my-reserved-animal.use-case';
 import { GetVendorReservedAnimalUseCase } from './application/get-vendor-reserved-animal.use-case';
@@ -152,6 +153,7 @@ import { VisitsScheduler } from './visits.scheduler';
     AnimalOrderPricer,
     ScheduleAnimalUseCase,
     FollowAnimalOrderUseCase,
+    ReleaseExpiredAnimalOrdersUseCase,
     VisitsAnimalOrderEventsSubscriber,
     LinkAnimalOccasionUseCase,
     FindOccasionLinkedAnimalUseCase,

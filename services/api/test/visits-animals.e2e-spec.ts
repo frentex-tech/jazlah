@@ -1123,6 +1123,49 @@ describe('Reserved animals (e2e)', () => {
     expect((await mine(animal.id)).order?.id).toBe(second.order.id);
   });
 
+  it('gives the animal back once its order is past the payment window, with no order route read: on its views and on schedule (P5A3-2, #1089)', async () => {
+    const animal = await paidUp();
+    const date = await firstDay(animal.id, 'delivery');
+    const first = (await schedule(animal.id, choice(date)).expect(201))
+      .body as Scheduled;
+
+    clock.set(new Date(clock.now().getTime() + 16 * 60_000));
+    // The queued order-events job still runs after the views released the animal, and changes nothing.
+    const followed = waitForWorkerEvent(
+      app.get(VisitsAnimalOrderEventsProcessor).worker,
+      'completed',
+      (job) => (job.data as { orderId?: string }).orderId === first.order.id,
+    );
+    expect(await mine(animal.id)).toMatchObject({
+      status: 'deposit_paid',
+      order: null,
+      allowedActions: ['schedule', 'cancel'],
+    });
+    await followed;
+    expect(await vendorView(animal.id)).toMatchObject({
+      status: 'deposit_paid',
+      order: null,
+    });
+    expect(
+      (await prisma.order.findUnique({ where: { id: first.order.id } }))
+        ?.status,
+    ).toBe('cancelled');
+
+    // Straight to schedule after the window, with no read in between.
+    const second = (await schedule(animal.id, choice(date)).expect(201))
+      .body as Scheduled;
+    clock.set(new Date(clock.now().getTime() + 16 * 60_000));
+    const third = (await schedule(animal.id, choice(date)).expect(201))
+      .body as Scheduled;
+    resetClock();
+    expect(third.order.id).not.toBe(second.order.id);
+    expect(
+      (await prisma.order.findUnique({ where: { id: second.order.id } }))
+        ?.status,
+    ).toBe('cancelled');
+    expect((await mine(animal.id)).order?.id).toBe(third.order.id);
+  });
+
   it('A1: a deposit equal to the agreed price leaves no credit (packaging + delivery), and a credit above agreed − deposit is capped, a remaining of 0 making a confirmed order with no payment that the vendor hands over (#1068)', async () => {
     await credit(customer, 148_000);
     const whole = await registered(await visited(vendorId, owner), {

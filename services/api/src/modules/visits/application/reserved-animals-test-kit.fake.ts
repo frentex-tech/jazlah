@@ -97,6 +97,8 @@ export function reservedAnimalsKit() {
     payments,
     { isEnabled: () => Promise.resolve(occasionLinks.flagOn) },
     { execute: () => Promise.resolve([...occasionLinks.openRequestIds]) },
+    // Nothing to release unless a test says so (release-expired-animal-orders.use-case.spec.ts).
+    { execute: (animals) => Promise.resolve(animals) },
   );
   return {
     catalog,
