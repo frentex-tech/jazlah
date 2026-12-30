@@ -18,6 +18,11 @@ import { attempt } from "@/features/checkout/helpers";
 import { Busy, Failure, useTypes, type Schema, type Lang } from "./shared";
 import { Photos } from "./Photos";
 import type { Own } from "./Owner";
+// The address form's map asks for a delivery entrance; a post needs the place of the feed.
+const pinCopy = {
+  ar: { ...customer.ar, location: feed.ar.mapLabel, pin: feed.ar.mapPin },
+  en: { ...customer.en, location: feed.en.mapLabel, pin: feed.en.mapPin },
+};
 const units = ["bale", "ton", "kg", "bag"] as const;
 export function Editor({
   lang,
@@ -56,6 +61,8 @@ export function Editor({
   const [missingPhotos, setMissingPhotos] = useState(false);
   const [dirty, setDirty] = useState(false);
   const saved = useRef(false);
+  const place = useRef<HTMLDivElement>(null),
+    photos = useRef<HTMLDivElement>(null);
   const markDirty = useCallback(() => {
     if (!saved.current) setDirty(true);
   }, []);
@@ -221,7 +228,13 @@ export function Editor({
           const noPhotos = !files.length;
           setMissingLocation(noLoc);
           setMissingPhotos(noPhotos);
-          if (noLoc || noPhotos) return;
+          if (noLoc || noPhotos) {
+            // The first missing field may be far above the save button.
+            const field = noLoc ? place.current : photos.current;
+            field?.scrollIntoView({ block: "center" });
+            field?.focus({ preventScroll: true });
+            return;
+          }
         }
         save.mutate(new FormData(e.currentTarget));
       }}
@@ -334,7 +347,11 @@ export function Editor({
               required={!wanted}
               defaultValue={price == null ? "" : price / 100}
             />
-            <div className="grid min-w-0 gap-s8 md:col-span-2">
+            <div
+              ref={place}
+              tabIndex={-1}
+              className="grid min-w-0 gap-s8 outline-none md:col-span-2"
+            >
               {wanted && (
                 <div className="flex flex-wrap items-center gap-s8">
                   <Button
@@ -351,6 +368,7 @@ export function Editor({
                       className="action-outline"
                       onClick={() => {
                         setPoint(null);
+                        showMap(false);
                         markDirty();
                       }}
                     >
@@ -372,7 +390,8 @@ export function Editor({
               )}
               {(!wanted || map) && (
                 <MapPicker
-                  t={customer[lang]}
+                  t={pinCopy[lang]}
+                  optional={wanted}
                   move={move}
                   near={cityCentre(city)}
                   point={point ?? undefined}
@@ -419,7 +438,11 @@ export function Editor({
           defaultValue={buy?.notes ?? listing?.description ?? ""}
         />
         {!wanted && (
-          <div className="grid min-w-0 gap-s8 md:col-span-2">
+          <div
+            ref={photos}
+            tabIndex={-1}
+            className="grid min-w-0 gap-s8 outline-none md:col-span-2"
+          >
             <Photos
               lang={lang}
               purpose={seller ? "feed.seller-document" : "feed.listing-image"}

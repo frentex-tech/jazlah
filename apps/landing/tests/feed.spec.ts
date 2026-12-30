@@ -403,7 +403,7 @@ test("listing editor hides coordinates, validates missing fields and guards unsa
   const saveBtn = page.getByRole("button", { name: "Save" });
   await expect(saveBtn).toBeEnabled();
   await saveBtn.click();
-  await expect(page.getByText("Choose a location on the map.")).toBeVisible();
+  await expect(page.getByText("Choose a location on the map.")).toBeInViewport();
   await expect(page.getByText("Add at least one photo.")).toBeVisible();
   let prompted = false;
   page.once("dialog", async (dialog) => {
