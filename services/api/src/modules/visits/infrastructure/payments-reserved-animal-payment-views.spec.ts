@@ -102,6 +102,17 @@ describe('PaymentsReservedAnimalPaymentViews', () => {
     ).toMatchObject({ id: kept.id, status: 'refunded' });
   });
 
+  it('shows no attempt when the only one was refunded as a late capture (P5A5-1)', async () => {
+    const { payments, views, pay } = setup();
+    const abandoned = await pay('animal-1');
+    await payments.move(abandoned, 'captured');
+    await payments.startRefund(abandoned, 'late_capture');
+
+    expect((await views.latestDepositsOf(['animal-1'])).has('animal-1')).toBe(
+      false,
+    );
+  });
+
   it('shows no page once the attempt is no longer initiated, or without a base URL', async () => {
     const { payments, views, pay } = setup();
     const attempt = await pay('animal-1');

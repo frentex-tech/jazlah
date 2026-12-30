@@ -19,6 +19,35 @@ describe('ReservedAnimalViewLoader', () => {
     return view?.allowedActions;
   }
 
+  it('shows no depositPayment for a wallet deposit, even beside an abandoned card attempt (P5A5-1)', async () => {
+    const kit = reservedAnimalsKit();
+    const animal = await seedAnimal(kit.animals, (a) => ({
+      ...a,
+      status: 'deposit_paid',
+      depositPaidWith: 'wallet',
+    }));
+    const attempt = {
+      id: 'payment-1',
+      method: 'card',
+      status: 'cancelled',
+      amount: animal.deposit,
+      nextAction: null,
+      createdAt: animal.registeredAt,
+    } as const;
+    kit.payments.latest.set(animal.id, attempt);
+    const card = await seedAnimal(kit.animals, (a) => ({
+      ...a,
+      status: 'deposit_paid',
+      depositPaidWith: 'card',
+    }));
+    kit.payments.latest.set(card.id, { ...attempt, status: 'captured' });
+
+    const [wallet, byCard] = await kit.views.load([animal, card], 'customer');
+
+    expect(wallet?.depositPayment).toBeNull();
+    expect(byCard?.depositPayment).toMatchObject({ status: 'captured' });
+  });
+
   it('offers link_occasion for a paid platform animal with an open request and the flag on', async () => {
     expect(await actions(() => undefined)).toEqual([
       'schedule',

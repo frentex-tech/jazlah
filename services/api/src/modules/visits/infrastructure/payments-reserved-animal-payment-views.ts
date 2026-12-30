@@ -53,8 +53,7 @@ export class PaymentsReservedAnimalPaymentViews implements ReservedAnimalPayment
         const attempt =
           kept.find((a) => a.status === 'captured') ??
           kept.find((a) => a.status === 'refunded') ??
-          kept[0] ??
-          attempts[0];
+          kept[0];
         return attempt === undefined
           ? null
           : ([id, this.toView(attempt)] as const);
