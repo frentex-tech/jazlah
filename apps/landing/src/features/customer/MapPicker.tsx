@@ -70,6 +70,7 @@ export function MapPicker({
   near,
   move,
   preview = false,
+  optional = false,
 }: {
   t: Copy;
   point?: Point;
@@ -77,6 +78,7 @@ export function MapPicker({
   near?: Point;
   move: Move;
   preview?: boolean;
+  optional?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<PickerView>();
@@ -125,7 +127,7 @@ export function MapPicker({
     <div className="grid gap-s8">
       <p className="font-medium">
         {t.location}
-        <RequiredMark text={t.required} />
+        {!optional && <RequiredMark text={t.required} />}
       </p>
       <p className="text-web-sm">
         {provider === "failed" ? t.unavailable : t.pin}

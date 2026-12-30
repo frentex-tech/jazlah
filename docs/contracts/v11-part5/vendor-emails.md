@@ -47,7 +47,7 @@ Why optional: apps/landing and older store apps must keep working (§11).
   "city": "الرياض",
   "iban": "SA0380000000608010167519",
   "accountHolderName": "مؤسسة الواحة",
-  "location": { "lat": 24.7136, "lng": 46.6753 },
+  "location": { "latitude": 24.7136, "longitude": 46.6753 },
   "documents": [
     {
       "kind": "commercial_registration",
@@ -88,7 +88,7 @@ Why optional: apps/landing and older store apps must keep working (§11).
   "contactEmail": "owner@alwaha.sa",
   "businessType": "butcher",
   "bankName": "مصرف الراجحي",
-  "location": { "lat": 24.7136, "lng": 46.6753 },
+  "location": { "latitude": 24.7136, "longitude": 46.6753 },
   "documents": [
     {
       "kind": "commercial_registration",
@@ -114,7 +114,7 @@ No new endpoint, no new error code.
 | Approve                                              | `approved`                       | `approved` (always) |
 | Reject                                               | `rejected`                       | –                   |
 
-Each is written once per application and moment: a repeated or racing approve/reject that the API refuses (`CONFLICT`) writes nothing, so nothing is sent twice.
+Each is written once per application and moment: a repeated or racing approve/reject that the API refuses (409 `VENDOR_APPLICATION_NOT_PENDING`) writes nothing, so nothing is sent twice.
 
 ## 5. Email templates
 
@@ -267,6 +267,6 @@ No change. Approve and reject keep their audit rows. Sending writes no audit row
 - e2e with the fake provider: submit, approve and reject each send exactly one email to the applicant's address with the number in the subject; approve sends one SMS with the number and no link.
 - No `contactEmail`: no email at submit, approve or reject; the approval SMS still goes out.
 - A provider failure (fake `failNext` with a retryable error) leaves the application approved and the email is sent on a retry; a non-retryable failure is not retried and the application is still approved.
-- Approving twice: the second is `CONFLICT` and nothing is sent a second time.
+- Approving twice: the second is 409 `VENDOR_APPLICATION_NOT_PENDING` and nothing is sent a second time.
 - Commission formatting: `1000` → `10%`, `1250` → `12.5%`, `1275` → `12.75%`, `0` → `0%`.
 - Validation: a bad email, an unknown `businessType`, a 1-character `bankName` → `400 VALIDATION_FAILED`.

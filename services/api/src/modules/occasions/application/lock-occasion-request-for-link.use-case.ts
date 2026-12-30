@@ -16,7 +16,8 @@ import {
  * caller's transaction and before the animal's lock (the request, then the animal, as every
  * occasion end releasing an animal takes them). NOT_FOUND for none or another customer's.
  * Answers null when it may take the animal, else why not: `occasion_not_open` unless
- * `needs_quote` (A2), `occasion_has_animal` when one is linked already. The caller links
+ * `needs_quote` (A2), `occasion_cooked` for a request with a cooked line (no kitchen flow
+ * cooks the customer's own animal yet), `occasion_has_animal` when one is linked already. The caller links
  * the animal before the commit.
  */
 @Injectable()
@@ -40,6 +41,8 @@ export class LockOccasionRequestForLinkUseCase {
       owned === null ? null : await this.requests.lockForWrite(owned.id);
     if (locked === null) throw new AppError(ErrorCode.NOT_FOUND);
     if (locked.status !== 'needs_quote') return 'occasion_not_open';
+    if (locked.lines.some((line) => line.cookDishId !== null))
+      return 'occasion_cooked';
     if ((await this.linkedAnimals.findForRequest(locked.id)) !== null)
       return 'occasion_has_animal';
     return null;

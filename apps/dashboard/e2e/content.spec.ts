@@ -46,6 +46,7 @@ test('banners: add one with both images and a link, reorder it to the top, switc
   await expect(dialog.getByText('اكتب رابطًا صحيحًا يبدأ بـ https://')).toBeVisible();
   await dialog.getByLabel('رابط الصفحة').fill('https://jazla-sa.com/ar/eid/');
   await expect(dialog.getByText('eid-en.png')).toBeVisible();
+  await expect(dialog.locator('bdi[dir=ltr]', { hasText: 'eid-en.png' })).toBeVisible(); // QA P5U-6: never «png.eid-en» in RTL
   await expect(dialog.getByText('eid-ar-phone.png')).toBeVisible();
   await dialog.getByRole('button', { name: 'إضافة البانر' }).click();
   await toast(page, 'أُضيف البانر.');

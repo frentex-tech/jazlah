@@ -29,6 +29,8 @@ class ReferenceItemResponseDto {
 
     required  this.imageUrl,
 
+     this.isWholeAnimal,
+
     required  this.createdAt,
   });
 
@@ -97,6 +99,19 @@ class ReferenceItemResponseDto {
 
 
 
+      /// A category whose products are whole animals (the products a vendor can register as a reserved animal); false for the other lists. Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'isWholeAnimal',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? isWholeAnimal;
+
+
+
       /// When the entry was added, UTC ISO 8601.
   @JsonKey(
     
@@ -119,6 +134,7 @@ class ReferenceItemResponseDto {
       other.isActive == isActive &&
       other.sortOrder == sortOrder &&
       other.imageUrl == imageUrl &&
+      other.isWholeAnimal == isWholeAnimal &&
       other.createdAt == createdAt;
 
     @override
@@ -128,6 +144,7 @@ class ReferenceItemResponseDto {
         isActive.hashCode +
         (sortOrder == null ? 0 : sortOrder.hashCode) +
         (imageUrl == null ? 0 : imageUrl.hashCode) +
+        isWholeAnimal.hashCode +
         createdAt.hashCode;
 
   factory ReferenceItemResponseDto.fromJson(Map<String, dynamic> json) => _$ReferenceItemResponseDtoFromJson(json);

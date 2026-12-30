@@ -6,11 +6,11 @@ import type { AnimalProduct } from '../domain/animal-product.type';
 import type { ReservedAnimalCatalog } from '../domain/ports/reserved-animal-catalog.port';
 
 /**
- * ASSUMPTION: the catalog has no `carcass` product type (products are `ready_meat`,
- * `cooked` or `adha`); a whole animal sold by size is a `ready_meat` product, so the
- * "carcass products" of animals.md §4.1 are a vendor's published `ready_meat` ones.
- * "Active" (§4.1, #1061) also means switched on: only the product's switched-on sizes are
- * offered.
+ * The catalog has no `carcass` product type (products are `ready_meat`, `cooked` or
+ * `adha`): the "carcass products" of animals.md §3.2/§4.1 are a vendor's published
+ * `ready_meat` products in a category an admin marked as whole animals (#1068, P5U-3),
+ * so minced meat and cuts never show. "Active" (§4.1, #1061) also means switched on: only
+ * the product's switched-on sizes are offered.
  */
 const ANIMAL_ORDER_TYPE = 'ready_meat';
 
@@ -36,7 +36,7 @@ export class CatalogReservedAnimalCatalog implements ReservedAnimalCatalog {
     });
     return this.withImages(
       products
-        .filter((p) => p.isAvailable)
+        .filter((p) => p.isAvailable && p.isWholeAnimal)
         .map((p) => ({ ...p, sizes: p.sizes.filter((s) => s.isAvailable) })),
     );
   }
@@ -64,6 +64,8 @@ export class CatalogReservedAnimalCatalog implements ReservedAnimalCatalog {
       sizes: p.sizes.map((size) => ({
         id: size.id,
         name: size.tag ?? weightName(size.approxWeightGrams),
+        approxWeightGrams: size.approxWeightGrams,
+        tag: size.tag,
       })),
     }));
   }

@@ -158,6 +158,33 @@ test('an empty or invalid quote amount shows a field error and sends nothing', a
   await expect(page.getByText(AR.needs_quote).first()).toBeVisible();
 });
 
+test('a linked animal: its card, the auto-line hint, and the quote adds its line last at the agreed price (#1081)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await open(page, 'OC-1049');
+  const card = page.getByRole('region', { name: 'الحيوان المرتبط' });
+  await expect(card).toContainText('AN-000001');
+  await expect(card).toContainText('SA-1024');
+  await expect(card).toContainText('كبير');
+  await expect(card).toContainText('1,850.00');
+  await expect(card).toContainText('1,500.00');
+  await expect(card).toContainText('1,550.00');
+  const send = page.getByRole('button', { name: UI.quoteButton });
+  test.skip((await send.count()) === 0, 'OC-1049 was quoted by an earlier run on this server');
+  await expect(page.getByText('سطر الحيوان المرتبط ينضاف تلقائي بسعره المتفق عليه، وسعر الذبيحة لطلبات العميل بس.')).toBeVisible();
+  // 8 × 100 SAR for the customer's carcasses + the animal at 1,850 = 2,650.00; the carcass price does not touch it.
+  await page.getByLabel(UI.carcassUnit).fill('100');
+  await page.getByLabel(UI.services).fill('0');
+  await page.getByLabel(UI.delivery).fill('0');
+  await send.click();
+  await expect(page.getByText(AR.quoted).first()).toBeVisible();
+  const lines = page.getByRole('region', { name: 'البنود' }).getByRole('listitem');
+  await expect(lines.last()).toContainText('الحيوان المرتبط');
+  await expect(lines.last()).toContainText('1,850.00');
+  await expect(lines.first()).not.toContainText('الحيوان المرتبط');
+  await expect(page.getByRole('main')).toContainText('2,650.00');
+});
+
 /** After a quote of Ex B's amounts: the server totals, VAT included and not added, and reject the only action. */
 async function expectExBQuoted(page: Page) {
   await expect(page.getByText(AR.quoted).first()).toBeVisible();

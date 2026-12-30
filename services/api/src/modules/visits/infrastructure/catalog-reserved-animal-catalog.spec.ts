@@ -12,12 +12,14 @@ describe('CatalogReservedAnimalCatalog', () => {
     id: string,
     isAvailable: boolean,
     sizes: SizedProduct['sizes'],
+    isWholeAnimal = true,
   ): SizedProduct => ({
     id,
     vendorId: 'v1',
     status: 'published',
     orderType: 'ready_meat',
     isAvailable,
+    isWholeAnimal,
     name: { ar: id, en: id },
     coverMediaId: null,
     sizes,
@@ -46,5 +48,22 @@ describe('CatalogReservedAnimalCatalog', () => {
     expect(offered.map((p) => [p.id, p.sizes.map((s) => s.id)])).toEqual([
       ['on', ['s-on']],
     ]);
+  });
+
+  it('offers only products of a category marked as whole animals, never minced meat or cuts (P5U-3)', async () => {
+    const catalog = new CatalogReservedAnimalCatalog(
+      {
+        execute: () =>
+          Promise.resolve([
+            product('naimi-whole', true, [size('s1')]),
+            product('minced', true, [size('s2')], false),
+          ]),
+      },
+      { getPublicUrls: () => Promise.resolve(new Map()) },
+    );
+
+    const offered = await catalog.carcassProductsOf('v1');
+
+    expect(offered.map((p) => p.id)).toEqual(['naimi-whole']);
   });
 });

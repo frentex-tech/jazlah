@@ -55,6 +55,10 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   experimental: { optimizePackageImports: ['@phosphor-icons/react'] },
+  // The realtime relay's socket client (with its engine.io-client and `ws`) loads from node_modules, never bundled:
+  // bundled, `ws`'s optional `bufferutil` becomes an empty module and every frame of 48 bytes or more (the handshake
+  // with its token) throws, so the relay never connects (QA P5U-1).
+  serverExternalPackages: ['socket.io-client'],
   // Always defined, so `process.env.DASHBOARD_TEST_BUILD` is a constant everywhere and a production build drops the mocks.
   env: { DASHBOARD_TEST_BUILD: testBuild ? '1' : '' },
   async headers() {

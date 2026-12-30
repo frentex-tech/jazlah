@@ -9224,6 +9224,12 @@ abstract class AppLocalizations {
   /// **'لا يمكن ربط الحيوان بهذا الطلب. اختر طلبًا آخر.'**
   String get animalErrNotLinkable;
 
+  /// No description provided for @animalErrLinkCooked.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما ينفع تربط الحيوان بطلب طبخ.'**
+  String get animalErrLinkCooked;
+
   /// No description provided for @menuVisits.
   ///
   /// In ar, this message translates to:
@@ -9443,7 +9449,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitsErrActionNotAllowed.
   ///
   /// In ar, this message translates to:
-  /// **'لا يمكن تنفيذ هذا الإجراء على الحجز الآن'**
+  /// **'ما ينفع تسوي هذا على الحجز الحين'**
   String get visitsErrActionNotAllowed;
 
   /// No description provided for @visitsDetailTitle.
@@ -9653,7 +9659,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitsCreditBody.
   ///
   /// In ar, this message translates to:
-  /// **'تُخصم {amount} من ثمن الذبيحة التي حجزتها.'**
+  /// **'بتنخصم {amount} من سعر الذبيحة اللي حجزتها.'**
   String visitsCreditBody(String amount);
 
   /// No description provided for @visitsOpenMaps.

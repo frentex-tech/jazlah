@@ -105,6 +105,24 @@ describe('RegisterReservedAnimalUseCase', () => {
     expect(kit.earnings.entries).toEqual([]);
   });
 
+  it('leaves the credit to the next animal when the first can take none (deposit = agreed, P5A-4)', async () => {
+    const { kit, useCase } = setup();
+    const first = await useCase.execute(
+      command({ agreedPriceHalalas: 50_000, depositHalalas: 50_000 }),
+    );
+    expect(first.animal.visitFeeCredit.halalas).toBe(0);
+    expect(first.animal.creditedBookingId).toBeNull();
+
+    const second = await useCase.execute(command({ tagNumber: 'SA-4472' }));
+    expect(second.animal.visitFeeCredit.halalas).toBe(5_000);
+    expect(second.animal.creditedBookingId).toBe(KIT.booking);
+
+    const third = await useCase.execute(command({ tagNumber: 'SA-4473' }));
+    expect(third.animal.visitFeeCredit.halalas).toBe(0);
+    // Credited once, in full: no E1.
+    expect(kit.earnings.entries).toEqual([]);
+  });
+
   it('writes nothing when the booking has no credit to give', async () => {
     const { kit, useCase } = setup();
     kit.bookings.bookings.splice(0, 1, {

@@ -17,11 +17,12 @@ import type { ReferenceItemView } from './reference-item-view.type';
 import { toReferenceItemViews } from './to-reference-item-views';
 
 /**
- * An admin renames an entry, switches it on or off, or reorders a category or sets or
- * clears its image (a ready `catalog.category-image` file the admin uploaded; null
+ * An admin renames an entry, switches it on or off, or reorders a category, marks it as
+ * whole animals (#1068) or sets or clears its image (a ready `catalog.category-image` file the admin uploaded; null
  * clears it). An inactive entry can no longer be chosen for a product; an inactive
  * category hides its products from the public at once. A display order or an image on
- * another list is refused (ReferenceListEntry.assertOrderable, assertImageable);
+ * another list is refused (ReferenceListEntry.assertOrderable, assertImageable,
+ * assertWholeAnimalMarkable);
  * NOT_FOUND for an unknown id.
  */
 @Injectable()
@@ -40,6 +41,7 @@ export class UpdateReferenceItemUseCase {
   ): Promise<ReferenceItemView> {
     ReferenceListEntry.assertOrderable(list, changes.sortOrder);
     ReferenceListEntry.assertImageable(list, changes.imageMediaId);
+    ReferenceListEntry.assertWholeAnimalMarkable(list, changes.isWholeAnimal);
     await assertCategoryImage(changes.imageMediaId, this.media, actorId);
     const item = await this.lists.update(list, id, changes);
     if (item === null) {

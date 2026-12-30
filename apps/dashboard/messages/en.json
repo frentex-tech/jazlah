@@ -1052,7 +1052,9 @@
       "nameEn": "English name",
       "nameEnHint": "Shown in the app in English",
       "visibleSwitch": "Visible in the store",
-      "removeImage": "Remove image"
+      "removeImage": "Remove image",
+      "wholeAnimal": "Whole animal",
+      "wholeAnimalHint": "Shown to the vendor when registering an animal"
     },
     "products": {
       "breadcrumb": "Catalog / All products",
@@ -4774,7 +4776,8 @@
         "unitMin": "The carcass price must be at least SAR 0.01",
         "range": "SAR {min} to {max}",
         "note": "500 characters at most",
-        "reason": "Write the reason (500 characters at most)"
+        "reason": "Write the reason (500 characters at most)",
+        "coveredByAnimal": "The quote must be more than the animal's prepaid amount ({amount}). Add the occasion's other items."
       },
       "timeline": "Request progress",
       "events": {
@@ -4855,6 +4858,17 @@
           "succeeded": "Refunded",
           "failed": "Failed"
         }
+      },
+      "animal": {
+        "title": "Linked animal",
+        "number": "Animal number",
+        "tag": "Ear tag",
+        "product": "Product and size",
+        "price": "Agreed price",
+        "deposit": "Deposit paid",
+        "credit": "Visit fee credit",
+        "prepaid": "Prepaid",
+        "autoLine": "The linked animal's line is added automatically at its agreed price; the carcass price is for the customer's lines only."
       }
     },
     "reject": {
@@ -5755,9 +5769,12 @@
       },
       "notPaid": "Not paid",
       "feeCredit": "Fee off the animal price",
-      "feeCreditOn": "Offered",
-      "feeCreditOff": "Not offered",
-      "feeCreditNow": "Off now",
+      "feeCreditOff": "Not offered by this store",
+      "feeCreditNone": "Does not apply to this booking",
+      "feeCreditUsed": "Used by the first animal registered",
+      "feeCreditNow": "Off the first animal you register",
+      "feeCreditLater": "Available after check-in",
+      "feeCreditEnded": "Expired",
       "refund": "Refund",
       "refundStatus": {
         "pending": "Being refunded",
@@ -6129,8 +6146,6 @@
       "money": "Fee and payment",
       "fee": "Visit fee",
       "feeCredit": "Fee off the animal price",
-      "creditLater": "After check-in",
-      "noCredit": "Not offered",
       "paidWith": "Paid with",
       "feePaidAt": "Paid at",
       "payment": "Payment",
@@ -6153,6 +6168,14 @@
         "empty": "No animal was registered from this visit.",
         "tag": "Ear tag",
         "price": "Agreed price"
+      },
+      "credit": {
+        "off": "Not offered by this store",
+        "none": "Does not apply to this booking",
+        "used": "Used by the first animal registered",
+        "now": "Off the first animal registered",
+        "later": "Available after check-in",
+        "ended": "Expired"
       }
     }
   }

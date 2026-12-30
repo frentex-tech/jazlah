@@ -51,6 +51,37 @@ describe('UpdateReferenceItemUseCase', () => {
     });
   });
 
+  it('marks a category as whole animals and back, and refuses the mark on another list (#1068)', async () => {
+    const kit = buildCatalogUseCases();
+    seedCatalog(kit);
+
+    const marked = await kit.updateReferenceItem.execute(
+      'categories',
+      CATEGORY,
+      { isWholeAnimal: true },
+      ADMIN,
+    );
+    expect(marked.item).toMatchObject({ isWholeAnimal: true, isActive: true });
+    const unmarked = await kit.updateReferenceItem.execute(
+      'categories',
+      CATEGORY,
+      { isWholeAnimal: false },
+      ADMIN,
+    );
+    expect(unmarked.item.isWholeAnimal).toBe(false);
+    await expect(
+      kit.updateReferenceItem.execute(
+        'meat_types',
+        MEAT_TYPE,
+        { isWholeAnimal: true },
+        ADMIN,
+      ),
+    ).rejects.toMatchObject({
+      code: ErrorCode.VALIDATION_FAILED,
+      details: [{ field: 'isWholeAnimal', constraints: ['isCategoryList'] }],
+    });
+  });
+
   it('renames an entry and switches it off, leaving out what is not given', async () => {
     const kit = buildCatalogUseCases();
     seedCatalog(kit);

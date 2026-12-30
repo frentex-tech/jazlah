@@ -8,7 +8,7 @@ export const RESERVED_ANIMAL_PAYMENT_VIEWS = Symbol(
 
 /** What the animal views show of deposit payments (the payments and wallet modules); reads only. */
 export interface ReservedAnimalPaymentViews {
-  /** Each animal's latest deposit payment attempt, by animal id; animals without one are left out. */
+  /** Each animal's captured deposit payment, else its latest attempt, by animal id; animals without one are left out. */
   latestDepositsOf(
     animalIds: readonly string[],
   ): Promise<ReadonlyMap<string, ReservedAnimalPayment>>;

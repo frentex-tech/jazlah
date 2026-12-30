@@ -8,6 +8,7 @@ export const SEED_CATEGORIES: readonly SeedCategory[] = [
     nameEn: 'Whole carcasses',
     isActive: true,
     sortOrder: 0,
+    isWholeAnimal: true,
   },
   {
     key: 'half-carcasses',
@@ -15,6 +16,7 @@ export const SEED_CATEGORIES: readonly SeedCategory[] = [
     nameEn: 'Half carcasses',
     isActive: true,
     sortOrder: 1,
+    isWholeAnimal: false,
   },
   {
     key: 'quarter-carcasses',
@@ -22,6 +24,7 @@ export const SEED_CATEGORIES: readonly SeedCategory[] = [
     nameEn: 'Quarter carcasses',
     isActive: true,
     sortOrder: 2,
+    isWholeAnimal: false,
   },
   {
     key: 'cut-meat',
@@ -29,6 +32,7 @@ export const SEED_CATEGORIES: readonly SeedCategory[] = [
     nameEn: 'Cut meat',
     isActive: true,
     sortOrder: 3,
+    isWholeAnimal: false,
   },
   {
     key: 'minced',
@@ -36,6 +40,7 @@ export const SEED_CATEGORIES: readonly SeedCategory[] = [
     nameEn: 'Minced meat',
     isActive: true,
     sortOrder: 4,
+    isWholeAnimal: false,
   },
   {
     key: 'eid-offers',
@@ -43,5 +48,6 @@ export const SEED_CATEGORIES: readonly SeedCategory[] = [
     nameEn: 'Eid offers',
     isActive: false,
     sortOrder: 5,
+    isWholeAnimal: false,
   },
 ];

@@ -244,6 +244,22 @@ describe('Catalog (e2e)', () => {
       expect(errorCode(vendorUpload.body)).toBe('VALIDATION_FAILED');
     });
 
+    it('refuses null for a category name, isActive, sortOrder or isWholeAnimal with VALIDATION_FAILED, never 500 (P5A2-4)', async () => {
+      const admin = await vendors.admin();
+      const options = await catalog.options(admin);
+      for (const field of ['name', 'isActive', 'sortOrder', 'isWholeAnimal']) {
+        const refused = await catalog.http
+          .patch(`/v1/admin/lists/categories/${options.categoryId}`)
+          .set(...bearer(admin))
+          .send({ [field]: null })
+          .expect(400);
+        expect(refused.body).toMatchObject({
+          code: 'VALIDATION_FAILED',
+          details: [expect.objectContaining({ field })],
+        });
+      }
+    });
+
     it('adds, lists and removes a cutting and packaging rule; the same pair twice is CONFLICT', async () => {
       const admin = await vendors.admin();
       const cut = await catalog.listItem(admin, 'cutting-styles');

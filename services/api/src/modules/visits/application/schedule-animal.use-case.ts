@@ -55,8 +55,8 @@ const OPERATION = 'animal-schedule';
  *   taken (`CapacityService.reserve`, after the day's expired orders are let go).
  * - Payment as place-order: COD when allowed for a carcass order of the cash left,
  *   `mada`/`card` while a provider is active, `wallet` (whole total, confirmed at once)
- *   or a wallet part beside another method; no coupon, no points. ASSUMPTION: with a
- *   total of 0 nothing is paid or checked: the order is `new`, the method only kept.
+ *   or a wallet part beside another method; no coupon, no points. With a total of 0
+ *   nothing is paid or checked (the method only kept): the system confirms the order.
  * - The order (`CreateOrderUseCase`): one line, `carcass`, the animal's vendor, its
  *   deposit and credit; then the animal `scheduled` with it, and its history row.
  */
@@ -209,6 +209,12 @@ export class ScheduleAnimalUseCase {
       visitFeeCredit: animal.visitFeeCredit,
     } satisfies NewOrder);
     if (toPay) await this.pay(order, command, walletPart, autoConfirm);
+    // Nothing to pay: a paid order at once, as a wallet-paid one (animals.md §4.3).
+    else
+      await this.transitionOrder.execute(order.id, 'confirmed', {
+        type: 'system',
+        id: null,
+      });
     await this.animals.save(
       ReservedAnimalStateMachine.schedule(animal, order.id, this.clock.now()),
     );

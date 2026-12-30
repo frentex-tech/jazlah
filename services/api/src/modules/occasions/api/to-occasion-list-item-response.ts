@@ -30,5 +30,6 @@ export function toOccasionListItemResponse(
     nextAction:
       allowedOccasionActions(request, 'customer', now, context)[0] ?? null,
     createdAt: request.createdAt.toISOString(),
+    hasCooking: request.lines.some((line) => line.cookDishId !== null),
   };
 }

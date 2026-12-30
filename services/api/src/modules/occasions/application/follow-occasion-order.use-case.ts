@@ -70,10 +70,9 @@ export class FollowOccasionOrderUseCase {
       );
       if (moved !== null)
         await this.requests.save(moved.request, [moved.event]);
-      // ASSUMPTION: a cancelled occasion order is "before slaughter" for its animal (C10)
-      // unless the animal is already `slaughtered`, which the release leaves alone.
+      // The animal goes back only if the order was cancelled before slaughter (C10).
       if (moved !== null && change.to === 'cancelled')
-        await this.release.release(request.id);
+        await this.release.release(request.id, change.orderId);
       if (
         change.to === 'cancelled' &&
         OCCASION_RELEASE_FROM.includes(change.from)

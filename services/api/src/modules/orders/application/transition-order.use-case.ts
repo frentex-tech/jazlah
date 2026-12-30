@@ -111,11 +111,16 @@ export class TransitionOrderUseCase {
       );
       if (
         rule === null ||
-        // Only COD and a wallet-paid order (confirmed by the system at placement) sit in `new`.
+        // Only COD, a wallet-paid order and one with nothing to pay (an animal's deposit and
+        // credit cover it) sit in `new`; the system confirms the last two at placement.
         (order.status === 'new' &&
           to === 'confirmed' &&
           order.paymentMethod !== 'cod' &&
-          !(order.paymentMethod === 'wallet' && actor.type === 'system'))
+          !(
+            actor.type === 'system' &&
+            (order.paymentMethod === 'wallet' ||
+              order.total.equals(Money.zero()))
+          ))
       ) {
         throw new AppError(ErrorCode.ORDER_TRANSITION_NOT_ALLOWED, {
           details: { from: order.status, to },

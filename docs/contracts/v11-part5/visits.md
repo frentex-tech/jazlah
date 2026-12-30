@@ -201,7 +201,8 @@ Fields:
 - `feeCreditHalalas` is what the animal price may take off (§4.3). It is `feeHalalas` when all three hold, else 0:
   - `feeCreditAvailable` is true;
   - the fee was paid (card capture or wallet) and not refunded;
-  - the status is `checked_in`, or `completed` less than 7 days ago (`now < completedAt + 7 days`; then 0).
+  - the status is `checked_in`, or `completed` less than 7 days ago (`now < completedAt + 7 days`; then 0);
+  - no animal has taken it yet: once an animal registered from the booking took a credit above 0 (even one cancelled since), it is 0 in every view (#1068, P5U-5b; animals.md §3.1).
 - `paidWith` is `mada`, `card` or `wallet` once the fee is paid, else `null` (free, or not paid yet). `feePaidAt` is when it was paid.
 - `payment` is the latest **online** attempt in the existing `PaymentResponseDto` shape (unchanged). It is `null` for a free booking and for a wallet booking (D8). While `pending_payment`, `payment.nextAction.redirectUrl` opens the hosted page.
 - `paymentExpiresAt` is set only while `pending_payment`.
@@ -381,7 +382,7 @@ So for a credited animal the vendor earns `(fee − c) + subtotal`: what the cus
 - `feeCreditHalalas` is 0 once `now ≥ completedAt + 7 days`. The completion job then writes E1 for the full fee of a credit-on booking whose credit no animal took.
 - **After slaughter** (the manager's decision 2026-12-29): the animal was slaughtered for the customer, so the vendor keeps the deposit and the credit when the order is then cancelled (admin) or returned (failed delivery). The order's refund covers only what was paid on the order. If an admin cancel after slaughter was the vendor's fault, any compensation to the customer is a manual admin decision, outside #170.
 - Nothing earned is refunded later: every refund here (cancel ≥ 24 h, vendor cancel, a late capture, a vendor animal cancel) happens in a state with no entry, and the earning states are final.
-- The VAT report counts E1–E3 (#1055): each on the Riyadh day it was earned, every vendor's (the platform's too), VAT round-half-up(amount × 15/115), in `totalHalalas` and `vatHalalas` with the breakdown `visitEarnings`, `visitTotalHalalas` and `visitVatHalalas`. Nothing is counted twice: an amount taken into an order is not an earning, and an order cancelled or returned after slaughter was never handed over (`returned` comes only from `delivery_failed`). ZATCA e-invoicing doesn't exist yet, for orders either; the visit earnings will be added to it when it is built.
+- The VAT report counts E1–E3 (#1055): each on the Riyadh day it was earned, every vendor's (the platform's too), VAT round-half-up(amount × 15/115), in `totalHalalas` and `vatHalalas` with the breakdown `visitEarnings`, `visitTotalHalalas` and `visitVatHalalas`. An order's part of `totalHalalas` is its whole sale, `total + deposit + credit`, the amount its VAT is on (animals.md D4; QA P5A2-2). Nothing is counted twice: an amount taken into an order is not an earning, and an order cancelled or returned after slaughter was never handed over (`returned` comes only from `delivery_failed`). ZATCA e-invoicing doesn't exist yet, for orders either; the visit earnings will be added to it when it is built.
 
 ## 5. Endpoints
 

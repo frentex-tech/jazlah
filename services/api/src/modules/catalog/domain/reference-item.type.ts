@@ -16,5 +16,7 @@ export type ReferenceItem = Readonly<{
    * the lists without images.
    */
   imageMediaId: string | null;
+  /** A category whose products are whole animals (reserved animals, #1068); false for the other lists. */
+  isWholeAnimal: boolean;
   createdAt: Date;
 }>;

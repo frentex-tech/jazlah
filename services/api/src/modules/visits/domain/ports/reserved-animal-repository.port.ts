@@ -22,6 +22,11 @@ export interface ReservedAnimalRepository {
   /** Whether any animal ever took this booking's visit-fee credit, cancelled ones included (usable once, §4.4). */
   hasTakenCredit(bookingId: string): Promise<boolean>;
 
+  /** Which of these bookings had their credit taken by an animal, cancelled ones included (the booking views, #1068). */
+  bookingsWithTakenCredit(
+    bookingIds: readonly string[],
+  ): Promise<ReadonlySet<string>>;
+
   /** Every animal registered from this booking, cancelled ones included, oldest `registeredAt` first, then id (animals.md §4.5). */
   listForBooking(bookingId: string): Promise<ReservedAnimal[]>;
 

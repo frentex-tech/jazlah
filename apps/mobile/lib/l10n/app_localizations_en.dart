@@ -5299,6 +5299,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get animalErrNotLinkable => 'The animal can\'t be linked to this request. Choose another one.';
 
   @override
+  String get animalErrLinkCooked => 'You can\'t link the animal to a cooked request.';
+
+  @override
   String get menuVisits => 'My visits';
 
   @override

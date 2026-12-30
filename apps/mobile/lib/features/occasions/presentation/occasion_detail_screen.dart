@@ -448,16 +448,19 @@ class _QuoteCard extends StatelessWidget {
       gap: JSpace.s8,
       padding: JSpace.s16,
       children: [
-        Row(
+        // Wrap, not Row: at 375 pt the date and time don't fit beside the title (P5U3-2).
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: JSpace.s8,
+          runSpacing: JSpace.s8,
           children: [
-            Expanded(child: Text(l10n.occQuoteTitle, style: JText.h3)),
+            Text(l10n.occQuoteTitle, style: JText.h3),
             if (showValidity)
-              Flexible(
-                child: JBadge(
-                  label: expired ? l10n.occQuoteExpired : l10n.occValidUntil(orderTimestamp(l10n, until!)),
-                  type: expired ? JBadgeType.danger : JBadgeType.info,
-                  size: JBadgeSize.s,
-                ),
+              JBadge(
+                label: expired ? l10n.occQuoteExpired : l10n.occValidUntil(orderTimestamp(l10n, until!)),
+                type: expired ? JBadgeType.danger : JBadgeType.info,
+                size: JBadgeSize.s,
               ),
           ],
         ),

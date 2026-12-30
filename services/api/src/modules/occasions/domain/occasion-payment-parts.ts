@@ -31,7 +31,8 @@ const PAID_KIND: Readonly<Record<Kind, OccasionTimelineKind>> = {
  * else `locked`. `paidAt` is the capture's timeline row (the cash's: `fulfilled`); the
  * balance `opensAt` the deposit's capture. With `prepaid` (a linked animal's deposit and
  * credit, animals.md §4.4) each part's amount is what is still paid of it (deposit first,
- * then balance; `full` is the quote less `prepaid`).
+ * then balance; `full` is the quote less `prepaid`). When `prepaid` covers the whole deposit
+ * there is no deposit step: `[full]` alone, due while `pay_full` is allowed (P5A-5).
  */
 export function occasionPaymentParts(
   request: OccasionRequest,
@@ -114,8 +115,18 @@ export function occasionPaymentParts(
     if (payable) return { ...base, status: 'due' };
     return lateRefund ?? { ...base, status: 'locked' };
   };
-  if (captured('full') !== undefined)
-    return [part('full', request.quoted.subtract(prepaid), false)];
+  const full = request.quoted.subtract(prepaid);
+  if (captured('full') !== undefined) return [part('full', full, false)];
+  // The animal prepaid the whole deposit: no deposit step, one `full` payment of the rest (P5A-5).
+  if (deposit.halalas === 0 && prepaid.halalas > 0)
+    return [
+      part(
+        'full',
+        full,
+        full.halalas > 0 &&
+          occasionRuleFor(request, 'pay_full', 'customer', now) !== null,
+      ),
+    ];
   const first = part(
     'deposit',
     deposit,

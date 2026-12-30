@@ -688,8 +688,16 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, LocalizedText>> = {
     ar: 'ما تقدر تربط هذا الحيوان بهذا الطلب.',
     en: "This animal can't be linked to that request.",
   },
+  [ErrorCode.ANIMAL_OCCASION_COOKED]: {
+    ar: 'ما ينفع تربط الحيوان بطلب طبخ.',
+    en: "You can't link the animal to a cooked request.",
+  },
   [ErrorCode.OCCASION_QUOTE_ANIMAL_MISSING]: {
     ar: 'العرض لازم يشمل الحيوان المرتبط بالطلب.',
     en: 'The quote must include the animal linked to the request.',
+  },
+  [ErrorCode.OCCASION_QUOTE_COVERED_BY_ANIMAL]: {
+    ar: 'مبلغ العرض ما يزيد عن المدفوع مسبقًا للحيوان، أضف باقي بنود المناسبة.',
+    en: "The quote doesn't exceed what the animal already paid. Add the occasion's other items.",
   },
 };

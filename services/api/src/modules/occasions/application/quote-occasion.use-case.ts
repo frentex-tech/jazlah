@@ -4,9 +4,9 @@ import { ErrorCode } from '@common/errors/error-code.enum';
 import { CLOCK, type Clock } from '@common/time/clock.port';
 import { AuditLogWriter } from '@infra/audit/audit-log-writer';
 import { TransactionRunner } from '@infra/database/transaction-runner';
-import { assertOccasionQuoteHasAnimal } from '../domain/assert-occasion-quote-has-animal';
 import { formatOccasionNumber } from '../domain/format-occasion-number';
 import { isQuoteExpired } from '../domain/is-quote-expired';
+import { occasionAnimalLineChange } from '../domain/occasion-animal-line-change';
 import type { OccasionAdminQuote } from '../domain/occasion-admin-quote.type';
 import { OCCASION_AUDIT_ACTIONS } from '../domain/occasion-audit-actions.constants';
 import {
@@ -37,6 +37,7 @@ import {
   OCCASION_SETTINGS,
   type OccasionSettingsRepository,
 } from '../domain/ports/occasion-settings.repository.port';
+import { assertOccasionQuoteNotCovered } from '../domain/assert-occasion-quote-not-covered';
 import { quoteOccasionRequest } from '../domain/quote-occasion-request';
 import type { AdminOccasionView } from './admin-occasion-view.type';
 import { loadAdminOccasionView } from './load-admin-occasion-view';
@@ -46,10 +47,11 @@ import { loadAdminOccasionView } from './load-admin-occasion-view';
  * QUOTE_NOT_ALLOWED; NOT_FOUND for none. Under the request's lock: a quote that is due to
  * expire is expired first (so it can be quoted again), then quoted, audited
  * (`occasions.request.quoted`) and the customer gets `occasion_quoted` (keyed by the quote's
- * time so a later quote notifies again), all in one transaction. A request with a linked
- * animal needs the animal's line at its agreed price (OCCASION_QUOTE_ANIMAL_MISSING,
- * `assertOccasionQuoteHasAnimal`); its expiry here keeps the animal, since the request is
- * quoted again in the same transaction.
+ * time so a later quote notifies again), all in one transaction. A linked animal gets its
+ * own line at its agreed price first (`occasionAnimalLineChange`, P5U2-1): the admin prices
+ * only the customer's lines. The total must be above the animal's deposit and credit
+ * (OCCASION_QUOTE_COVERED_BY_ANIMAL, `assertOccasionQuoteNotCovered`); an expiry here keeps
+ * the animal, since the request is quoted again in the same transaction.
  */
 @Injectable()
 export class QuoteOccasionUseCase {
@@ -57,7 +59,7 @@ export class QuoteOccasionUseCase {
     @Inject(OCCASION_REQUESTS)
     private readonly requests: Pick<
       OccasionRequestRepository,
-      'lockForWrite' | 'save' | 'expireIfDue'
+      'lockForWrite' | 'save' | 'expireIfDue' | 'applyAnimalLineChange'
     >,
     @Inject(OCCASION_SETTINGS)
     private readonly settings: Pick<OccasionSettingsRepository, 'get'>,
@@ -93,6 +95,10 @@ export class QuoteOccasionUseCase {
           current = expired;
         }
       }
+      const animal = await this.linkedAnimals.findForRequest(id);
+      const change = occasionAnimalLineChange(current.lines, animal);
+      if (change.add !== null || change.removeLineIds.length > 0)
+        current = await this.requests.applyAnimalLineChange(id, change);
       const { request, event } = quoteOccasionRequest(
         current,
         quote,
@@ -100,11 +106,8 @@ export class QuoteOccasionUseCase {
         adminId,
         now,
       );
-      assertOccasionQuoteHasAnimal(
-        current.lines,
-        quote,
-        await this.linkedAnimals.findForRequest(id),
-      );
+      if (request.quoted !== null)
+        assertOccasionQuoteNotCovered(request.quoted, animal);
       const stored = await this.requests.save(request, [event]);
       const number = formatOccasionNumber(stored.number);
       await this.notices.quoted(stored);

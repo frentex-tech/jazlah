@@ -10,6 +10,31 @@ type Contract = {
   >;
 };
 export const routes = {
+  "/v1/customer/reports": ["post"],
+  "/v1/customer/blocks": ["get"],
+  "/v1/customer/users/{id}/block": ["post"],
+  "/v1/customer/users/{id}/unblock": ["post"],
+  "/v1/customer/chat/unread": ["get"],
+  "/v1/customer/conversations/{id}": ["get"],
+  "/v1/customer/conversations/{id}/messages": ["get", "post"],
+  "/v1/customer/conversations/{id}/messages/{messageId}": ["get"],
+  "/v1/customer/conversations/{id}/read": ["post"],
+  "/v1/customer/feed/me": ["get"],
+  "/v1/customer/feed/seller-applications": ["post"],
+  "/v1/customer/feed/my/listings": ["get", "post"],
+  "/v1/customer/feed/my/listings/{id}": ["get", "patch", "delete"],
+  "/v1/customer/feed/my/listings/{id}/pause": ["post"],
+  "/v1/customer/feed/my/listings/{id}/resume": ["post"],
+  "/v1/customer/feed/my/listings/{id}/renew": ["post"],
+  "/v1/customer/feed/my/buy-requests": ["get", "post"],
+  "/v1/customer/feed/my/buy-requests/{id}": ["get", "patch"],
+  "/v1/customer/feed/my/buy-requests/{id}/close": ["post"],
+  "/v1/customer/feed/buy-requests/{id}/respond": ["post"],
+  "/v1/customer/conversations": ["get", "post"],
+  "/v1/customer/feed/listings": ["get"],
+  "/v1/customer/feed/listings/{id}": ["get"],
+  "/v1/customer/feed/buy-requests": ["get"],
+  "/v1/customer/feed/buy-requests/{id}": ["get"],
   "/v1/public/settings/client": ["get"],
   "/v1/public/auth/otp/request": ["post"],
   "/v1/public/auth/otp/verify": ["post"],
@@ -67,4 +92,4 @@ export const routes = {
   "/v1/customer/occasions/{id}/balance-cod": ["post"],
 } as const satisfies { [P in keyof Contract]?: readonly Contract[P][] };
 export const localPath = (path: keyof typeof routes) =>
-  path.replace(/^\/v1\/(public|customer)/, "/bff");
+  path.replace("/{messageId}", "/single").replace(/^\/v1\/(public|customer)/, "/bff");

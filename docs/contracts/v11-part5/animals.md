@@ -137,15 +137,15 @@ Vendor `allowedActions`: `cancel` while `reserved` or `deposit_paid`.
 
 Field rules:
 - **`weightKg`** (number, 1 decimal, 0.1–2000) and **`ageMonths`** (integer, 0–240) are optional; they are `null` when the vendor didn't enter them.
-- **`photo`** is `null` without a photo. Its `url` is a presigned GET that lives 15 minutes; the client re-reads the animal for a new one.
+- **`photo`** is `null` without a photo. Its `url` is a presigned GET that lives as long as every private file's link (`STORAGE_DOWNLOAD_URL_EXPIRY_SECONDS`, 5 minutes by default; P5A-2); the client re-reads the animal for a new one.
 - **`visitFeeCreditHalalas`** comes from the booking's `feeCreditHalalas` (visits.md). That is the booking-time `feeHalalas` when `feeCreditAvailable` was true and the fee was captured and not refunded; otherwise it is 0.
-  - **Once per booking:** only the first animal registered from a booking takes the credit. Later animals from the same booking get `0`.
+  - **Once per booking:** the first animal registered from a booking that can take some of it (a credit above 0 after the cap below) takes the credit. An earlier animal whose deposit is its agreed price gets `0` and leaves it to the next one. Animals after the credited one get `0` (manager decision, P5A-4).
   - If the credited animal is cancelled, the credit lapses (#170, visits.md §4.4): the vendor earns it, and no other animal from that booking can take it.
   - The database holds this with a partial unique index on `credited_booking_id` (§9).
   - It is fixed at registration and subtracted once, in the order.
   - **Capped (A1):** credit = min(booking `feeCreditHalalas`, agreed − deposit). So deposit + credit never exceeds agreed, and `priceOrder` never throws. With deposit = agreed the credit is 0, and the order total is packaging + delivery.
 - **`remainingBeforeFeesHalalas`** = agreed − deposit − credit, never below 0. Delivery and packaging come on top (§4.3).
-- **`depositPayment`**: the latest deposit payment attempt, or `null` before any. Same shape as `PaymentResponseDto`.
+- **`depositPayment`**: the captured deposit payment (the one kept, even when a later attempt was refunded as a late capture), else the latest attempt; `null` before any (P5A-1). Same shape as `PaymentResponseDto`.
 - **`depositPaidWith`**: `mada | card | wallet`, or `null` before the deposit is paid. A wallet deposit has no Payment row (payments are `mada | card` only, as visits.md), so `depositPayment` stays `null` for it.
 - **`refundStatus`**: `null`, or `pending | refunded` after a vendor cancel of a paid deposit. A card refund retries through the outbox (`payments.animal-deposit-refund`); a wallet refund is `refunded` at once.
 - **`paymentPending`**: `true` while `depositPayment.status = initiated`. The client shows «جاري تأكيد الدفع» / "Confirming your payment".
@@ -209,7 +209,7 @@ Errors:
 - `404 MEDIA_NOT_FOUND`: not an own confirmed upload of this purpose.
 - `400 VALIDATION_FAILED`.
 
-**`GET /v1/vendor/animals/products`** (for the register form): this vendor's active carcass products and their sizes.
+**`GET /v1/vendor/animals/products`** (for the register form): this vendor's active carcass products and their sizes. A carcass product is a published, switched-on `ready_meat` product in a category an admin marked as whole animals (`isWholeAnimal`, `PATCH /v1/admin/lists/categories/{id}`), with its switched-on sizes; minced meat and cuts never show (#1068, P5U-3). Registering any other product is `404 NOT_FOUND`.
 ```json
 { "items": [ { "id": "5d4c3b2a-…", "nameAr": "نعيمي", "nameEn": "Naimi", "sizes": [ { "id": "9e8d7c6b-…", "nameAr": "جذع", "nameEn": "Jadha" } ] } ] }
 ```
@@ -245,7 +245,7 @@ Request:
 ```
 
 - `method` is `mada | card | wallet` (an online method, never cash, §3).
-- `wallet` pays the whole deposit from the wallet when the `wallet` flag is on, otherwise `422 WALLET_INSUFFICIENT` / `404 FEATURE_DISABLED`. There is no split.
+- `wallet` pays the whole deposit from the wallet when the `wallet` flag is on, otherwise `409 WALLET_INSUFFICIENT` / `404 FEATURE_DISABLED`. There is no split.
 
 Answer `200`:
 ```json
@@ -259,7 +259,7 @@ Answer `200`:
 - A wallet deposit answers `payment = null` (no Payment row, as visits.md), with the animal already `deposit_paid` and `depositPaidWith = wallet`.
 - The same Idempotency-Key answers the same payment (it reopens the session while it is `initiated`).
 - A new key while one is `initiated` cancels that attempt at the provider first, as occasions do (#962). Allowed only in `reserved`.
-- Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 ANIMAL_DEPOSIT_EXPIRED` (past `depositDueAt`; the job cancels it); `422 WALLET_INSUFFICIENT`; `409 IDEMPOTENCY_KEY_REUSED` (the same key with another body).
+- Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 ANIMAL_DEPOSIT_EXPIRED` (past `depositDueAt`; the job cancels it); `409 WALLET_INSUFFICIENT`; `422 IDEMPOTENCY_KEY_REUSED` (the same key with another body).
 - The webhook is idempotent: one capture sets `deposit_paid` once. A capture that lands after the animal was cancelled is refunded in full, automatically.
 
 **`POST /v1/customer/animals/:id/cancel`**: no body. Allowed in `reserved` or `deposit_paid` (before `scheduled`).
@@ -357,11 +357,11 @@ Answer `201`: the **same shape as place-order**, `OrderWithPaymentResponseDto`:
 
 - The existing payment screen pays it as any order (`customerCreateOrderPayment` with the order id).
 - **Order views (B7):** `GET /v1/customer/orders/:id`, the vendor and admin order details and the list items carry `source` (`cart | occasion | animal`), `reservedAnimalId` (`null` for other orders), `depositHalalas` and `visitFeeCreditHalalas` (0 for other orders). They are additive fields; the 1.x apps ignore them (§10).
-- **Remaining = 0** (`totalHalalas = 0`, e.g. pickup with agreed = deposit + credit): the order is created with no payment step, as `new`. `payment = null`, and `paymentMethod` is still required and kept.
+- **Remaining = 0** (`totalHalalas = 0`, e.g. pickup with agreed = deposit + credit): a paid order with no payment step. It is created `new` and confirmed at once by the system (as a wallet-paid order), so the vendor can prepare it. `payment = null`, and `paymentMethod` is still required and kept (#1068).
 - **Unpaid past the payment window** (15 minutes, the normal `pending_payment` expiry), or **cancelled before slaughter**: the animal goes back to `deposit_paid` (§2.1). The customer can schedule again; a new order is created.
 - The same Idempotency-Key answers the same order.
 
-Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 DAY_FULL` / `409 DAY_NOT_AVAILABLE` (`details.reason`); `404 NOT_FOUND` with `details.resource` `animal` or `address`; `422 ADDRESS_NOT_COVERED`; `422 OPTION_REQUIRED` / `422 OPTION_NOT_IN_PRODUCT` / `422 INCOMPATIBLE_CUTTING_PACKAGING` (as the cart); `400 VALIDATION_FAILED`; checkout's payment-method errors (`PAYMENT_METHOD_NOT_AVAILABLE`, `WALLET_INSUFFICIENT`, …) as on place-order; `409 IDEMPOTENCY_KEY_REUSED`; `409 ORDERING_PAUSED`.
+Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 DAY_FULL` / `409 DAY_NOT_AVAILABLE` (`details.reason`); `404 NOT_FOUND` with `details.resource` `animal` or `address`; `422 ADDRESS_NOT_COVERED`; `422 OPTION_REQUIRED` / `422 OPTION_NOT_IN_PRODUCT` / `422 INCOMPATIBLE_CUTTING_PACKAGING` (as the cart); `400 VALIDATION_FAILED`; checkout's payment-method errors (`PAYMENT_METHOD_NOT_AVAILABLE`, `WALLET_INSUFFICIENT`, …) as on place-order; `422 IDEMPOTENCY_KEY_REUSED`; `409 ORDERING_PAUSED`.
 
 **Worked example (halalas)**
 
@@ -406,7 +406,14 @@ Allowed when:
 Effect:
 - The animal becomes `linked_occasion` with `occasionRequestId`.
 - The occasion request (customer and admin views) gains `linkedAnimal { id, number, product { id, nameAr, nameEn }, size { id, nameAr, nameEn }, tagNumber, agreedPriceHalalas, depositHalalas, visitFeeCreditHalalas, prepaidHalalas }`, where `prepaidHalalas` = deposit + credit. It is `null` without a linked animal.
-- **The admin's quote must include the animal (A2):** one quote line for the animal's product/size, quantity 1, at `agreedPriceHalalas`. Otherwise the quote is refused with `422 OCCASION_QUOTE_ANIMAL_MISSING`. This is a change to the occasions quote use case, made in #167.
+- **The quote adds the animal as a line of its own (A2, P5U2-1):** when the admin quotes, the API adds one line for the animal: its product and size, quantity 1, at `agreedPriceHalalas`, with no cutting, packaging, exclusions or dish. The admin's `carcassUnitHalalas` prices only the lines the customer chose. quoted = carcassUnit × the customer's carcasses + the animal's agreed price + cook extras + services + delivery.
+  - The line comes back in `lines[]` with `reservedAnimalId` = the animal's id (null on the customer's lines). It is added once, and dropped on a later quote if the animal is no longer linked (released at expiry).
+  - The order, the breakdown («1 × …») and the day's carcass count include it like any other line.
+- **A cooked request takes no animal (manager decision, 2026-12-30):** link-occasion refuses a request with a cooked line (`409 ANIMAL_OCCASION_COOKED`, «ما ينفع تربط الحيوان بطلب طبخ.»), and such a request is not offered (no `link_occasion` while every open request is cooked). The customer list item has `hasCooking` for the app's link sheet. Cooking the customer's own animal needs a dish choice and a kitchen job: follow-up issue.
+  - `OCCASION_QUOTE_ANIMAL_MISSING` is no longer returned (the code stays reserved).
+  - The admin occasion detail shows the animal from `linkedAnimal` and `prepaidHalalas` (already in the response).
+- **No match between the animal and the request's lines:** link-occasion checks only the platform vendor and `needs_quote`. A lamb can be linked to a request for goats; the admin sees the animal in the detail and its line in the quote, and can reject the request.
+- **The quote must leave something to pay (#1068):** a total at or under the animal's deposit + credit is refused with `422 OCCASION_QUOTE_COVERED_BY_ANIMAL` (`details.prepaidHalalas`): the customer would have no payment to make, so the request could never move. The admin adds the occasion's other lines.
 - **The animal's deposit and credit count as already paid toward the occasion (A2):**
   - They are subtracted from the occasion's deposit first, then from the balance.
   - The occasion request shows `prepaidHalalas`, and the occasion's `depositDueHalalas` and `balanceDueHalalas` after the subtraction.
@@ -429,7 +436,7 @@ Effect:
 If the animal prepaid more than the occasion deposit (say 150,000 against 120,000):
 - deposit due is 0;
 - the extra 30,000 comes off the balance (balance due 250,000);
-- the request has no deposit step, so `allowedActions` offers the balance payment as the next step.
+- the request has no deposit step: its first and only payment is `pay_full`, of quoted − prepaid (250,000, the balance due), and `payments[]` is `[full]` alone (manager decision, P5A-5). A balance paid later or in cash would need the order made at acceptance; not in v1.1.
 
 Answers `200 ReservedAnimal`.
 
@@ -459,7 +466,7 @@ New upload purpose `visits.animal-photo`:
 - vendor audience only.
 
 Read rules:
-- The booking's vendor and the animal's customer read it through a presigned GET (15 minutes), made by the visits module after it checks the owner.
+- The booking's vendor and the animal's customer read it through a presigned GET (`STORAGE_DOWNLOAD_URL_EXPIRY_SECONDS`, 5 minutes by default), made by the visits module after it checks the owner.
 - An admin reads it from the admin screens (later; not in #167).
 
 ## 6. Settings
@@ -500,7 +507,9 @@ Notices: push + inbox through the outbox (`notifications.transactional`). They c
 | `ANIMAL_DEPOSIT_EXPIRED` | 409 | انتهت مهلة دفع العربون. | The deposit time has run out. |
 | `ANIMAL_DEPOSIT_TOO_HIGH` | 422 | العربون لازم يكون أقل من السعر المتفق عليه أو يساويه. | The deposit can't be more than the agreed price. |
 | `ANIMAL_TAG_TAKEN` | 409 | رقم الأذن مستخدم لحيوان ثاني. | This tag number is already used for another animal. |
-| `OCCASION_QUOTE_ANIMAL_MISSING` | 422 | العرض لازم يشمل الحيوان المرتبط بالطلب. | The quote must include the animal linked to the request. |
+| `ANIMAL_OCCASION_COOKED` | 409 | ما ينفع تربط الحيوان بطلب طبخ. | You can't link the animal to a cooked request. |
+| `OCCASION_QUOTE_ANIMAL_MISSING` | 422 | العرض لازم يشمل الحيوان المرتبط بالطلب. | The quote must include the animal linked to the request. No longer returned since P5U2-1 (the quote adds the animal itself); kept reserved. |
+| `OCCASION_QUOTE_COVERED_BY_ANIMAL` | 422 | مبلغ العرض ما يزيد عن المدفوع مسبقًا للحيوان، أضف باقي بنود المناسبة. | The quote doesn't exceed what the animal already paid. Add the occasion's other items. |
 | `ANIMAL_NOT_LINKABLE` | 422 | ما تقدر تربط هذا الحيوان بهذا الطلب. | This animal can't be linked to that request. |
 
 Reused: `NOT_FOUND` (another customer's or vendor's animal or booking, as visits.md), `FEATURE_DISABLED`, `VISIT_ACTION_NOT_ALLOWED` and `VISITS_NOT_ENABLED` (visits.md), `MEDIA_NOT_FOUND`, `DAY_FULL`, `DAY_NOT_AVAILABLE`, `ADDRESS_NOT_COVERED`, `OPTION_REQUIRED`, `OPTION_NOT_IN_PRODUCT`, `INCOMPATIBLE_CUTTING_PACKAGING`, `PAYMENT_METHOD_NOT_AVAILABLE`, `WALLET_INSUFFICIENT`, `IDEMPOTENCY_KEY_REUSED`, `ORDERING_PAUSED`, `VALIDATION_FAILED`.
@@ -557,11 +566,11 @@ Checked at 1.0 `67799505`, 1.1.0 `957c48f0` and 1.2.0 `6ba97aeb` (#1025; `bec736
   - `GET /v1/customer/orders/:id` of the schedule order carries `reservedAnimalId`, `depositHalalas`, `visitFeeCreditHalalas` and `source = animal` (B7);
   - double schedule with one key → one order; two keys → one `scheduled`, the second gets `ANIMAL_STATUS_CONFLICT`;
   - the schedule order expires unpaid → the animal is back to `deposit_paid` and can schedule again;
-  - remaining 0 → order `new` with `payment = null`;
+  - remaining 0 → order `confirmed` with `payment = null`, then prepared and handed over by the vendor;
   - deposit = agreed → credit 0, order total = packaging + delivery, no RangeError (A1);
   - a credit larger than agreed − deposit is capped (A1);
   - customer cancel after the deposit → no refund row; vendor cancel → a full refund to the original method; a late capture after cancel → an automatic refund;
-  - link-occasion: a non-platform vendor → 422; a `quoted` request → 422 `occasion_not_open`; occasions flag off → `FEATURE_DISABLED` and no `link_occasion` in `allowedActions`; a `needs_quote` request → `linked_occasion`; the admin quote without the animal line → `OCCASION_QUOTE_ANIMAL_MISSING`; the §4.4 example's deposit due 65,000 and balance due 280,000; the occasion cancelled before slaughter (paid or not) → the animal back to `deposit_paid` (C10);
+  - link-occasion: a non-platform vendor → 422; a `quoted` request → 422 `occasion_not_open`; occasions flag off → `FEATURE_DISABLED` and no `link_occasion` in `allowedActions`; a `needs_quote` request → `linked_occasion`; the admin quote adds the animal line at its agreed price, once (P5U2-1); the §4.4 example's deposit due 65,000 and balance due 280,000; the occasion cancelled before slaughter (paid or not) → the animal back to `deposit_paid` (C10);
   - the action answer equals the next GET.
 - Unit tests: the state machine (every row of §2.1), `priceOrder` with deposit and credit (0, 1 halala, deposit + credit = subtotal, over the subtotal → RangeError), and the expiry job twice → one cancel.
 
@@ -577,13 +586,13 @@ Checked at 1.0 `67799505`, 1.1.0 `957c48f0` and 1.2.0 `6ba97aeb` (#1025; `bec736
 
 Approved by the manager on 2026-12-28 unless marked *for review*.
 
-1. **Carcass products** are the vendor's `ready_meat` products that have at least one size (the catalog has no carcass type).
+1. **Carcass products** are the vendor's published, switched-on `ready_meat` products, in a category marked `isWholeAnimal`, with at least one switched-on size (the catalog has no carcass type; manager decision 2026-12-29, #1068 P5U-3). The admin marks the category; on production that is a release step.
 2. **A size's name** is its tag, otherwise its weight: «38.5 كجم» / "38.5 kg" (sizes have no name).
 3. **Order `source`**: an occasion's order with a linked animal is `occasion`; `linkedAnimal` on the occasion carries the animal.
 4. **Vendors get no animal notices** yet (no vendor inbox or push); the dashboard sees changes live.
 5. **The provider has no cancel call**: a replaced or abandoned card attempt is cancelled on our side, and a capture that lands later is refunded in full (`late_capture`).
 6. **Options** *(for review)*: the catalog has no default cut or packaging, so the first of each is `isDefault`. A product the public can no longer see answers `PRODUCT_UNAVAILABLE`, as the cart does. Packaging names (AR/EN) are the API's: صحون، أكياس، تفريغ هواء، بدون تغليف / Trays, Bags, Vacuum, No packaging.
-7. **A total of 0** on schedule *(for review)*: nothing is paid or checked; the order is `new` and the chosen method is only kept.
+7. **A total of 0** on schedule: nothing is paid or checked and the chosen method is only kept; the system confirms the order at once, as a wallet-paid one, so the vendor prepares it (#1068).
 8. **The animal line in an occasion quote** *(for review)*: the admin quote has one carcass unit price, so "at the agreed price" means that price equals `agreedPriceHalalas`.
 9. **Slaughtered** *(for review)*: the animal is `slaughtered` when its order reaches `preparing` (a carcass order enters `preparing` only with a slaughter time), or is delivered or collected. A cancelled occasion order counts as before slaughter.
 10. **Field limits**: `notes` 1–500 characters, `exclusionItemIds` at most 20, `product.imageUrl` nullable; the vendor sees the customer's phone in full; `pickupPoint` is `PickupPointResponseDto`.

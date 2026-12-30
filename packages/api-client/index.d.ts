@@ -2202,7 +2202,7 @@ export interface paths {
         head?: never;
         /**
          * Rename an entry, switch it on or off, or reorder a category
-         * @description Admin dashboard, catalog settings. Changes only the fields sent: the name (both languages together), `isActive`, and for a category `sortOrder` (the public order, lower first; on another list VALIDATION_FAILED `isOrderedList`) and `imageMediaId` (a confirmed `catalog.category-image` upload of the signed-in admin, MEDIA_NOT_FOUND or MEDIA_NOT_READY otherwise; null removes the image; on another list VALIDATION_FAILED `isCategoryList`). Applies at once. Entries are never deleted: switch one off instead. An inactive entry can no longer be chosen for a product (VALIDATION_FAILED on the product form); products already using it keep it. An inactive category also hides all its products from the public catalog at once, until it is switched on again. NOT_FOUND for an id that is not an entry of this list.
+         * @description Admin dashboard, catalog settings. Changes only the fields sent: the name (both languages together), `isActive`, and for a category `sortOrder` (the public order, lower first; on another list VALIDATION_FAILED `isOrderedList`) and `imageMediaId` (a confirmed `catalog.category-image` upload of the signed-in admin, MEDIA_NOT_FOUND or MEDIA_NOT_READY otherwise; null removes the image; on another list VALIDATION_FAILED `isCategoryList`) and `isWholeAnimal` (only its products can be registered as reserved animals; on another list VALIDATION_FAILED `isCategoryList`). Applies at once. Entries are never deleted: switch one off instead. An inactive entry can no longer be chosen for a product (VALIDATION_FAILED on the product form); products already using it keep it. An inactive category also hides all its products from the public catalog at once, until it is switched on again. NOT_FOUND for an id that is not an entry of this list.
          */
         patch: operations["adminUpdateCatalogListEntry"];
         trace?: never;
@@ -5014,7 +5014,7 @@ export interface paths {
         put?: never;
         /**
          * Quote an occasion request
-         * @description Admin dashboard, «تسعير الطلب»: the price per carcass replaces every line’s unit price; total = carcass price × carcasses + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). OCCASION_QUOTE_ANIMAL_MISSING when a linked animal (`linkedAnimal`) is not one line of its product and size, quantity 1, at its agreed price. The customer is notified; audited.
+         * @description Admin dashboard, «تسعير الطلب»: the price per carcass replaces the unit price of every line the customer chose; a linked animal (`linkedAnimal`) is added as a line of its own at its agreed price (`lines[].reservedAnimalId`), never priced by the admin; total = carcass price × the customer’s carcasses + the animal’s agreed price + cook extras + services + delivery. Only from `needs_quote` or `expired` (QUOTE_NOT_ALLOWED otherwise). OCCASION_COOKING_MIXED (`details.lineIndex`) for a request mixing cooked and raw lines (made before that rule). OCCASION_QUOTE_COVERED_BY_ANIMAL (`details.prepaidHalalas`) when the total is not above the animal’s deposit and credit (nothing would be left to pay). The customer is notified; audited.
          */
         post: operations["adminQuoteOccasion"];
         delete?: never;
@@ -7534,7 +7534,7 @@ export interface paths {
         put?: never;
         /**
          * Link my animal to an occasion request
-         * @description Customer app, only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT) and the `occasions` flag is on (else FEATURE_DISABLED, `details.feature: "occasions"`): the animal becomes `linked_occasion`, and its deposit and credit count as paid toward the request. ANIMAL_NOT_LINKABLE (`details.reason`: `vendor_not_platform`, `occasion_not_open`, `occasion_has_animal`). NOT_FOUND for an unknown request or another customer’s.
+         * @description Customer app, only while `deposit_paid` (else ANIMAL_STATUS_CONFLICT) and the `occasions` flag is on (else FEATURE_DISABLED, `details.feature: "occasions"`): the animal becomes `linked_occasion`, and its deposit and credit count as paid toward the request. ANIMAL_NOT_LINKABLE (`details.reason`: `vendor_not_platform`, `occasion_not_open`, `occasion_has_animal`); ANIMAL_OCCASION_COOKED (409) for a request with a cooked line (filter on the list’s `hasCooking`). NOT_FOUND for an unknown request or another customer’s.
          */
         post: operations["customerLinkAnimalOccasion"];
         delete?: never;
@@ -8160,7 +8160,7 @@ export interface components {
          * @description Stable error code. Clients branch on it; it is never renamed or reused.
          * @enum {string}
          */
-        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "OCCASION_BALANCE_UNPAID" | "OCCASION_COOKING_MIXED" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "COOKING_JOB_TRANSITION_NOT_ALLOWED" | "KITCHEN_FULL" | "KITCHEN_PAUSED" | "KITCHEN_ZONE_NOT_SERVED" | "KITCHEN_DISH_NOT_COOKED" | "ORDER_READY_BY_KITCHEN" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED" | "FEED_BANNED" | "REPORT_OWN_CONTENT" | "REPORT_ACTION_NOT_ALLOWED" | "SELLER_APPLICATION_NOT_PENDING" | "LISTING_ACTION_NOT_ALLOWED" | "FEED_BAN_UNCHANGED" | "FEED_SELLER_REQUIRED" | "FEED_ALREADY_SELLER" | "FEED_TYPE_HIDDEN" | "FEED_TYPE_CODE_TAKEN" | "FEED_LISTING_NOT_FOUND" | "FEED_LISTING_ACTION_NOT_ALLOWED" | "FEED_LISTING_NOT_AVAILABLE" | "FEED_LISTING_LIMIT" | "FEED_BUY_REQUEST_NOT_FOUND" | "FEED_BUY_REQUEST_ACTION_NOT_ALLOWED" | "FEED_BUY_REQUEST_CLOSED" | "FEED_BUY_REQUEST_LIMIT" | "USER_BLOCKED" | "CONVERSATION_SELF" | "CONVERSATION_READ_ONLY" | "SLOT_FULL" | "VISIT_SLOT_NOT_AVAILABLE" | "VISIT_VISITORS_LIMIT" | "VISIT_ALREADY_BOOKED" | "VISIT_ACTION_NOT_ALLOWED" | "VISITS_NOT_ENABLED" | "ANIMAL_STATUS_CONFLICT" | "ANIMAL_DEPOSIT_TOO_HIGH" | "ANIMAL_DEPOSIT_EXPIRED" | "ANIMAL_TAG_TAKEN" | "ANIMAL_NOT_LINKABLE" | "OCCASION_QUOTE_ANIMAL_MISSING";
+        ErrorCode: "SLAUGHTER_TIME_REQUIRED" | "SLAUGHTER_TIME_INVALID" | "VALIDATION_FAILED" | "BAD_REQUEST" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "UNAUTHORIZED" | "FORBIDDEN" | "PERMISSION_DENIED" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "RATE_LIMITED" | "TRANSACTION_CONFLICT" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "MEDIA_CONTENT_TYPE_NOT_ALLOWED" | "MEDIA_NOT_FOUND" | "MEDIA_UPLOAD_EXPIRED" | "MEDIA_UPLOAD_REJECTED" | "MEDIA_NOT_READY" | "OTP_INVALID" | "OTP_EXPIRED" | "REFRESH_TOKEN_INVALID" | "ACCESS_TOKEN_EXPIRED" | "ACCOUNT_DISABLED" | "VENDOR_APPLICATION_ALREADY_PENDING" | "VENDOR_APPLICATION_NOT_PENDING" | "VENDOR_SUSPENDED" | "VENDOR_ACCESS_ALREADY_HELD" | "VENDOR_CR_EXISTS" | "PRODUCT_NOT_EDITABLE" | "PRODUCT_NOT_SUBMITTABLE" | "PRODUCT_CHANGE_REQUEST_SUPERSEDED" | "ADDRESS_LIMIT_REACHED" | "ADDRESS_IN_USE" | "ACCOUNT_HAS_STAFF_ACCESS" | "ACCOUNT_HAS_ACTIVE_ORDERS" | "RECENT_SIGN_IN_REQUIRED" | "INVALID_POLYGON" | "NOT_IMPLEMENTED" | "CART_EMPTY" | "CART_VENDOR_MISMATCH" | "PRODUCT_UNAVAILABLE" | "SIZE_UNAVAILABLE" | "OPTION_NOT_IN_PRODUCT" | "INCOMPATIBLE_CUTTING_PACKAGING" | "OPTION_REQUIRED" | "PRICE_CHANGED" | "ITEM_UNAVAILABLE" | "MIN_ORDER_NOT_MET" | "COUPON_NOT_FOUND" | "COUPON_EXPIRED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_LIMIT_REACHED" | "COUPON_CODE_TAKEN" | "FULFILMENT_REQUIRED" | "FULFILMENT_NOT_SUPPORTED" | "ADDRESS_NOT_COVERED" | "DAY_FULL" | "DAY_NOT_AVAILABLE" | "ORDERING_PAUSED" | "PROFILE_INCOMPLETE" | "WALLET_INSUFFICIENT" | "PAYMENT_METHOD_NOT_AVAILABLE" | "ORDER_NOT_PAYABLE" | "PAYMENT_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_TRANSITION_NOT_ALLOWED" | "ORDER_SHIPMENT_REQUIRED" | "STORY_ORDER_NOT_DELIVERED" | "STORY_ALREADY_EXISTS" | "STORY_ALREADY_REVIEWED" | "STORY_NOT_PUBLISHED" | "STORY_MEDIA_IN_USE" | "FEATURE_DISABLED" | "CHARITY_SHARES_UNAVAILABLE" | "CHARITY_SACRIFICE_NOT_FULL" | "CHARITY_SACRIFICE_ALREADY_EXECUTED" | "POINTS_INSUFFICIENT" | "CANCEL_NOT_ALLOWED" | "COMPLAINT_WINDOW_CLOSED" | "COMPLAINT_NOT_OPEN" | "COMPLAINT_ALREADY_OPEN" | "COMPLAINT_ASSIGNEE_NOT_ALLOWED" | "REFUND_EXCEEDS_PAID" | "PAYMENT_NOT_REFUNDABLE" | "REFUND_NOT_REDIRECTABLE" | "ORDER_NOT_RETURNED" | "STAFF_ALREADY_EXISTS" | "STAFF_PHONE_IS_CUSTOMER" | "ACCOUNT_IS_STAFF" | "STAFF_SELF_CHANGE" | "STAFF_SELF_ROLE_CHANGE" | "ROLE_LOCKED" | "ROLE_SELF_CHANGE" | "PERMISSION_NOT_HELD" | "TARGET_ABOVE_YOU" | "CAMPAIGN_NOT_CANCELLABLE" | "CAMPAIGN_CANCELLED" | "CAMPAIGN_ALREADY_SENT" | "CAMPAIGN_NOT_EDITABLE" | "POINTS_REDEMPTION_OUT_OF_RANGE" | "RATING_ORDER_NOT_RECEIVED" | "RATING_ALREADY_EXISTS" | "PAYOUT_NOT_PAYABLE" | "ORDER_NOT_RESCHEDULABLE" | "RESCHEDULE_SAME_DAY" | "KITCHEN_NAME_TAKEN" | "DISH_NAME_TAKEN" | "KITCHEN_ACCESS_ALREADY_HELD" | "COOKING_CART_ISOLATED" | "COOKING_PLATFORM_ONLY" | "OCCASION_ACTION_NOT_ALLOWED" | "OCCASION_QUOTE_EXPIRED" | "QUOTE_NOT_ALLOWED" | "OCCASION_PRODUCT_NOT_OFFERED" | "COOK_OPTION_INVALID" | "OCCASION_BALANCE_UNPAID" | "OCCASION_COOKING_MIXED" | "ADHA_SLOT_HAS_BOOKINGS" | "ADHA_CAPACITY_BELOW_BOOKED" | "ADHA_SEASON_EMPTIED" | "ADHA_SEASON_NO_DAYS" | "ADHA_SEASON_ENDED" | "COOKING_JOB_TRANSITION_NOT_ALLOWED" | "KITCHEN_FULL" | "KITCHEN_PAUSED" | "KITCHEN_ZONE_NOT_SERVED" | "KITCHEN_DISH_NOT_COOKED" | "ORDER_READY_BY_KITCHEN" | "ADHA_CANCEL_WINDOW_CLOSED" | "ADHA_CART_ISOLATED" | "ADHA_SLOT_REQUIRED" | "ADHA_CUT_NOT_ALLOWED" | "ADHA_COOKING_NOT_ALLOWED" | "FEED_BANNED" | "REPORT_OWN_CONTENT" | "REPORT_ACTION_NOT_ALLOWED" | "SELLER_APPLICATION_NOT_PENDING" | "LISTING_ACTION_NOT_ALLOWED" | "FEED_BAN_UNCHANGED" | "FEED_SELLER_REQUIRED" | "FEED_ALREADY_SELLER" | "FEED_TYPE_HIDDEN" | "FEED_TYPE_CODE_TAKEN" | "FEED_LISTING_NOT_FOUND" | "FEED_LISTING_ACTION_NOT_ALLOWED" | "FEED_LISTING_NOT_AVAILABLE" | "FEED_LISTING_LIMIT" | "FEED_BUY_REQUEST_NOT_FOUND" | "FEED_BUY_REQUEST_ACTION_NOT_ALLOWED" | "FEED_BUY_REQUEST_CLOSED" | "FEED_BUY_REQUEST_LIMIT" | "USER_BLOCKED" | "CONVERSATION_SELF" | "CONVERSATION_READ_ONLY" | "SLOT_FULL" | "VISIT_SLOT_NOT_AVAILABLE" | "VISIT_VISITORS_LIMIT" | "VISIT_ALREADY_BOOKED" | "VISIT_ACTION_NOT_ALLOWED" | "VISITS_NOT_ENABLED" | "ANIMAL_STATUS_CONFLICT" | "ANIMAL_DEPOSIT_TOO_HIGH" | "ANIMAL_DEPOSIT_EXPIRED" | "ANIMAL_TAG_TAKEN" | "ANIMAL_NOT_LINKABLE" | "ANIMAL_OCCASION_COOKED" | "OCCASION_QUOTE_ANIMAL_MISSING" | "OCCASION_QUOTE_COVERED_BY_ANIMAL";
         ErrorResponseDto: {
             /**
              * @description Stable error code. Clients branch on it; it is never renamed or reused.
@@ -12650,6 +12650,11 @@ export interface components {
              */
             imageUrl: string | null;
             /**
+             * @description A category whose products are whole animals (the products a vendor can register as a reserved animal); false for the other lists. Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example false
+             */
+            isWholeAnimal?: boolean;
+            /**
              * Format: date-time
              * @description When the entry was added, UTC ISO 8601.
              * @example 2026-11-15T10:00:00.000Z
@@ -12684,6 +12689,11 @@ export interface components {
              * @example 7f3a2c1e-0b9d-4e5f-8a6b-1c2d3e4f5a6b
              */
             imageMediaId?: string | null;
+            /**
+             * @description Categories only: `true` marks its products as whole animals, the only ones a vendor can register as a reserved animal (farm visits); `false` unmarks it (animals already registered keep their product). Left out: unchanged. Another list refuses it (VALIDATION_FAILED `isCategoryList`).
+             * @example true
+             */
+            isWholeAnimal?: boolean;
         };
         CreateCuttingPackagingIncompatibilityDto: {
             /**
@@ -16753,6 +16763,12 @@ export interface components {
              * @example 300000
              */
             totalHalalas: number;
+            /**
+             * Format: uuid
+             * @description The linked reserved animal this line sells (`linkedAnimal.id`): added by the admin quote at the animal’s agreed price, not priced by the carcass price (animals.md §4.4). Null on the lines the customer chose. Always sent by the API; optional in the schema only so clients built before it still parse.
+             * @example null
+             */
+            reservedAnimalId?: string | null;
         };
         /**
          * @description `line` (one per line), `cook` (one per line with a dish), `services`, `delivery`, `vat` (informational: included, never added).
@@ -17446,6 +17462,11 @@ export interface components {
              * @example 2027-01-04T09:00:00.000Z
              */
             createdAt: string;
+            /**
+             * @description Whether any line is cooked (has a cook dish). A cooked request takes no animal: leave it out of the «link animal» sheet (link-occasion answers 409 ANIMAL_OCCASION_COOKED). Always sent by the API; optional in the schema only so clients built before it still parse.
+             * @example false
+             */
+            hasCooking?: boolean;
         };
         OccasionPageResponseDto: {
             /** @description The requests on this page. */
@@ -25081,7 +25102,7 @@ export interface components {
              */
             feeCreditAvailable: boolean;
             /**
-             * @description What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; else 0.
+             * @description What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; 0 once an animal took it (even one cancelled since), and otherwise.
              * @example 0
              */
             feeCreditHalalas: number;
@@ -25302,7 +25323,7 @@ export interface components {
              */
             feeCreditAvailable: boolean;
             /**
-             * @description What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; else 0.
+             * @description What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; 0 once an animal took it (even one cancelled since), and otherwise.
              * @example 0
              */
             feeCreditHalalas: number;
@@ -25471,7 +25492,7 @@ export interface components {
              */
             feeCreditAvailable: boolean;
             /**
-             * @description What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; else 0.
+             * @description What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; 0 once an animal took it (even one cancelled since), and otherwise.
              * @example 0
              */
             feeCreditHalalas: number;
@@ -49911,7 +49932,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: OCCASION_QUOTE_ANIMAL_MISSING. */
+            /** @description Error. code: OCCASION_QUOTE_COVERED_BY_ANIMAL. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -62708,7 +62729,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
             };
-            /** @description Error. code: ANIMAL_STATUS_CONFLICT, TRANSACTION_CONFLICT. */
+            /** @description Error. code: ANIMAL_STATUS_CONFLICT, ANIMAL_OCCASION_COOKED, TRANSACTION_CONFLICT. */
             409: {
                 headers: {
                     [name: string]: unknown;

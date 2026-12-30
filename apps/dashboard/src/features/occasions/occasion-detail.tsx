@@ -23,7 +23,7 @@ import { halalasOf, sar, sarInput } from '@/lib/money';
 import { ApiError, failedState, panelFetch, PERMISSION_DENIED } from '@/lib/panel-fetch';
 import { cn } from '@/lib/utils';
 import { STATUS_BADGE } from './occasions-list';
-import { type AdminOccasion, FEATURE_DISABLED, QUOTE, REASON } from './types';
+import { type AdminOccasion, coveredByAnimal, FEATURE_DISABLED, QUOTE, REASON } from './types';
 
 const box = 'flex w-full flex-col gap-s12 border-b border-line pb-s20 tabular-nums';
 type Draft = { unit: string; services: string; delivery: string; note: string };
@@ -97,6 +97,10 @@ export function OccasionDetail({ id }: { id: string }) {
       toast('error', t('detail.notAllowed'));
       setRejecting(false);
       void load();
+    } else if (e instanceof ApiError && coveredByAnimal(e) !== undefined) {
+      // #1068: the linked animal's deposit and credit already cover the total; the details say how much.
+      const prepaid = coveredByAnimal(e);
+      toast('error', t('detail.errors.coveredByAnimal', { amount: prepaid == null ? '—' : sar(prepaid, locale) }));
     } else if (e instanceof ApiError && (e.code === PERMISSION_DENIED || e.code === FEATURE_DISABLED)) {
       // The area or the flag was taken away mid-session: the page shows why, with nothing left open over it.
       setRejecting(false);
@@ -222,7 +226,11 @@ export function OccasionDetail({ id }: { id: string }) {
               {o.lines.map((l) => (
                 <li key={l.id ?? l.productId} className="flex items-start justify-between gap-s12">
                   <div className="flex min-w-0 flex-col gap-[2px]">
-                    <span className="text-label-m text-ink">{nameOf(l.name, locale)}</span>
+                    <span className="flex flex-wrap items-center gap-s8 text-label-m text-ink">
+                      {nameOf(l.name, locale)}
+                      {/* The quote adds the linked animal as its own line at its agreed price (animals.md §4.4): not priced here. */}
+                      {l.reservedAnimalId && <Badge type="brand">{t('detail.animal.title')}</Badge>}
+                    </span>
                     <span className="text-caption text-ink-2">
                       {[l.size.tag && nameOf(l.size.tag, locale), t('detail.lineKg', { kg: Math.round(l.size.approxWeightGrams / 1000) }), l.cutting && nameOf(l.cutting.name, locale), l.packaging && tp(l.packaging)].filter(Boolean).join(' · ')}
                     </span>
@@ -237,10 +245,26 @@ export function OccasionDetail({ id }: { id: string }) {
               ))}
             </ul>
           </section>
+          {o.linkedAnimal && (
+            // The animal reserved at a farm visit (animals.md §4.4): what it already paid comes off the quote.
+            <section aria-labelledby="occ-animal" className={box}>
+              <h2 id="occ-animal" className="text-h3 text-ink">{t('detail.animal.title')}</h2>
+              <dl className="flex flex-col gap-s12">
+                <Kv k={t('detail.animal.number')} v={<bdi dir="ltr">{o.linkedAnimal.number}</bdi>} />
+                <Kv k={t('detail.animal.tag')} v={<bdi dir="ltr">{o.linkedAnimal.tagNumber}</bdi>} />
+                <Kv k={t('detail.animal.product')} v={[o.linkedAnimal.product, o.linkedAnimal.size].map((x) => (locale === 'en' ? x.nameEn : x.nameAr)).join(' · ')} />
+                <Kv k={t('detail.animal.price')} v={sar(o.linkedAnimal.agreedPriceHalalas, locale)} />
+                <Kv k={t('detail.animal.deposit')} v={sar(o.linkedAnimal.depositHalalas, locale)} />
+                {o.linkedAnimal.visitFeeCreditHalalas > 0 && <Kv k={t('detail.animal.credit')} v={sar(o.linkedAnimal.visitFeeCreditHalalas, locale)} />}
+                <Kv strong k={t('detail.animal.prepaid')} v={sar(o.linkedAnimal.prepaidHalalas, locale)} />
+              </dl>
+            </section>
+          )}
           {can('quote') ? (
             <section aria-labelledby="occ-pricing" className={box}>
               <h2 id="occ-pricing" className="text-h3 text-ink">{t('detail.pricing')}</h2>
               <p className="text-body-m text-ink-2">{t('detail.pricesHint')}</p>
+              {o.linkedAnimal && <Notice tone="info" role="status" text={t('detail.animal.autoLine')} />}
               <div className="grid grid-cols-2 gap-x-s24 gap-y-s16 max-md:grid-cols-1">
                 {field('unit', t('detail.carcassUnit'))}
                 <div className="flex flex-col gap-s8">

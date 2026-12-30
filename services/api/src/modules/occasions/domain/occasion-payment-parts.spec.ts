@@ -220,6 +220,39 @@ describe('occasionPaymentParts', () => {
     ]);
   });
 
+  it('shows only [full] for the rest when a linked animal prepaid the whole deposit (P5A-5)', async () => {
+    const prepaid = Money.of(150_000);
+    const quoted = await seed();
+    expect(
+      rows(occasionPaymentParts(quoted, null, NOW, WINDOW, prepaid)),
+    ).toEqual([['full', 'locked', 152_500, 0]]);
+    const accepted = await seed({ status: 'accepted' });
+    expect(
+      rows(occasionPaymentParts(accepted, null, NOW, WINDOW, prepaid)),
+    ).toEqual([['full', 'due', 152_500, 0]]);
+    const paid = await seed({ status: 'scheduled', orderId: 'order-1' });
+    expect(
+      rows(
+        occasionPaymentParts(
+          paid,
+          order({
+            payments: [pay({ part: 'full', amount: Money.of(152_500) })],
+          }),
+          NOW,
+          WINDOW,
+          prepaid,
+        ),
+      ),
+    ).toEqual([['full', 'paid', 152_500, 0]]);
+    // Under the deposit: the deposit step stays, less what was prepaid.
+    expect(
+      rows(occasionPaymentParts(accepted, null, NOW, WINDOW, Money.of(50_000))),
+    ).toEqual([
+      ['deposit', 'due', 40_750, 0],
+      ['balance', 'locked', 211_750, 0],
+    ]);
+  });
+
   it('shows one full part once paid in full', async () => {
     const full = await seed({ status: 'scheduled', orderId: 'order-1' });
     expect(

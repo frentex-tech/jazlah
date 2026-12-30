@@ -28,6 +28,7 @@ import 'package:jazlah/features/checkout/presentation/checkout_widgets.dart';
 import 'package:jazlah/features/checkout/presentation/review_screen.dart' show OrderPlacedArgs;
 import 'package:jazlah/features/notifications/presentation/push_routing.dart';
 import 'package:jazlah/features/occasions/data/occasions_repository.dart';
+import 'package:jazlah/features/occasions/domain/occasion.dart' hide Json;
 import 'package:jazlah/features/occasions/presentation/occasions_providers.dart';
 import 'package:jazlah/features/payment/data/payment_gateway.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
@@ -50,7 +51,7 @@ const home = Address(
 /// The Figma day: Tuesday 17 November 2026, so the strip starts on Wednesday 18.
 DateTime figmaNow() => DateTime.utc(2026, 11, 17, 9);
 
-/// The mock, recording what the screens sent; [refuse] fails the next scheduling once.
+/// The mock, recording what the screens sent; [refuse] fails the next scheduling or linking once.
 class FakeAnimals extends MockAnimalsRepository {
   FakeAnimals({super.redirect, this.hangs = false}) : super(now: figmaNow, delay: Duration.zero);
 
@@ -114,6 +115,10 @@ class FakeAnimals extends MockAnimalsRepository {
   @override
   Future<Animal> linkOccasion(String id, String occasionRequestId) {
     linked = occasionRequestId;
+    if (refuse case final e?) {
+      refuse = null;
+      throw e;
+    }
     return super.linkOccasion(id, occasionRequestId);
   }
 }
@@ -507,6 +512,50 @@ void main() {
       await tapText(t, 'اربطه بطلب مناسبة');
       expect(find.byType(JRadio), findsNothing);
       expect(find.text('اطلب مناسبة'), findsOneWidget);
+    });
+
+    testWidgets('a cooked request is not offered', (t) async {
+      final occasions = await waitingOccasion();
+      final day = (await occasions.availability(fulfilment: OccasionFulfilment.pickup)).earliestDate!;
+      final cooked = await occasions.submit(
+        OccasionRequestInput(
+          typeId: MockOccasionsRepository.aqiqahId,
+          hostName: 'أبو خالد',
+          guestCount: 60,
+          eventDate: day,
+          window: (start: '12:00', end: '14:00'),
+          fulfilment: OccasionFulfilment.delivery,
+          addressId: 'a1',
+          lines: const [
+            OccasionLineInput(
+              productId: MockOccasionsRepository.goatId,
+              sizeId: '3d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f60',
+              quantity: 1,
+              cookDishId: 'dish-mandi',
+            ),
+          ],
+          notes: 'x', // waits for a price
+        ),
+      );
+      expect(cooked.status, OccasionStatus.needsQuote);
+      final repo = FakeAnimals();
+      await pumpAnimals(t, detail, repo, occasions: occasions);
+      await tapText(t, 'اربطه بطلب مناسبة');
+      await t.tap(find.byType(JRadio)); // one row: the raw request
+      await t.pumpAndSettle();
+      await tapText(t, 'ربط الحيوان');
+      expect(repo.linked, 'oc-1042');
+    });
+
+    testWidgets('linking refused, the request is cooked: says why', (t) async {
+      final repo = FakeAnimals()..refuse = const ApiError(code: 'ANIMAL_OCCASION_COOKED');
+      await pumpAnimals(t, detail, repo, occasions: await waitingOccasion());
+      await tapText(t, 'اربطه بطلب مناسبة');
+      await t.tap(find.byType(JRadio));
+      await t.pumpAndSettle();
+      await tapText(t, 'ربط الحيوان');
+      expect(find.text('ما ينفع تربط الحيوان بطلب طبخ.'), findsOneWidget);
+      await toastsOut(t);
     });
 
     testWidgets('a quoted request cannot be linked: make a new one', (t) async {

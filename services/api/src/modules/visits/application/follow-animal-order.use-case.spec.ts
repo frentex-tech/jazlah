@@ -10,10 +10,11 @@ import {
 
 function setup(slaughteredAt: Date | null = null) {
   const kit = reservedAnimalsKit();
+  const order: Partial<Order> = { slaughteredAt };
   const follow = new FollowAnimalOrderUseCase(
     kit.animals,
     // a unit test's partial double: the use case reads `slaughteredAt`
-    { execute: () => Promise.resolve({ slaughteredAt } as Order) },
+    { execute: () => Promise.resolve(order as Order) },
     kit.transactions,
     kit.clock,
     kit.earnings,
@@ -30,7 +31,24 @@ function setup(slaughteredAt: Date | null = null) {
         KIT.now,
       ),
     );
-  return { kit, follow, seedScheduled };
+  /** An animal linked to occasion request-1, whose order is order-1 (`reservedAnimalId`). */
+  const seedLinked = async () => {
+    const animal = await seedAnimal(kit.animals, (a) => ({
+      ...ReservedAnimalStateMachine.depositCaptured(
+        { ...a, visitFeeCredit: Money.of(3_000) },
+        'mada',
+        KIT.now,
+      ),
+      status: 'linked_occasion',
+      occasionRequestId: 'request-1',
+    }));
+    Object.assign(order, {
+      occasionRequestId: 'request-1',
+      reservedAnimalId: animal.id,
+    });
+    return animal;
+  };
+  return { kit, follow, seedScheduled, seedLinked, order };
 }
 
 describe('FollowAnimalOrderUseCase', () => {
@@ -95,5 +113,46 @@ describe('FollowAnimalOrderUseCase', () => {
       await follow.execute({ orderId: 'order-1', to });
       expect(kit.earnings.entries).toEqual([]);
     }
+  });
+
+  it('marks an occasion-linked animal slaughtered when the occasion order is slaughtered or delivered (P5A2-1)', async () => {
+    for (const to of ['preparing', 'delivered'] as const) {
+      const { kit, follow, seedLinked } = setup();
+      const animal = await seedLinked();
+      await follow.execute({ orderId: 'order-1', to });
+      expect(await kit.animals.findById(animal.id)).toMatchObject({
+        status: 'slaughtered',
+        occasionRequestId: 'request-1',
+      });
+      expect(kit.earnings.entries).toEqual([]);
+    }
+  });
+
+  it("keeps a linked animal slaughtered and the vendor's credit and deposit when the occasion order is cancelled after slaughter, once (P5A2-1, H1)", async () => {
+    const { kit, follow, seedLinked } = setup(KIT.now);
+    const animal = await seedLinked();
+    await follow.execute({ orderId: 'order-1', to: 'cancelled' });
+    await follow.execute({ orderId: 'order-1', to: 'cancelled' });
+    expect((await kit.animals.findById(animal.id))?.status).toBe('slaughtered');
+    expect(
+      kit.earnings.entries.map((e) => [e.referenceType, e.grossHalalas]),
+    ).toEqual([
+      ['visit-fee-credit', 3_000],
+      ['animal-deposit', 50_000],
+    ]);
+  });
+
+  it('leaves a linked animal to the occasion when its order is cancelled before slaughter, and ignores one linked to another request', async () => {
+    const { kit, follow, seedLinked, order } = setup();
+    const animal = await seedLinked();
+    await follow.execute({ orderId: 'order-1', to: 'cancelled' });
+    expect((await kit.animals.findById(animal.id))?.status).toBe(
+      'linked_occasion',
+    );
+    Object.assign(order, { occasionRequestId: 'request-2' });
+    await follow.execute({ orderId: 'order-1', to: 'delivered' });
+    expect((await kit.animals.findById(animal.id))?.status).toBe(
+      'linked_occasion',
+    );
   });
 });

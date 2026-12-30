@@ -48,6 +48,21 @@ export class InMemoryReservedAnimals implements ReservedAnimalRepository {
     );
   }
 
+  bookingsWithTakenCredit(
+    bookingIds: readonly string[],
+  ): Promise<ReadonlySet<string>> {
+    return Promise.resolve(
+      new Set(
+        this.animals.flatMap((a) =>
+          a.creditedBookingId !== null &&
+          bookingIds.includes(a.creditedBookingId)
+            ? [a.creditedBookingId]
+            : [],
+        ),
+      ),
+    );
+  }
+
   listForBooking(bookingId: string): Promise<ReservedAnimal[]> {
     return Promise.resolve(
       this.animals

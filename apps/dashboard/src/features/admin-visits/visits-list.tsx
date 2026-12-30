@@ -119,8 +119,9 @@ export function VisitsList() {
         header: t('cols.customer'),
         meta: { width: 150, skeleton: 100 },
         cell: ({ row: { original: v } }) => (
-          <span className="flex flex-col">
-            {v.customer.name ?? '—'}
+          // P5U2-4: one line for the name, so name + phone stay inside the fixed row; the full name is the tooltip.
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate" title={v.customer.name ?? undefined}>{v.customer.name ?? '—'}</span>
             <bdi dir="ltr" className="text-caption text-ink-2">{v.customer.phone}</bdi>
           </span>
         ),
