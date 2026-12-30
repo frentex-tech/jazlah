@@ -25,7 +25,7 @@ import type { ReservedAnimalView } from './reserved-animal-view.type';
  * request; the request locked first (`LockOccasionRequestForLinkUseCase`), then the
  * animal; ANIMAL_STATUS_CONFLICT unless `deposit_paid`; ANIMAL_NOT_LINKABLE with
  * `details.reason`: `vendor_not_platform` (D7), `occasion_not_open` (not `needs_quote`,
- * A2), `occasion_has_animal`. The animal becomes `linked_occasion`; its deposit and credit
+ * A2), `occasion_has_animal`; ANIMAL_OCCASION_COOKED (409) for a request with a cooked line. The animal becomes `linked_occasion`; its deposit and credit
  * then count as paid toward the request (the occasions module reads them).
  */
 @Injectable()
@@ -74,6 +74,8 @@ export class LinkAnimalOccasionUseCase {
       );
       const reason =
         vendor?.isPlatform === true ? refusal : 'vendor_not_platform';
+      if (reason === 'occasion_cooked')
+        throw new AppError(ErrorCode.ANIMAL_OCCASION_COOKED);
       if (reason !== null)
         throw new AppError(ErrorCode.ANIMAL_NOT_LINKABLE, {
           details: { reason },

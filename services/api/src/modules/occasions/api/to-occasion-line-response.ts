@@ -27,5 +27,6 @@ export function toOccasionLineResponse(
     unitPriceHalalas: line.unit.halalas,
     cookExtraHalalas: price.cook.halalas,
     totalHalalas: price.line.add(price.cook).halalas,
+    reservedAnimalId: line.names.reservedAnimalId ?? null,
   };
 }

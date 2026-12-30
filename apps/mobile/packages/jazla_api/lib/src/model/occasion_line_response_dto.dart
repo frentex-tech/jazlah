@@ -49,6 +49,8 @@ class OccasionLineResponseDto {
     required  this.cookExtraHalalas,
 
     required  this.totalHalalas,
+
+     this.reservedAnimalId,
   });
 
       /// The line (UUID); null in an estimate, where nothing is stored.
@@ -234,6 +236,19 @@ class OccasionLineResponseDto {
 
 
 
+      /// The linked reserved animal this line sells (`linkedAnimal.id`): added by the admin quote at the animal’s agreed price, not priced by the carcass price (animals.md §4.4). Null on the lines the customer chose. Always sent by the API; optional in the schema only so clients built before it still parse.
+  @JsonKey(
+    
+    name: r'reservedAnimalId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? reservedAnimalId;
+
+
+
 
 
     @override
@@ -251,7 +266,8 @@ class OccasionLineResponseDto {
       other.estimateUnitPriceHalalas == estimateUnitPriceHalalas &&
       other.unitPriceHalalas == unitPriceHalalas &&
       other.cookExtraHalalas == cookExtraHalalas &&
-      other.totalHalalas == totalHalalas;
+      other.totalHalalas == totalHalalas &&
+      other.reservedAnimalId == reservedAnimalId;
 
     @override
     int get hashCode =>
@@ -268,7 +284,8 @@ class OccasionLineResponseDto {
         estimateUnitPriceHalalas.hashCode +
         unitPriceHalalas.hashCode +
         cookExtraHalalas.hashCode +
-        totalHalalas.hashCode;
+        totalHalalas.hashCode +
+        (reservedAnimalId == null ? 0 : reservedAnimalId.hashCode);
 
   factory OccasionLineResponseDto.fromJson(Map<String, dynamic> json) => _$OccasionLineResponseDtoFromJson(json);
 

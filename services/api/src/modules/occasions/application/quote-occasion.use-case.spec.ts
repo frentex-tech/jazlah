@@ -127,30 +127,54 @@ describe('a request with a linked animal (animals.md §4.4, A2)', () => {
     return { kit, useCase, request };
   }
 
-  it('quotes it with the animal’s line, quantity 1, at the agreed price', async () => {
-    const { useCase, request } = await linked(1);
+  it('adds the animal as a line of its own at its agreed price, the carcass price pricing only the customer’s lines (P5U2-1)', async () => {
+    const { useCase, request } = await linked(8);
     const view = await useCase.execute('admin-1', request.id, QUOTE);
     expect(view.request.status).toBe('quoted');
+    expect(view.request.lines).toHaveLength(request.lines.length + 1);
+    expect(view.request.lines.at(-1)).toMatchObject({
+      productId: 'product-1',
+      sizeId: 'size-1',
+      quantity: 1,
+      cookDishId: null,
+      unit: Money.of(118_000),
+      names: { reservedAnimalId: 'animal-1', cookDish: null },
+    });
+    // 8 × 118,000 + the animal's 118,000 + 49,567 + 5,000.
+    expect(view.request.quoted).toEqual(
+      Money.of(8 * 118_000 + 118_000 + 54_567),
+    );
+    expect(
+      view.request.lines
+        .slice(0, -1)
+        .every((line) => line.unit.equals(QUOTE.carcassUnit)),
+    ).toBe(true);
   });
 
-  it('refuses OCCASION_QUOTE_ANIMAL_MISSING at another price or quantity, saving nothing', async () => {
-    const one = await linked(1);
+  it('keeps one animal line over a re-quote, and drops it once the animal is no longer linked', async () => {
+    const { kit, useCase, request } = await linked(2);
+    await useCase.execute('admin-1', request.id, QUOTE);
+    const reopen = () => {
+      kit.requests.requests = kit.requests.requests.map((r) =>
+        r.id === request.id ? { ...r, status: 'expired' } : r,
+      );
+    };
+    reopen();
+    const again = await useCase.execute('admin-1', request.id, {
+      ...QUOTE,
+      carcassUnit: Money.of(100_000),
+    });
     expect(
-      await codeOf(
-        one.useCase.execute('admin-1', one.request.id, {
-          ...QUOTE,
-          carcassUnit: Money.of(117_999),
-        }),
-      ),
-    ).toBe(ErrorCode.OCCASION_QUOTE_ANIMAL_MISSING);
-    const eight = await linked(8);
-    expect(
-      await codeOf(eight.useCase.execute('admin-1', eight.request.id, QUOTE)),
-    ).toBe(ErrorCode.OCCASION_QUOTE_ANIMAL_MISSING);
-    expect(eight.kit.notices.sent).toEqual([]);
-    expect(
-      (await eight.kit.requests.findForAdmin(eight.request.id))?.status,
-    ).toBe('needs_quote');
+      again.request.lines.filter((l) => l.names.reservedAnimalId !== undefined),
+    ).toHaveLength(1);
+    expect(again.request.quoted).toEqual(
+      Money.of(2 * 100_000 + 118_000 + 54_567),
+    );
+    reopen();
+    kit.linkedAnimals.animals.delete(request.id);
+    const released = await useCase.execute('admin-1', request.id, QUOTE);
+    expect(released.request.lines).toHaveLength(request.lines.length);
+    expect(released.request.quoted).toEqual(Money.of(2 * 118_000 + 54_567));
   });
 
   it('refuses OCCASION_QUOTE_COVERED_BY_ANIMAL when the animal already paid the whole quote, saving nothing (#1068)', async () => {
@@ -159,8 +183,10 @@ describe('a request with a linked animal (animals.md §4.4, A2)', () => {
       request.id,
       linkedAnimal(113_000, 5_000, { agreedPrice: Money.of(118_000) }),
     );
+    // Only the animal is priced: the customer's line at 0.
     const bare = {
       ...QUOTE,
+      carcassUnit: Money.zero(),
       services: Money.zero(),
       delivery: Money.zero(),
     };

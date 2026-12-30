@@ -15,4 +15,9 @@ export type OccasionLineNames = Readonly<{
   exclusions: readonly Named[];
   /** Null without a cook option. */
   cookDish: Named | null;
+  /**
+   * The linked reserved animal this line sells, added by the admin quote at its agreed
+   * price (animals.md §4.4, P5U2-1); absent on the customer's own lines.
+   */
+  reservedAnimalId?: string;
 }>;

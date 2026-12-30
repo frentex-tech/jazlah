@@ -109,6 +109,15 @@ describe('LinkAnimalOccasionUseCase', () => {
     },
   );
 
+  it('refuses a cooked request with ANIMAL_OCCASION_COOKED, linking nothing', async () => {
+    const { kit, paid, link } = setup({ refusal: 'occasion_cooked' });
+    const animal = await paid();
+    await expect(link(animal.id)).rejects.toMatchObject({
+      code: ErrorCode.ANIMAL_OCCASION_COOKED,
+    });
+    expect(kit.animals.animals[0]?.status).toBe('deposit_paid');
+  });
+
   it('answers NOT_FOUND for another customer’s animal or request', async () => {
     const { paid, link, calls } = setup();
     const animal = await paid();

@@ -7,19 +7,20 @@ import {
   IsUUID,
   Max,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { LocalizedNameDto } from '@common/dto/localized-name.dto';
 import { MAX_SORT_ORDER } from '../../domain/ordered-reference-lists.constants';
 
-/** Changes to an admin list entry; a field left out stays as it is. */
+/** Changes to an admin list entry; a field left out stays as it is, null is refused (VALIDATION_FAILED) except for `imageMediaId`. */
 export class UpdateReferenceItemDto {
   @ApiPropertyOptional({
     type: LocalizedNameDto,
     description:
       'The new name in Arabic and English, both together; left out: the name stays.',
   })
-  @IsOptional()
+  @ValidateIf((_dto, value) => value !== undefined)
   @ValidateNested()
   @Type(() => LocalizedNameDto)
   name?: LocalizedNameDto;
@@ -29,7 +30,7 @@ export class UpdateReferenceItemDto {
     description:
       '`false`: the entry can no longer be chosen for a product (products using it keep it), and an inactive category hides its products from the public catalog; `true`: back in use. Left out: unchanged.',
   })
-  @IsOptional()
+  @ValidateIf((_dto, value) => value !== undefined)
   @IsBoolean()
   isActive?: boolean;
 
@@ -40,7 +41,7 @@ export class UpdateReferenceItemDto {
       'Categories only: the display order, lower first (0 by default). Another list refuses it (VALIDATION_FAILED `isOrderedList`).',
     example: 1,
   })
-  @IsOptional()
+  @ValidateIf((_dto, value) => value !== undefined)
   @IsInt()
   @Min(0)
   @Max(MAX_SORT_ORDER)
@@ -63,7 +64,7 @@ export class UpdateReferenceItemDto {
     description:
       'Categories only: `true` marks its products as whole animals, the only ones a vendor can register as a reserved animal (farm visits); `false` unmarks it (animals already registered keep their product). Left out: unchanged. Another list refuses it (VALIDATION_FAILED `isCategoryList`).',
   })
-  @IsOptional()
+  @ValidateIf((_dto, value) => value !== undefined)
   @IsBoolean()
   isWholeAnimal?: boolean;
 }

@@ -7,5 +7,11 @@ export type AnimalProduct = Readonly<{
   /** The first image's public URL; null without one. */
   imageUrl: string | null;
   /** In the catalog's order. */
-  sizes: readonly Readonly<{ id: string; name: LocalizedText }>[];
+  sizes: readonly Readonly<{
+    id: string;
+    name: LocalizedText;
+    approxWeightGrams: number;
+    /** Null when the size has no tag. */
+    tag: LocalizedText | null;
+  }>[];
 }>;

@@ -65,6 +65,7 @@ OccasionListItemResponseDto _$OccasionListItemResponseDtoFromJson(
       ),
     ),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
+    hasCooking: $checkedConvert('hasCooking', (v) => v as bool?),
   );
   return val;
 });
@@ -83,6 +84,7 @@ Map<String, dynamic> _$OccasionListItemResponseDtoToJson(
   'quoteExpiresAt': instance.quoteExpiresAt?.toIso8601String(),
   'nextAction': _$OccasionCustomerActionEnumMap[instance.nextAction],
   'createdAt': instance.createdAt.toIso8601String(),
+  'hasCooking': ?instance.hasCooking,
 };
 
 const _$OccasionRequestStatusEnumMap = {
