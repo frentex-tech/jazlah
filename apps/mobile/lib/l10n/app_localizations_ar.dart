@@ -5511,7 +5511,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get visitsErrActionNotAllowed => 'لا يمكن تنفيذ هذا الإجراء على الحجز الآن';
+  String get visitsErrActionNotAllowed => 'ما ينفع تسوي هذا على الحجز الحين';
 
   @override
   String get visitsDetailTitle => 'تفاصيل الحجز';
@@ -5642,7 +5642,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String visitsCreditBody(String amount) {
-    return 'تُخصم $amount من ثمن الذبيحة التي حجزتها.';
+    return 'بتنخصم $amount من سعر الذبيحة اللي حجزتها.';
   }
 
   @override
