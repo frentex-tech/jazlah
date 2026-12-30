@@ -172,17 +172,33 @@ test('a linked animal: its card, the auto-line hint, and the quote adds its line
   const send = page.getByRole('button', { name: UI.quoteButton });
   test.skip((await send.count()) === 0, 'OC-1049 was quoted by an earlier run on this server');
   await expect(page.getByText('سطر الحيوان المرتبط ينضاف تلقائي بسعره المتفق عليه، وسعر الذبيحة لطلبات العميل بس.')).toBeVisible();
-  // 8 × 100 SAR for the customer's carcasses + the animal at 1,850 = 2,650.00; the carcass price does not touch it.
+  // The summary follows the form (P5U3-1): 8 × 100 SAR for the customer's carcasses + the animal at 1,850 = 2,650.00.
+  const summary = page.getByRole('region', { name: 'ملخص العرض' });
   await page.getByLabel(UI.carcassUnit).fill('100');
   await page.getByLabel(UI.services).fill('0');
   await page.getByLabel(UI.delivery).fill('0');
+  await expect(summary).toContainText('2,650.00');
+  await expect(summary).toContainText('1 × ');
+  await expect(summary).toContainText('−1,550.00');
+  // A new carcass price moves the total; the animal's line does not change: 8 × 1,000 + 1,850 = 9,850.00.
+  await page.getByLabel(UI.carcassUnit).fill('1000');
+  await expect(summary).toContainText('9,850.00');
+  await expect(summary).not.toContainText('2,650.00');
   await send.click();
   await expect(page.getByText(AR.quoted).first()).toBeVisible();
   const lines = page.getByRole('region', { name: 'البنود' }).getByRole('listitem');
   await expect(lines.last()).toContainText('الحيوان المرتبط');
   await expect(lines.last()).toContainText('1,850.00');
   await expect(lines.first()).not.toContainText('الحيوان المرتبط');
-  await expect(page.getByRole('main')).toContainText('2,650.00');
+  // After the quote: the deposit 30% (2,955.00) less the animal's 1,550.00 = the API's deposit due 1,405.00, as «حالة الدفع».
+  await expect(summary).toContainText('9,850.00');
+  await expect(summary).toContainText('2,955.00');
+  await expect(summary.getByText('المدفوع مقدمًا بالحيوان المرتبط')).toBeVisible();
+  await expect(summary).toContainText('−1,550.00');
+  await expect(summary.getByText('العربون المستحق')).toBeVisible();
+  await expect(summary).toContainText('1,405.00');
+  await expect(summary).toContainText('6,895.00');
+  await expect(page.getByRole('region', { name: 'حالة الدفع' })).toContainText('1,405.00');
 });
 
 /** After a quote of Ex B's amounts: the server totals, VAT included and not added, and reject the only action. */
