@@ -484,7 +484,7 @@ export function Thread({ lang, user, c }: Props) {
               {error && (
                 <div
                   role="alert"
-                  className="flex flex-wrap items-center justify-end gap-x-s8 text-web-sm text-danger"
+                  className="mt-s4 flex flex-wrap items-center justify-end gap-x-s8 text-web-sm text-danger rtl:justify-start"
                 >
                   <WarningCircleIcon aria-hidden size={18} />
                   <span>
@@ -534,35 +534,28 @@ export function Thread({ lang, user, c }: Props) {
       {writable ? (
         <div className="chat-composer">
           {picked && (
-            <div className="flex min-w-0 items-center gap-s12">
-              <span className="relative size-s64 shrink-0 overflow-hidden rounded-control">
-                <img
-                  alt=""
-                  src={picked.url}
-                  className="size-full object-cover"
-                />
+            <div className="flex min-w-0 items-center gap-s16">
+              <span className="chat-picked">
+                <img alt="" src={picked.url} className="size-full object-cover" />
                 {busy && (
                   <span className="absolute inset-0 grid place-items-center bg-primary-night/60 text-white">
                     <Spinner />
                   </span>
                 )}
+                <IconButton
+                  label={t.removePhoto}
+                  className="chat-unpick"
+                  onClick={() => {
+                    upload.cancel();
+                    pick(null);
+                  }}
+                >
+                  <XIcon aria-hidden size={18} weight="bold" />
+                </IconButton>
               </span>
-              <span
-                role="status"
-                className="min-w-0 flex-1 truncate text-web-sm text-ink-2"
-              >
-                {busy ? t.uploading + " " + upload.progress + "%" : picked.name}
+              <span role="status" className="min-w-0 text-web-sm text-ink-2">
+                {busy ? t.uploading + " " + upload.progress + "%" : t.photoReady}
               </span>
-              <IconButton
-                label={t.removePhoto}
-                className="header-icon"
-                onClick={() => {
-                  upload.cancel();
-                  pick(null);
-                }}
-              >
-                <XIcon aria-hidden size={20} />
-              </IconButton>
             </div>
           )}
           {(badFile || (!!upload.error && !picked)) && (
@@ -598,7 +591,8 @@ export function Thread({ lang, user, c }: Props) {
               placeholder={t.write}
               value={draft}
               maxLength={2000}
-              dir="auto"
+              // Empty, "auto" reads as left to right and moves the Arabic hint to the wrong side.
+              dir={draft ? "auto" : undefined}
               onChange={(e) => setDraft(e.target.value)}
               onPaste={(e) => {
                 const file = e.clipboardData.files[0];

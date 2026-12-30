@@ -428,6 +428,11 @@ test("drafts, time only, jump to the latest and the block question", async ({
   );
   await log.evaluate((el) => (el.scrollTop = 100));
   await expect(jump).toBeVisible();
+  const inside = async () => {
+    const [button, pane] = [await jump.boundingBox(), await log.boundingBox()];
+    return !!button && !!pane && button.x >= pane.x && button.x + button.width <= pane.x + pane.width && button.y + button.height <= pane.y + pane.height;
+  };
+  expect(await inside()).toBe(true);
   await field.fill("From above");
   await field.press("Enter");
   await expect(log.getByText("From above", { exact: true })).toBeInViewport();
@@ -446,3 +451,69 @@ test("drafts, time only, jump to the latest and the block question", async ({
   await expect.poll(() => blocked).toBe(1);
   await expect(page.getByText("User blocked.")).toBeVisible();
 });
+for (const [lang, start, width] of [
+  ["ar", "rtl", 1920],
+  ["ar", "rtl", 390],
+  ["en", "ltr", 1280],
+] as const)
+  test(`your messages are on the right and the chat fills the window ${lang} ${width}`, async ({ page }) => {
+    const row = (n: number, mine: boolean): Message => ({
+      id: id.slice(0, -2) + "0" + n,
+      clientMessageId: userId.slice(0, -2) + "0" + n,
+      conversationId: id,
+      createdAt,
+      senderId: mine ? userId : id,
+      sentByMe: mine,
+      type: "text",
+      image: null,
+      body: mine ? "Mine" : "Theirs",
+      readAt: createdAt,
+    });
+    await page.route("**/bff/**", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      const ok = (json: object) => route.fulfill({ json });
+      if (path === "/bff/cart/") return ok(EMPTY_CART);
+      if (path === "/bff/notifications/unread-count/") return ok({ count: 0 });
+      if (path.endsWith("/events/")) return route.abort();
+      if (path.endsWith("/settings/client/")) return ok({ features: { feed: true, chat: true } });
+      if (path.endsWith("/me/"))
+        return ok({
+          userId,
+          phone: "",
+          audience: "customer",
+          organisationId: null,
+          sessionId: id,
+          fullName: "Buyer",
+          email: null,
+          preferredLanguage: lang,
+          profileComplete: true,
+          marketingConsent: { granted: false, changedAt: null },
+        });
+      if (path.endsWith("/session/")) return ok({ authenticated: true, csrf: "fixture" });
+      if (path.endsWith("/unread/")) return ok({ messages: 0, conversations: 0 });
+      if (path.endsWith("/conversations/" + id + "/")) return ok(c);
+      if (path.endsWith("/conversations/")) return ok({ items: [c], nextCursor: null });
+      if (path.endsWith("/messages/")) return ok({ items: [row(1, false), row(2, true)], nextCursor: null });
+      return ok({ items: [], nextCursor: null });
+    });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/${lang}/chat/${id}/`);
+    const log = page.getByRole("log");
+    await expect(log.getByText("Mine", { exact: true })).toBeVisible();
+    const centre = (text: string) =>
+      log.locator(".bubble", { hasText: text }).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.x + r.width / 2;
+      });
+    expect(await centre("Mine")).toBeGreaterThan(await centre("Theirs"));
+    // An empty field follows the page, so the hint starts on the reading side.
+    await expect(page.locator(".chat-composer textarea")).toHaveCSS("direction", start);
+    const frame = await page.locator(".chat-composer").boundingBox();
+    expect(Math.round(frame!.y + frame!.height)).toBe(900);
+    if (width >= 1024) {
+      const all = await page.locator(".chat-frame").boundingBox();
+      expect(Math.round(all!.width)).toBe(width);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect(page.locator(".chat-about")).toHaveCSS("display", width >= 1536 ? "grid" : "none");
+  });

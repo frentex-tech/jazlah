@@ -39,7 +39,7 @@ export function Tick({
   const Icon =
     state === "read" ? ChecksIcon : state === "sent" ? CheckIcon : ClockIcon;
   return (
-    <span className={state === "read" ? "text-primary" : undefined}>
+    <span data-tick={state} className={state === "read" ? "text-primary" : undefined}>
       <Icon aria-hidden size={16} weight="bold" />
       <span className="sr-only">{chat[lang][state]}</span>
     </span>

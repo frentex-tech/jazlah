@@ -218,21 +218,63 @@ function Menu({ lang, c }: Lang & { c: Conversation }) {
     </div>
   );
 }
+/** What the conversation is about, beside it on a wide screen. */
+function About({ lang, c }: Lang & { c: Conversation }) {
+  const t = chat[lang],
+    f = feed[lang],
+    x = c.context,
+    post = postUrl(lang, c);
+  return (
+    <aside aria-label={t.about} className="chat-about">
+      {x.imageUrl && (
+        <span className="relative block aspect-landscape overflow-hidden rounded-card bg-surface-muted">
+          <StoreCover lazy src={x.imageUrl} />
+        </span>
+      )}
+      <div className="grid gap-s8 break-words">
+        <h2 className="display text-web-xl">{subject(lang, c)}</h2>
+        {x.priceHalalasPerUnit !== null && x.unit && (
+          <p className="text-ink-2">
+            <strong className="display text-web-xl text-primary">
+              <bdi>{sar(x.priceHalalasPerUnit, lang)}</bdi>
+            </strong>{" "}
+            / {f[x.unit]}
+          </p>
+        )}
+      </div>
+      {x.quantity !== null && x.unit && (
+        <dl className="feed-facts">
+          {x.typeName && (
+            <div>
+              <dt>{f.type}</dt>
+              <dd>{x.typeName[lang]}</dd>
+            </div>
+          )}
+          <div>
+            <dt>{f.quantity}</dt>
+            <dd>{amount(lang, x.quantity, x.unit)}</dd>
+          </div>
+        </dl>
+      )}
+      {post && (
+        <Link className="action-outline" href={post}>
+          {x.type === "feed_listing" ? t.viewListing : t.viewRequest}
+        </Link>
+      )}
+    </aside>
+  );
+}
+function postUrl(lang: Lang["lang"], { context: x }: Conversation) {
+  if (!x.id || !x.available) return;
+  return "/" + lang + "/feed/" + (x.type === "feed_listing" ? "" : "requests/") + x.id + "/";
+}
 function Heading({ lang, c }: Lang & { c?: Conversation }) {
   const show = useFeature("feed"),
     t = chat[lang],
     f = feed[lang],
     x = c?.context,
     Back = lang === "ar" ? CaretRightIcon : CaretLeftIcon;
-  const post =
-    x?.id && x.available
-      ? "/" +
-        lang +
-        "/feed/" +
-        (x.type === "feed_listing" ? "" : "requests/") +
-        x.id +
-        "/"
-      : undefined;
+  const post = c && postUrl(lang, c);
   return (
     <header className="chat-head">
       <NextLink
@@ -264,7 +306,7 @@ function Heading({ lang, c }: Lang & { c?: Conversation }) {
           {show && post && (
             <Link
               href={post}
-              className="header-icon"
+              className="header-icon 2xl:hidden"
               aria-label={
                 x.type === "feed_listing" ? t.viewListing : t.viewRequest
               }
@@ -423,7 +465,7 @@ function Inbox({ lang, id, user }: Props & { user: string }) {
           )}
         </Pane>
       ) : (
-        <div className="hidden place-items-center bg-surface-muted lg:grid">
+        <div className="hidden place-items-center lg:grid">
           <EmptyState
             heading="h2"
             icon={<ChatCircleTextIcon size={40} />}
@@ -432,6 +474,7 @@ function Inbox({ lang, id, user }: Props & { user: string }) {
           />
         </div>
       )}
+      {id && market && !gone && current.data && <About lang={lang} c={current.data} />}
     </div>
   );
 }
