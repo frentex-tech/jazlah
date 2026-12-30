@@ -180,6 +180,7 @@ test('a linked animal: its card, the auto-line hint, and the quote adds its line
   await expect(summary).toContainText('2,650.00');
   await expect(summary).toContainText('1 × ');
   await expect(summary).toContainText('−1,550.00');
+  await expect(summary.getByText('الإجمالي هذا مجموع الأسعار اللي كتبتها، والعربون ينحسب بعد الإرسال.')).toBeVisible();
   // A new carcass price moves the total; the animal's line does not change: 8 × 1,000 + 1,850 = 9,850.00.
   await page.getByLabel(UI.carcassUnit).fill('1000');
   await expect(summary).toContainText('9,850.00');
