@@ -7,8 +7,8 @@
 | Item           | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Phase          | **iOS 1.1.0 live on the App Store since 2026-12-25 (Parts 1–3); production live on our server. Building the rest of update v1.1 (Parts 4–6, see "Update v1.1 — Parts 1–6")** |
-| Current work   | **v1.1 Part 5 code is merged** (2026-12-29, develop `149e4105`: farm visits, reserved animals, visit fees and deposits in finance, vendor application emails; #166, #167, #168, #170 and #252 closed, #169 and the epic #165 open). Final QA runs against `docs/qa/visits-test-plan.md`, then the production deploy with `visits` **off**. The `visits` flag stays off in production until #1055 (VAT and ZATCA on visit earnings) is done and the owner approves it. Part 4 (feed marketplace, in-app chat) is live in production since 2026-12-27, at develop `4a9924a3` with `feed` and `chat` on. iOS 1.2.0 (6), the build with the feed and chat screens, is in Apple review. Parts 1–4 are closed |
-| Last release   | Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `4a9924a3` since 2026-12-27 20:46Z (Part 4, with the Geidea name fix #1027; all 16 flags on). iOS 1.1.0 is live on the App Store since 2026-12-25 (READY_FOR_SALE). iOS 1.2.0 (6) is pending upload and review |
+| Current work   | **v1.1 Part 5 is live in production** (2026-12-30, develop `9c0f5ceae`: farm visits, reserved animals, visit fees and deposits in finance, vendor application emails; `visits` on). #166–#170 and #252 are closed; the epic #165 is still open. One check is pending: the card session for the animal deposit (W6), which runs on the next visit day. Parts 1–5 are done; Part 6 (monitoring, security, UAT, store release) is next. iOS 1.2.0 (6), the build with the feed and chat screens, is in Apple review |
+| Last release   | Production: `api.jazla-sa.com`, `dashboard.jazla-sa.com`, at develop `9c0f5ceae` since 2026-12-30 (Part 5; all 17 flags on, `visits` included). Before that, `4a9924a3` (Part 4) from 2026-12-27. iOS 1.1.0 is live on the App Store since 2026-12-25 (READY_FOR_SALE). iOS 1.2.0 (6) is pending upload and review |
 | Feature flags  | Every v1.1 feature ships behind a `features.<name>` setting, **off by default**, so build 4 sees no change until the admin turns it on                                                                                                                                                                                                                                                                                                                                                                    |
 | Scope baseline | SRS v1.0 (approved 2026-11-09), 44 client decisions (`docs/decisions/`)                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Team           | Abdulrhman Magdy (`@abdulrhmanmagdy1`), Kerolles Sobhy (`@kerolles2003`)                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -53,6 +53,25 @@ All remaining app and dashboard features ship in one update, v1.1, built in six 
 Not in v1.1: #253 (the public page; the landing site is Kerolles') and the post-launch epics (#184–#198, #202), unless the owner moves them in. The old sprint release issues (#36–#40) are replaced by the v1.1 release.
 
 ## Log
+
+### 2026-12-30 — Part 5 released to production (manager)
+
+- **Deploy of develop `9c0f5ceae`** (after #1118 and #1119; all QA rounds closed). It carries 56 commits since `4a9924a3`.
+  - **Migrations:** 5 of 5 applied: `20261228000100_visits`, `…0200_reserved_animals`, `…0300_vendor_application_messages`, `…0500_visits_amendment` and `20261229000100_category_whole_animal`. Vendor applications are now numbered 1001–1006.
+  - **Health:** every check passed. There were no level-50 errors and no 5xx in the 30 minutes after the deploy.
+  - **Server source:** it was at `f4f062f6`, Kerolles' web release #1034, with the minio CORS change #1091 already applied. So `compose.yml` was unchanged, and the source backup is `src.prev-f4f0`.
+  - **Backup:** `db_before-part5-deploy_20261230223809.dump`.
+  - **Rollback:** the `*:rollback-4a9924a3` images and `src.prev-f4f0`.
+- **Whole-animal category:** «الذبائح المذبوحة» (`4b7776ea`) is set to `isWholeAnimal` = true.
+- **Card checks** (nothing was paid; Geidea mode, test or live, is unconfirmed, so ask Kerolles):
+  - A regular order (`JZ-261230-0002`) got its card session, was left unpaid and was cancelled.
+  - Charity with an empty cart (#1063): payment-methods answers 200, with a total of 0 and no cash. Production has no open sacrifice, so no charity card session was opened.
+  - Visit fee: this ran on Al Nokhba's store (`ded1a41b`), not Jazlah's, because Jazlah's store has no vendor login in production. Booking `VS-1001` (1 ﷼) got its card session, was left unpaid and was cancelled. The window ran from 20:12:45Z to 20:13:26Z. Afterwards the store's visits were turned off again.
+  - **Pending:** the animal-deposit card session (W6). It needs a check-in on the same day, and at 23:13 Riyadh the 60-minute minimum lead left no slot. The manager runs it on the next visit day.
+- **Follow-up:** Al Nokhba's farm now holds the test point "Deploy check (test)". The admin replaces it when the vendor's visits are enabled for real.
+- **`visits` is on in production** with the owner's approval, so 17 flags are on. iOS 1.0–1.2 have no visits screens; the screens ship in the next store build.
+- **Closed:** #169 (mobile visits and my animals). The epic #165 is still open.
+- **Progress (2026-12-30):** Part 5 88% (6/7; the epic #165 is left), board 86% (137/162).
 
 ### 2026-12-29 — Part 5 code merged (manager)
 
