@@ -63,7 +63,7 @@ test('live (QA P5U-1): visit.booked and visit.cancelled on the API socket re-rea
   api.on('get', '/v1/vendor/visits', 200, () => ({ items, nextCursor: null }));
   await page.goto('/vendor/visits');
   const panel = page.getByRole('tabpanel');
-  await expect(panel).toContainText('لا حجوزات في هذا اليوم.');
+  await expect(panel).toContainText('ما فيه حجوزات في هذا اليوم.');
   // The dashboard's server joined the API socket with the session's own access token (never the browser).
   await expect.poll(() => api.handshakes).toEqual([TOKEN.vendor]);
 
@@ -74,7 +74,7 @@ test('live (QA P5U-1): visit.booked and visit.cancelled on the API socket re-rea
 
   items = [];
   api.emit('visit.cancelled', { ...event, status: 'cancelled', cancelledBy: 'customer' });
-  await expect(panel).toContainText('لا حجوزات في هذا اليوم.');
+  await expect(panel).toContainText('ما فيه حجوزات في هذا اليوم.');
 });
 
 test('a relay socket stuck in "connecting" lets the poll run (QA P5U-1)', async ({ page, api }) => {
@@ -85,7 +85,7 @@ test('a relay socket stuck in "connecting" lets the poll run (QA P5U-1)', async 
   api.on('get', '/v1/vendor/visits', 200, () => ({ items, nextCursor: null }));
   await page.goto('/vendor/visits');
   const panel = page.getByRole('tabpanel');
-  await expect(panel).toContainText('لا حجوزات في هذا اليوم.');
+  await expect(panel).toContainText('ما فيه حجوزات في هذا اليوم.');
   items = [booking()];
   // No event ever comes: after the relay's 10 s the stream ends and the poll re-reads at once.
   await expect(panel.getByRole('link', { name: /4:00 م · محمد العتيبي/ })).toContainText('VS-4821', { timeout: 25_000 });
@@ -118,7 +118,7 @@ test('settings: PUT sends halalas and the arrival instructions, null when both a
   await page.getByLabel(/^الرسوم \(/).fill('75');
   await page.getByLabel('تعليمات الوصول (عربي)').fill('');
   await page.getByRole('button', { name: 'حفظ الإعدادات' }).click();
-  await expect(page.getByText('حُفظت إعدادات الزيارات.')).toBeVisible();
+  await expect(page.getByText('تم حفظ إعدادات الزيارات.')).toBeVisible();
   expect(api.callsTo('put', '/v1/vendor/visit-settings')[0]?.body).toMatchObject({
     visitFeeHalalas: 7500, feeCreditAvailable: true, farm: { latitude: 24.7136, longitude: 46.6753, instructions: null },
   });
@@ -138,7 +138,7 @@ test('closing a day PUTs the date override; a store without visits enabled sees 
   api.on('get', '/v1/vendor/visit-slots', 403, error('VISITS_NOT_ENABLED'));
   api.on('get', '/v1/vendor/visits', 403, error('VISITS_NOT_ENABLED'));
   await page.reload();
-  await expect(page.getByRole('status').filter({ hasText: 'الزيارات غير مفعّلة لمتجرك' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'الزيارات مو مفعّلة لمتجرك' })).toBeVisible();
 });
 
 test('register an animal: POST sends halalas and the ids; a taken tag shows on its field', async ({ page, api }) => {
