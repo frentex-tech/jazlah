@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { CLOCK, type Clock } from '@common/time/clock.port';
 import type { OccasionAnimalRelease } from '@modules/occasions';
 import { FindOrderUseCase } from '@modules/orders';
 import { ReservedAnimalStateMachine } from '../domain/reserved-animal.state-machine';
@@ -28,7 +27,6 @@ export class ReleaseOccasionAnimalUseCase implements OccasionAnimalRelease {
     >,
     @Inject(FindOrderUseCase)
     private readonly orders: Pick<FindOrderUseCase, 'execute'>,
-    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   async release(requestId: string, orderId?: string): Promise<void> {
@@ -40,12 +38,13 @@ export class ReleaseOccasionAnimalUseCase implements OccasionAnimalRelease {
       locked.occasionRequestId !== requestId
     )
       return;
-    const slaughtered =
-      orderId !== undefined &&
-      (await this.orders.execute(orderId)).slaughteredAt !== null;
+    const slaughteredAt =
+      orderId === undefined
+        ? null
+        : (await this.orders.execute(orderId)).slaughteredAt;
     await this.animals.save(
-      slaughtered
-        ? ReservedAnimalStateMachine.markSlaughtered(locked, this.clock.now())
+      slaughteredAt !== null
+        ? ReservedAnimalStateMachine.markSlaughtered(locked, slaughteredAt)
         : ReservedAnimalStateMachine.occasionReleased(locked),
     );
   }

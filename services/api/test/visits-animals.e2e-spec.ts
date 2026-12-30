@@ -21,6 +21,7 @@ import { OccasionOrderEventsProcessor } from '@modules/occasions/occasion-order-
 import { ExpireOrderUseCase } from '@modules/orders';
 import { CreatePlatformVendorUseCase } from '@modules/vendors';
 import { ActOnVendorVisitBookingUseCase } from '@modules/visits/application/act-on-vendor-visit-booking.use-case';
+import { ExpireOccasionQuotesUseCase } from '@modules/occasions/application/expire-occasion-quotes.use-case';
 import { ExpireAnimalDepositsUseCase } from '@modules/visits/application/expire-animal-deposits.use-case';
 import { RegisterReservedAnimalUseCase } from '@modules/visits/application/register-reserved-animal.use-case';
 import { SendAnimalDepositRefundsUseCase } from '@modules/visits/application/send-animal-deposit-refunds.use-case';
@@ -51,6 +52,7 @@ type Animal = {
   occasionRequestId: string | null;
   cancelReason: string | null;
   cancelNote: string | null;
+  slaughteredAt?: string | null;
   allowedActions: string[];
   vendorAllowedActions?: string[];
   customer?: { id: string };
@@ -1751,6 +1753,58 @@ describe('Reserved animals (e2e)', () => {
       [210_000, animalId],
     ]);
 
+    // P5A3-1: a change request leaves the animal line out of the estimate reset, and the
+    // next quote keeps the line once. Expired, the animal goes back to deposit_paid, the
+    // customer asks for a change, and it links to the same request again.
+    const requestChange = (id: string) =>
+      http()
+        .post(`/v1/customer/occasions/${id}/request-change`)
+        .set('Authorization', as(host))
+        .send({ note: 'نبيها ثلاث' })
+        .expect(200);
+    const requote = async (id: string) =>
+      (
+        await http()
+          .post(`/v1/admin/occasions/${id}/quote`)
+          .set('Authorization', as(admin))
+          .send({
+            carcassUnitHalalas: 10_000,
+            servicesHalalas: 170_000,
+            deliveryHalalas: 10_000,
+            note: null,
+          })
+          .expect(200)
+      ).body as Occasion & { lines: { reservedAnimalId?: string | null }[] };
+    expect(
+      ((await requestChange(withoutAnimal.id)).body as Occasion).status,
+    ).toBe('needs_quote');
+    const again = await requote(withoutAnimal.id);
+    expect(again.quotedHalalas).toBe(400_000);
+    expect(again.lines.map((line) => line.reservedAnimalId)).toEqual([
+      null,
+      animalId,
+    ]);
+    await prisma.occasionRequest.update({
+      where: { id: withoutAnimal.id },
+      data: { quoteExpiresAt: new Date(clock.now().getTime() - 1_000) },
+    });
+    await app.get(ExpireOccasionQuotesUseCase, { strict: false }).execute();
+    expect((await occasion(withoutAnimal.id)).status).toBe('expired');
+    expect(await mine(animalId, host)).toMatchObject({
+      status: 'deposit_paid',
+      occasionRequestId: null,
+    });
+    expect(
+      ((await requestChange(withoutAnimal.id)).body as Occasion).status,
+    ).toBe('needs_quote');
+    await link(animalId, withoutAnimal.id).expect(200);
+    const relinked = await requote(withoutAnimal.id);
+    expect(relinked.quotedHalalas).toBe(400_000);
+    expect(relinked.lines.map((line) => line.reservedAnimalId)).toEqual([
+      null,
+      animalId,
+    ]);
+
     // Cancelled unpaid: the animal is deposit_paid again.
     await cancelOccasion(withoutAnimal.id);
     expect(await mine(animalId, host)).toMatchObject({
@@ -1912,6 +1966,15 @@ describe('Reserved animals (e2e)', () => {
       status: 'slaughtered',
       allowedActions: [],
     });
+    // P5A3-3: the animal's slaughter time is the one the vendor entered on the order.
+    expect(slaughteredView.slaughteredAt).toBe(
+      (
+        await prisma.order.findUniqueOrThrow({
+          where: { id: first.orderId },
+          select: { slaughteredAt: true },
+        })
+      ).slaughteredAt?.toISOString(),
+    );
     await adminMove(first.orderId, 'ready');
     await adminMove(first.orderId, 'picked_up');
     await adminMove(first.orderId, 'out_for_delivery');
