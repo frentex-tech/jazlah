@@ -148,6 +148,10 @@ describe('Visit → animal → order journey (e2e)', () => {
 
   beforeAll(async () => {
     journey = await CookingJourney.start(23, clock);
+    await journey.catalog.markWholeAnimal(
+      journey.admin,
+      journey.options.categoryId,
+    );
     const { prisma, platformVendorId } = journey;
     await journey.setFlags({ visits: true, wallet: true });
     const vendor = await prisma.vendor.findUniqueOrThrow({
@@ -1076,7 +1080,7 @@ describe('Visit → animal → order journey (e2e)', () => {
       // fee − c of 0 writes no earning: each halala the customer paid is taxed once.
       expect(await vat.change(booking.id, animal.id, orderId)).toEqual({
         orders: 1,
-        ordersTotalHalalas: TOTAL_WITH_CREDIT,
+        ordersTotalHalalas: AGREED,
         ordersVatHalalas: vatOf(AGREED),
         refundedHalalas: 0,
         earnings: [],
@@ -1292,8 +1296,7 @@ describe('Visit → animal → order journey (e2e)', () => {
       const animal = await register(booking.id, 'VC', agreed, DEPOSIT);
       expect(animal.visitFeeCreditHalalas).toBe(2_000);
       await payDeposit(user, animal);
-      // agreed − deposit − c is 0: nothing to pay, the order is new. Cash on delivery, the
-      // only method the vendor may confirm from new: a card order of 0 can't leave new.
+      // agreed − deposit − c is 0: nothing to pay, so the system confirms the order (#1068).
       clock.set(riyadh(D0, '17:00'));
       const placed = (
         await http()
@@ -1309,18 +1312,13 @@ describe('Visit → animal → order journey (e2e)', () => {
           .expect(201)
       ).body as Scheduled;
       expect(placed.order).toMatchObject({
-        status: 'new',
+        status: 'confirmed',
         subtotalHalalas: agreed,
         visitFeeCreditHalalas: 2_000,
         totalHalalas: 0,
         vatHalalas: vatOf(agreed),
       });
       const orderId = placed.order.id;
-      await http()
-        .post(`/v1/vendor/orders/${orderId}/transition`)
-        .set(...as(seller.user))
-        .send({ to: 'confirmed' })
-        .expect(200);
       await deliver(orderId);
       await completeAt(riyadh(D1, '00:30'));
       await completeAt(new Date(riyadh(D1, '00:30').getTime() + 8 * DAY_MS));
@@ -1331,7 +1329,7 @@ describe('Visit → animal → order journey (e2e)', () => {
       ]);
       expect(await vat.change(booking.id, animal.id, orderId)).toEqual({
         orders: 1,
-        ordersTotalHalalas: 0,
+        ordersTotalHalalas: agreed,
         ordersVatHalalas: vatOf(agreed),
         refundedHalalas: 0,
         earnings: [earned('visit-fee', booking.id, FEE - 2_000)],

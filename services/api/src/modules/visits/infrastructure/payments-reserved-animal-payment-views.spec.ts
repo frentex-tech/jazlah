@@ -51,6 +51,18 @@ describe('PaymentsReservedAnimalPaymentViews', () => {
     expect(map.get('animal-2')?.nextAction).toBeNull();
   });
 
+  it('shows the kept deposit, not a later attempt refunded as a late capture (P5A-1)', async () => {
+    const { payments, views, pay } = setup();
+    const kept = await pay('animal-1');
+    const late = await pay('animal-1');
+    await payments.move(kept, 'captured');
+    await payments.move(late, 'refunded');
+
+    expect(
+      (await views.latestDepositsOf(['animal-1'])).get('animal-1'),
+    ).toMatchObject({ id: kept.id, status: 'captured' });
+  });
+
   it('shows no page once the attempt is no longer initiated, or without a base URL', async () => {
     const { payments, views, pay } = setup();
     const attempt = await pay('animal-1');

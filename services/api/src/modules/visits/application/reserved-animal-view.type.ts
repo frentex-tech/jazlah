@@ -16,7 +16,7 @@ export type ReservedAnimalView = Readonly<{
   size: Readonly<{ id: string; name: LocalizedText }>;
   /** Null without a photo, or while the file is not ready. */
   photo: Readonly<{ id: string; url: string }> | null;
-  /** The latest deposit payment attempt; null before any (and for a wallet deposit). */
+  /** The captured deposit payment, else the latest attempt; null before any (and for a wallet deposit). */
   depositPayment: ReservedAnimalPayment | null;
   /** The current schedule order; null unless scheduled. */
   order: ReservedAnimalOrder | null;

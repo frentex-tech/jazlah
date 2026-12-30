@@ -47,7 +47,7 @@ Why optional: apps/landing and older store apps must keep working (§11).
   "city": "الرياض",
   "iban": "SA0380000000608010167519",
   "accountHolderName": "مؤسسة الواحة",
-  "location": { "lat": 24.7136, "lng": 46.6753 },
+  "location": { "latitude": 24.7136, "longitude": 46.6753 },
   "documents": [
     {
       "kind": "commercial_registration",
@@ -88,7 +88,7 @@ Why optional: apps/landing and older store apps must keep working (§11).
   "contactEmail": "owner@alwaha.sa",
   "businessType": "butcher",
   "bankName": "مصرف الراجحي",
-  "location": { "lat": 24.7136, "lng": 46.6753 },
+  "location": { "latitude": 24.7136, "longitude": 46.6753 },
   "documents": [
     {
       "kind": "commercial_registration",

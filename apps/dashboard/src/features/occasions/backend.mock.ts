@@ -71,6 +71,14 @@ const g = globalThis as { __occasions?: State };
 // shortcut: the mock's admin is always Ex B's «سارة»; the API names the caller.
 const ADMIN = EX_B.quote!.quotedBy!;
 
+/** OC-1043's animal reserved at a farm visit (animals.md §4.4): 1,500 SAR deposit + 50 SAR visit-fee credit prepaid. */
+const LINKED_ANIMAL: NonNullable<AdminOccasion['linkedAnimal']> = {
+  id: '3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b9a', number: 'AN-3101', tagNumber: 'SA-1024',
+  product: { id: NEEDS_QUOTE.lines[0]!.productId, nameAr: NEEDS_QUOTE.lines[0]!.name.ar, nameEn: NEEDS_QUOTE.lines[0]!.name.en },
+  size: { id: NEEDS_QUOTE.lines[0]!.size.id, nameAr: 'كبير', nameEn: 'Large' },
+  agreedPriceHalalas: 185_000, depositHalalas: 150_000, visitFeeCreditHalalas: 5_000, prepaidHalalas: 155_000,
+};
+
 function seed(): State {
   const b = (id: string, number: string, name: string, phone: string, createdAt: string, extra: Partial<AdminOccasion>): AdminOccasion => ({
     ...structuredClone(EX_B), id, number, customer: { id: crypto.randomUUID(), name, phone }, createdAt, ...extra,
@@ -101,7 +109,7 @@ function seed(): State {
   cancelledA.timeline = [...ADMIN_A.timeline, { kind: 'cancelled', at: '2027-01-06T10:00:00.000Z', actor: { type: 'customer', name: 'منيرة الزهراني' }, note: EX_A_REFUNDED.cancelReason }];
   return {
     seeds: [
-      { o: structuredClone(NEEDS_QUOTE), balanceOverdue: false },
+      { o: { ...structuredClone(NEEDS_QUOTE), linkedAnimal: LINKED_ANIMAL }, balanceOverdue: false },
       { o: structuredClone(ADMIN_A), balanceOverdue: false },
       { o: quoted, balanceOverdue: false },
       { o: expired, balanceOverdue: false },
@@ -173,6 +181,8 @@ export const mockOccasions: OccasionsBackend = {
     if (!adminActions(o.status).includes('quote')) return { ok: false, code: 'QUOTE_NOT_ALLOWED', status: 409, details: { status: o.status, action: 'quote' } };
     const { depositPct, quoteValidityHours } = state().settings;
     const t = quoteTotals(o.lines, body, depositPct);
+    if (o.linkedAnimal && t.quoted <= o.linkedAnimal.prepaidHalalas)
+      return { ok: false, code: 'OCCASION_QUOTE_COVERED_BY_ANIMAL', status: 422, details: { prepaidHalalas: o.linkedAnimal.prepaidHalalas } };
     const now = new Date();
     const expiresAt = new Date(now.getTime() + quoteValidityHours * 3_600_000).toISOString();
     const lines = o.lines.map((l) => ({ ...l, unitPriceHalalas: body.carcassUnitHalalas, totalHalalas: body.carcassUnitHalalas * l.quantity + l.cookExtraHalalas }));

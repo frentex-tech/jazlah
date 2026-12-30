@@ -9,6 +9,7 @@ export function toReferenceItem(row: ReferenceRow): ReferenceItem {
     isActive: row.isActive,
     sortOrder: row.sortOrder ?? null,
     imageMediaId: row.imageMediaId ?? null,
+    isWholeAnimal: row.isWholeAnimal ?? false,
     createdAt: row.createdAt,
   };
 }

@@ -76,7 +76,7 @@ export class VisitBookingFieldsResponseDto {
   @ApiProperty({
     example: 0,
     description:
-      'What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; else 0.',
+      'What an animal registered from this booking may take off its price: the fee when credit is allowed, it was paid and not refunded, and the booking is `checked_in` or `completed`; 0 once an animal took it (even one cancelled since), and otherwise.',
   })
   feeCreditHalalas!: number;
 

@@ -518,6 +518,9 @@ enum ErrorCode {
       @JsonValue(r'OCCASION_QUOTE_ANIMAL_MISSING')
       OCCASION_QUOTE_ANIMAL_MISSING(r'OCCASION_QUOTE_ANIMAL_MISSING'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'OCCASION_QUOTE_COVERED_BY_ANIMAL')
+      OCCASION_QUOTE_COVERED_BY_ANIMAL(r'OCCASION_QUOTE_COVERED_BY_ANIMAL'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'unknown_default_open_api')
       unknownDefaultOpenApi(r'unknown_default_open_api');
 

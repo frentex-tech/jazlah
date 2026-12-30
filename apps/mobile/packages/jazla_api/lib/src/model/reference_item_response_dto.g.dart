@@ -29,6 +29,7 @@ ReferenceItemResponseDto _$ReferenceItemResponseDtoFromJson(
     isActive: $checkedConvert('isActive', (v) => v as bool),
     sortOrder: $checkedConvert('sortOrder', (v) => v as num?),
     imageUrl: $checkedConvert('imageUrl', (v) => v as String?),
+    isWholeAnimal: $checkedConvert('isWholeAnimal', (v) => v as bool?),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
   );
   return val;
@@ -42,5 +43,6 @@ Map<String, dynamic> _$ReferenceItemResponseDtoToJson(
   'isActive': instance.isActive,
   'sortOrder': instance.sortOrder,
   'imageUrl': instance.imageUrl,
+  'isWholeAnimal': ?instance.isWholeAnimal,
   'createdAt': instance.createdAt.toIso8601String(),
 };

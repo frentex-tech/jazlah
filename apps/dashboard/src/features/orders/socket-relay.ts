@@ -19,6 +19,18 @@ const connections = new Map<string, Connection>();
 
 const keyOf = (panel: OrdersPanel, token: string) => `${panel}:${token}`;
 
+/** How long a socket may sit in "connecting" before the streams give up on it and the browsers poll. */
+const STALL_MS = 10_000;
+
+/** Ends the session's connection and every stream on it (the boards fall back to the poll). */
+function end(key: string, socket: Socket) {
+  const connection = connections.get(key);
+  if (connection?.socket !== socket) return;
+  connections.delete(key);
+  connection.listeners.forEach((listener) => listener.onUnavailable?.());
+  socket.disconnect();
+}
+
 /** One listener on the session's connection; the returned function ends it. */
 export function watchOrders(
   backend: Pick<OrdersBackend, 'get'>,
@@ -46,6 +58,15 @@ function connect(backend: Pick<OrdersBackend, 'get'>, panel: OrdersPanel, token:
   const key = keyOf(panel, token);
   const base = process.env.API_URL ?? 'http://localhost:3000';
   const socket = io(`${base}/rt`, { auth: { token }, transports: ['websocket'] });
+  // A send that throws inside the transport fires no connect_error: the socket would stay in "connecting" for good and
+  // hold the streams open with nothing on them (QA P5U-1). Past STALL_MS, say so and let the poll run.
+  const stall = setTimeout(() => {
+    if (connections.get(key)?.socket !== socket) return; // already ended
+    console.warn(`realtime relay (${panel}): /rt not connected after ${STALL_MS / 1000} s, the browsers poll`);
+    end(key, socket);
+  }, STALL_MS);
+  stall.unref();
+  socket.once('connect', () => clearTimeout(stall));
   socket.on('connect', () => {
     const connection = connections.get(key);
     if (!connection) return;
@@ -66,7 +87,9 @@ function connect(backend: Pick<OrdersBackend, 'get'>, panel: OrdersPanel, token:
       connections.get(key)?.listeners.forEach((listener) => listener.onVisit?.({ bookingId: payload?.bookingId }));
     });
   }
-  socket.on('connect_error', () => {
+  socket.on('connect_error', (err: Error) => {
+    // The one trace of a relay that can't reach /rt (the API's refusal reason or the transport error; never the token).
+    console.warn(`realtime relay (${panel}): /rt unavailable: ${err.message}`);
     const connection = connections.get(key);
     // A socket that has never connected (an API without the gateway, or one that is
     // down) must not hold the streams: tell the routes, so the browsers poll.
@@ -81,10 +104,7 @@ function connect(backend: Pick<OrdersBackend, 'get'>, panel: OrdersPanel, token:
     // after the server ends the connection. End it and every stream of the session with
     // it: the boards fall back to the poll, whose own panelFetch refreshes the session,
     // and the next stream opens on the refreshed token.
-    const connection = connections.get(key);
-    connections.delete(key);
-    connection?.listeners.forEach((listener) => listener.onUnavailable?.());
-    socket.disconnect();
+    end(key, socket);
   });
   // The refusal paths above end the streams; whatever else happened is a transport
   // drop, which socket.io reconnects on its own and the connect above resyncs.

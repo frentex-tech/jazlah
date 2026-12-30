@@ -13,6 +13,7 @@ describe('ReadSizedProductsUseCase', () => {
     status,
     orderType: 'ready_meat',
     isAvailable: true,
+    isWholeAnimal: true,
     name: { ar: id, en: id },
     coverMediaId: null,
     sizes: [

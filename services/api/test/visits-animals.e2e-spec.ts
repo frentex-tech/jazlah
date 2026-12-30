@@ -539,6 +539,7 @@ describe('Reserved animals (e2e)', () => {
     ({ vendorId: otherVendorId, owner: otherOwner } =
       await journey.approvedVendor('animals-b'));
     options = await catalog.options(admin);
+    await catalog.markWholeAnimal(admin, options.categoryId);
     const packagings = [
       { packaging: 'vacuum', extraPriceHalalas: VACUUM },
       { packaging: 'bags', extraPriceHalalas: 0 },
@@ -1121,7 +1122,7 @@ describe('Reserved animals (e2e)', () => {
     expect((await mine(animal.id)).order?.id).toBe(second.order.id);
   });
 
-  it('A1: a deposit equal to the agreed price leaves no credit (packaging + delivery), and a credit above agreed − deposit is capped, a remaining of 0 making the order new with no payment', async () => {
+  it('A1: a deposit equal to the agreed price leaves no credit (packaging + delivery), and a credit above agreed − deposit is capped, a remaining of 0 making a confirmed order with no payment that the vendor hands over (#1068)', async () => {
     await credit(customer, 148_000);
     const whole = await registered(await visited(vendorId, owner), {
       agreedPriceHalalas: 100_000,
@@ -1164,12 +1165,25 @@ describe('Reserved animals (e2e)', () => {
     ).body as Scheduled;
     expect(free.payment).toBeNull();
     expect(free.order).toMatchObject({
-      status: 'new',
+      status: 'confirmed',
+      paymentMethod: 'mada',
       totalHalalas: 0,
       deliveryFeeHalalas: 0,
       depositHalalas: 48_000,
       visitFeeCreditHalalas: 2_000,
     });
+    // Paid in full by the deposit and credit: the vendor prepares and hands it over.
+    for (const to of ['preparing', 'ready', 'collected'])
+      await http()
+        .post(`/v1/vendor/orders/${free.order.id}/transition`)
+        .set('Authorization', as(owner))
+        .send(
+          to === 'preparing'
+            ? { to, slaughteredAt: clock.now().toISOString() }
+            : { to },
+        )
+        .expect(200);
+    expect((await mine(capped.id)).status).toBe('slaughtered');
   });
 
   it('keeps a deposit the customer cancels after paying, refunds a vendor cancel whole to the card or the wallet, and refunds a capture after a cancel', async () => {
@@ -1338,6 +1352,64 @@ describe('Reserved animals (e2e)', () => {
       ).body as { items: object[] };
       for (const item of page.items) expect(item).not.toHaveProperty('animals');
     }
+  });
+
+  it('shows the booking’s fee credit as 0 in every view once an animal took it (P5U-5b)', async () => {
+    const bookingId = await visited(vendorId, owner);
+    const credit = async (path: string, user: TestUser) =>
+      (
+        (
+          await http()
+            .get(`/v1/${path}/visits/${bookingId}`)
+            .set('Authorization', as(user))
+            .expect(200)
+        ).body as { feeCreditHalalas: number }
+      ).feeCreditHalalas;
+    expect(await credit('customer', customer)).toBeGreaterThan(0);
+    const animal = await registered(bookingId);
+    expect(animal.visitFeeCreditHalalas).toBeGreaterThan(0);
+    for (const [path, user] of [
+      ['customer', customer],
+      ['vendor', owner],
+      ['admin', admin],
+    ] as const)
+      expect(await credit(path, user)).toBe(0);
+    const row = (
+      (
+        await http()
+          .get('/v1/customer/visits?when=past')
+          .set('Authorization', as(customer))
+          .expect(200)
+      ).body as { items: { id: string; feeCreditHalalas: number }[] }
+    ).items.find((item) => item.id === bookingId);
+    expect(row?.feeCreditHalalas ?? 0).toBe(0);
+  });
+
+  it('offers and registers only products of a category marked as whole animals, never minced meat or cuts (P5U-3)', async () => {
+    const mincedCategory = await catalog.listItem(admin, 'categories');
+    const minced = await catalog.published(owner, admin, {
+      ...options,
+      categoryId: mincedCategory,
+    });
+    const mincedSize = await sizeOf(minced);
+    const items = (
+      (
+        await http()
+          .get('/v1/vendor/animals/products')
+          .set('Authorization', as(owner))
+          .expect(200)
+      ).body as { items: { id: string }[] }
+    ).items.map((item) => item.id);
+    expect(items).toContain(productId);
+    expect(items).not.toContain(minced);
+    expect(
+      (
+        await register(spentBookingId, {
+          productId: minced,
+          sizeId: mincedSize,
+        }).expect(404)
+      ).body,
+    ).toMatchObject({ code: 'NOT_FOUND' });
   });
 
   it('registers only a switched-on product and size, and quotes, schedules and links a deposit-paid animal whose product was switched off since (#1061)', async () => {

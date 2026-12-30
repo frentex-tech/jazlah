@@ -1,7 +1,7 @@
 import type { components } from '../src/api/schema';
 import { addDays } from '../src/lib/date';
 import { clientSettings, riyadh, vendorProfile } from './fixtures';
-import { error, expect, signInAs, test } from './stub';
+import { error, expect, signInAs, test, TOKEN } from './stub';
 
 // #168 part A on the real build: the vendor visits calls (visits.md §5.3) and the animal register/cancel (animals.md §3.2)
 // through the generated client, against a stub typed by schema.d.ts. The screens themselves are covered on the mocks
@@ -54,6 +54,41 @@ test('the week: GET visit-slots and visits for the shown Saturday–Friday, the 
   expect(list.get('from')).toBe(from);
   expect(list.get('to')).toBe(addDays(from, 6));
   expect(list.get('status')?.split(',').sort()).toEqual(['booked', 'checked_in', 'completed', 'no_show']);
+});
+
+test('live (QA P5U-1): visit.booked and visit.cancelled on the API socket re-read the week without a reload', async ({ page, api }) => {
+  let items: S['VendorVisitBookingResponseDto'][] = [];
+  api.realtime();
+  api.on('get', '/v1/vendor/visit-slots', 200, (c) => calendar(c.query.get('from')!, c.query.get('to')!));
+  api.on('get', '/v1/vendor/visits', 200, () => ({ items, nextCursor: null }));
+  await page.goto('/vendor/visits');
+  const panel = page.getByRole('tabpanel');
+  await expect(panel).toContainText('لا حجوزات في هذا اليوم.');
+  // The dashboard's server joined the API socket with the session's own access token (never the browser).
+  await expect.poll(() => api.handshakes).toEqual([TOKEN.vendor]);
+
+  items = [booking()];
+  const event = { bookingId: ID, vendorId: '6f1c1b1e-1111-4111-8111-000000000001', date: today, start: '16:00', end: '17:00', visitors: 3 };
+  api.emit('visit.booked', { ...event, status: 'booked' });
+  await expect(panel.getByRole('link', { name: /4:00 م · محمد العتيبي/ })).toContainText('VS-4821'); // well inside the 15 s poll
+
+  items = [];
+  api.emit('visit.cancelled', { ...event, status: 'cancelled', cancelledBy: 'customer' });
+  await expect(panel).toContainText('لا حجوزات في هذا اليوم.');
+});
+
+test('a relay socket stuck in "connecting" lets the poll run (QA P5U-1)', async ({ page, api }) => {
+  test.setTimeout(60_000);
+  let items: S['VendorVisitBookingResponseDto'][] = [];
+  api.realtime('stall');
+  api.on('get', '/v1/vendor/visit-slots', 200, (c) => calendar(c.query.get('from')!, c.query.get('to')!));
+  api.on('get', '/v1/vendor/visits', 200, () => ({ items, nextCursor: null }));
+  await page.goto('/vendor/visits');
+  const panel = page.getByRole('tabpanel');
+  await expect(panel).toContainText('لا حجوزات في هذا اليوم.');
+  items = [booking()];
+  // No event ever comes: after the relay's 10 s the stream ends and the poll re-reads at once.
+  await expect(panel.getByRole('link', { name: /4:00 م · محمد العتيبي/ })).toContainText('VS-4821', { timeout: 25_000 });
 });
 
 test('the detail: check-in POSTs and shows what it answered; cancel sends the reason', async ({ page, api }) => {

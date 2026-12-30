@@ -41,6 +41,7 @@ export async function seedReferenceLists(
     data: SEED_CATEGORIES.map((item, index) => ({
       ...row('category', item, index),
       sortOrder: item.sortOrder,
+      isWholeAnimal: item.isWholeAnimal,
       imageMediaId: images.get(item.key) ?? null,
     })),
     skipDuplicates: true,

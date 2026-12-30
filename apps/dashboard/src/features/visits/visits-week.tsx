@@ -2,6 +2,7 @@
 
 import { CalendarCheck } from '@phosphor-icons/react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useRef } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
@@ -32,15 +33,27 @@ export function VisitsWeek({ days, selected, onSelect, canChange, busy, onCloseD
   const day = days.find((d) => d.date === selected) ?? days[0]!;
   const head = (date: string) => fmt(locale, { weekday: 'long', day: 'numeric' }).format(utc(date));
   const name = (b: VisitBooking) => b.customer.name ?? t('customer');
+  // A strip wider than its box opens on the chosen day (today), not on the week's past days (QA P5U2-2).
+  const chosen = useRef<HTMLButtonElement>(null);
+  const week = days[0]?.date;
+  useEffect(() => {
+    const tab = chosen.current;
+    const strip = tab?.parentElement;
+    if (!tab || !strip) return;
+    // Only the strip scrolls (scrollIntoView would move the page too): the chosen day to its start edge, either direction.
+    const [t, s] = [tab.getBoundingClientRect(), strip.getBoundingClientRect()];
+    strip.scrollBy({ left: getComputedStyle(strip).direction === 'rtl' ? t.right - s.right : t.left - s.left });
+  }, [week]);
 
   return (
     <div className="flex w-full items-start gap-s20 max-lg:flex-col">
-      <div role="tablist" aria-label={t('week.days')} className="flex min-w-0 flex-1 gap-s8 overflow-x-auto">
+      <div role="tablist" aria-label={t('week.days')} className="flex min-w-0 flex-1 gap-s8 overflow-x-auto max-lg:w-full">
         {days.map((d) => (
           <button
             key={d.date}
             type="button"
             role="tab"
+            ref={d.date === day.date ? chosen : undefined}
             aria-selected={d.date === day.date}
             aria-controls="visits-day"
             onClick={() => onSelect(d.date)}
@@ -70,7 +83,7 @@ export function VisitsWeek({ days, selected, onSelect, canChange, busy, onCloseD
                 <RowLink href={`${VISITS_URL}/${b.id}`} className="flex items-center gap-s12 rounded-md border border-line p-s16 hover:border-ember/50 hover:bg-sand">
                   <CalendarCheck size={20} aria-hidden className="shrink-0 text-ink-2" />
                   <span className="flex min-w-0 flex-col">
-                    <span className="text-label-l text-ink [overflow-wrap:anywhere]">{t('week.line', { time: slotTime(b.start, locale), name: name(b) })} · <bdi dir="ltr">{b.number}</bdi></span>
+                    <span className="text-label-l text-ink [overflow-wrap:anywhere]">{t('week.line', { time: slotTime(b.start, locale), name: name(b) })} · <bdi dir="ltr" className="whitespace-nowrap">{b.number}</bdi></span>
                     <span className="text-body-m text-ink-2">
                       {t('week.visitors', { n: b.visitors })} {b.customer.phone && <> · <bdi dir="ltr">{phoneText(b.customer.phone)}</bdi></>}
                     </span>

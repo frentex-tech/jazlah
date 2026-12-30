@@ -22,7 +22,7 @@ export function toVisitBookingResponse(
     booking.status,
   );
   return {
-    ...toVisitBookingFieldsResponse(booking, moment.now),
+    ...toVisitBookingFieldsResponse(booking, moment.now, view.creditTaken),
     vendor: toVisitBookingVendorResponse(booking.vendorId, vendor),
     farm:
       vendor?.farm == null

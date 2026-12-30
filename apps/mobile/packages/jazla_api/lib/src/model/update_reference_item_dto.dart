@@ -26,6 +26,8 @@ class UpdateReferenceItemDto {
      this.sortOrder,
 
      this.imageMediaId,
+
+     this.isWholeAnimal,
   });
 
       /// The new name in Arabic and English, both together; left out: the name stays.
@@ -82,6 +84,19 @@ class UpdateReferenceItemDto {
 
 
 
+      /// Categories only: `true` marks its products as whole animals, the only ones a vendor can register as a reserved animal (farm visits); `false` unmarks it (animals already registered keep their product). Left out: unchanged. Another list refuses it (VALIDATION_FAILED `isCategoryList`).
+  @JsonKey(
+    
+    name: r'isWholeAnimal',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? isWholeAnimal;
+
+
+
 
 
     @override
@@ -89,14 +104,16 @@ class UpdateReferenceItemDto {
       other.name == name &&
       other.isActive == isActive &&
       other.sortOrder == sortOrder &&
-      other.imageMediaId == imageMediaId;
+      other.imageMediaId == imageMediaId &&
+      other.isWholeAnimal == isWholeAnimal;
 
     @override
     int get hashCode =>
         name.hashCode +
         isActive.hashCode +
         sortOrder.hashCode +
-        (imageMediaId == null ? 0 : imageMediaId.hashCode);
+        (imageMediaId == null ? 0 : imageMediaId.hashCode) +
+        isWholeAnimal.hashCode;
 
   factory UpdateReferenceItemDto.fromJson(Map<String, dynamic> json) => _$UpdateReferenceItemDtoFromJson(json);
 

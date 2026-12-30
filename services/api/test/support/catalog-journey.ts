@@ -65,6 +65,15 @@ export class CatalogJourney {
     };
   }
 
+  /** Marks a category as whole animals (#1068): its products can be registered as reserved animals. */
+  async markWholeAnimal(admin: TestUser, categoryId: string): Promise<void> {
+    await this.http
+      .patch(`/v1/admin/lists/categories/${categoryId}`)
+      .set('Authorization', `Bearer ${admin.accessToken}`)
+      .send({ isWholeAnimal: true })
+      .expect(200);
+  }
+
   /** Remembers a list entry created by a test, for cleanUp. */
   rememberListItem(path: ListPath, id: string): void {
     this.listItems.push({ path, id });

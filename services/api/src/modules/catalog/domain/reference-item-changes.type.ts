@@ -8,4 +8,6 @@ export type ReferenceItemChanges = Readonly<{
   sortOrder?: number;
   /** A category's image (categories only): a media id to set, null to clear. */
   imageMediaId?: string | null;
+  /** Whether a category's products are whole animals (categories only, #1068). */
+  isWholeAnimal?: boolean;
 }>;

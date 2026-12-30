@@ -242,7 +242,7 @@ describe('ScheduleAnimalUseCase', () => {
     expect(t.created).toHaveLength(1);
   });
 
-  it('creates a fully prepaid order `new` with no payment', async () => {
+  it('creates a fully prepaid order with no payment and confirms it at once (#1068)', async () => {
     const t = setup();
     const animal = await seedAnimal(
       t.kit.animals,
@@ -256,9 +256,9 @@ describe('ScheduleAnimalUseCase', () => {
       }),
     );
     expect(order.total.halalas).toBe(0);
-    expect(order.status).toBe('new');
     expect(t.payments).toEqual([]);
     expect(t.taken).toEqual([]);
+    expect(t.transitioned).toEqual([`${order.id}:confirmed`]);
   });
 
   it('takes a wallet total at once and confirms the order', async () => {

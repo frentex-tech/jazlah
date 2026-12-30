@@ -1,6 +1,6 @@
 import type { Money } from '@common/money/money';
 
-/** An animal's latest deposit payment attempt (animals.md §3.1 `depositPayment`), in the payment response's terms. */
+/** An animal's captured deposit payment, else its latest attempt (animals.md §3.1 `depositPayment`), in the payment response's terms. */
 export type ReservedAnimalPayment = Readonly<{
   id: string;
   method: 'mada' | 'card';

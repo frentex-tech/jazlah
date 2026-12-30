@@ -233,6 +233,7 @@ export const mockAdminCatalog: AdminCatalogBackend = {
     if (i < 0) return notFound;
     if (list !== 'categories' && body.sortOrder !== undefined) return invalid('sortOrder', 'isOrderedList');
     if (list !== 'categories' && body.imageMediaId !== undefined) return invalid('imageMediaId', 'isCategoryList');
+    if (list !== 'categories' && body.isWholeAnimal !== undefined) return invalid('isWholeAnimal', 'isCategoryList');
     const image = body.imageMediaId ? mockMedia.ready(body.imageMediaId) : null;
     if (body.imageMediaId && (!image || image.purpose !== 'catalog.category-image')) return { ok: false, code: 'MEDIA_NOT_FOUND', status: 404, details: { mediaId: body.imageMediaId } };
     const old = mock.items[list][i]!;
@@ -241,6 +242,7 @@ export const mockAdminCatalog: AdminCatalogBackend = {
       ...(body.name && { name: { ar: body.name.ar.trim(), en: body.name.en.trim() } }),
       ...(body.isActive !== undefined && { isActive: body.isActive }),
       ...(body.sortOrder !== undefined && { sortOrder: body.sortOrder }),
+      ...(body.isWholeAnimal !== undefined && { isWholeAnimal: body.isWholeAnimal }),
       ...(body.imageMediaId !== undefined && { imageUrl: image?.url ?? null }),
     };
     mock.items[list][i] = x;

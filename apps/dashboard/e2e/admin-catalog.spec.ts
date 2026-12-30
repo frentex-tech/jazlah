@@ -11,6 +11,30 @@ const categories = (page: Page) => page.getByRole('table', { name: 'التصني
 const products = (page: Page) => page.getByRole('table', { name: 'المنتجات' });
 const rowOf = (page: Page, table: Locator, name: string) => table.getByRole('row').filter({ has: page.getByText(name, { exact: true }) });
 
+test('categories: the «حيوان كامل» switch is saved, shown on the row and kept after a reload (#1068)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  await page.goto('/admin/catalog/categories');
+  const sheep = () => rowOf(page, categories(page), 'الأغنام');
+  await expect(sheep()).toBeVisible();
+  const was = (await sheep().getByText('حيوان كامل').count()) > 0; // the mock store lives across runs on one server
+  await page.getByRole('button', { name: 'تعديل الأغنام' }).click();
+  const edit = page.getByRole('dialog', { name: 'تعديل تصنيف الأغنام' });
+  const whole = edit.getByRole('switch', { name: 'حيوان كامل' });
+  await expect(whole).toHaveAttribute('aria-checked', String(was));
+  await expect(whole).toHaveAccessibleDescription('يظهر للتاجر في تسجيل الحيوان');
+  await whole.click();
+  await edit.getByRole('button', { name: 'حفظ' }).click();
+  await expect(edit).toHaveCount(0);
+  await expect(sheep().getByText('حيوان كامل')).toHaveCount(was ? 0 : 1);
+  await page.reload();
+  await expect(sheep().getByText('حيوان كامل')).toHaveCount(was ? 0 : 1);
+  // Back as it was, so the next run starts from the same store.
+  await page.getByRole('button', { name: 'تعديل الأغنام' }).click();
+  await edit.getByRole('switch', { name: 'حيوان كامل' }).click();
+  await edit.getByRole('button', { name: 'حفظ' }).click();
+  await expect(sheep().getByText('حيوان كامل')).toHaveCount(was ? 1 : 0);
+});
+
 test('categories: add, edit, hide and reorder by position', async ({ page, context }) => {
   await signInAs(context, ['admin']);
   await page.goto('/admin/catalog/categories');

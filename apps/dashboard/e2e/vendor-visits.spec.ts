@@ -119,6 +119,22 @@ test('flag on: the week, today in the day panel in Riyadh 12 h time with visitor
   await expect(p.getByRole('link', { name: /12:00 AM · فهد القحطاني/ })).toContainText('2 visitors');
 });
 
+test('at 390 px the week scrolls inside its strip, never the page (QA P5U-2)', async ({ page, context }) => {
+  await calendar(page, context);
+  await page.setViewportSize({ width: 390, height: 844 }); // after the nav: at this width it sits in the menu
+  await expect(page.getByRole('tab').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const strip = page.getByRole('tablist');
+  expect(await strip.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true); // the days scroll sideways inside
+});
+
+test('at 1440 px the week strip opens on the chosen day (today), not on the past days (QA P5U2-2)', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await calendar(page, context);
+  // Clipped by the strip's own scroll box counts as out of view.
+  await expect(page.getByRole('tablist').getByRole('tab', { selected: true })).toBeInViewport({ ratio: 1 });
+});
+
 test('close an empty day and open it again; closing a day with bookings says they are kept', async ({ page, context }) => {
   await calendar(page, context);
   const free = [2, 5, 6, 7].map((n) => addDays(today, n)).find((d) => weekdayOf(d) !== 'fri')!;
@@ -144,7 +160,7 @@ test('close an empty day and open it again; closing a day with bookings says the
   await page.goto('/vendor/visits');
   await selectDay(page, busy);
   await panel(page).getByRole('button', { name: 'إغلاق اليوم' }).click();
-  await expect(dialog).toContainText('حجز واحد في هذا اليوم تبقى كما هي');
+  await expect(dialog).toContainText('عندك حجز واحد فيه، ويبقى كما هو، وتقدر تلغيه من تفاصيله.'); // QA P5U-4: singular agreement
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 
@@ -212,6 +228,7 @@ test('booking detail: status, phone, fee; check-in equals a fresh GET; cancel ne
   await expect(kv(card, 'سبب الإلغاء')).toHaveText('ظرف طارئ في المزرعة');
   await expect(kv(page, 'المبلغ المسترد')).toHaveText(`${sar(5000, 'ar')}تم الاسترداد`);
   await expect(page.getByRole('button', { name: /إلغاء الزيارة|تسجيل الحضور|لم يحضر/ })).toHaveCount(0);
+  await expect(kv(page, 'خصم الرسوم من سعر الحيوان')).toHaveText('لا يُطبّق على هذا الحجز'); // QA P5U-5: refunded, not «متاح»
   await page.reload();
   await expect(kv(card, 'الحالة')).toHaveText('ملغاة');
 
@@ -266,6 +283,8 @@ test('register animals from a checked-in booking: checks, sizes, duplicate tag, 
   const row = (tag: string) => section(page, 'الحيوانات').getByRole('listitem').filter({ hasText: tag });
   await expect(row(first)).toContainText('عربون مستحق');
   await expect(row(first)).toContainText(sar(150000, 'ar'));
+  // QA P5U-5: the credit went to this first animal, so the booking no longer offers it.
+  await expect(kv(page, 'خصم الرسوم من سعر الحيوان')).toHaveText('استُخدم مع أول حيوان مسجّل');
 
   // The seeded animal's tag is taken; then deposit 0 is paid at once.
   await follow(page, page.getByRole('link', { name: 'تسجيل الحيوان' }), /\/animal$/);

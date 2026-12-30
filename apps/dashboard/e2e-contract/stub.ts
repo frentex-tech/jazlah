@@ -1,4 +1,5 @@
 import { createServer, type Server } from 'node:http';
+import { Server as IoServer, type Namespace } from 'socket.io';
 import { test as base, expect, type BrowserContext } from '@playwright/test';
 import type { components, paths } from '../src/api/schema';
 import { adminMe } from './fixtures';
@@ -35,6 +36,23 @@ export class Stub {
   private routes: Route[] = [];
   calls: Call[] = [];
   unhandled: string[] = [];
+  /** The API's `/rt` socket namespace: refuses every handshake (as an API without the gateway would) until a test
+   * calls `realtime()`; `handshakes` holds the access token of each admitted one. */
+  private rt: Namespace | null = null;
+  private live: boolean | 'stall' = false;
+  handshakes: string[] = [];
+
+  /** Admits the dashboard relay's sockets on `/rt` for this test; `stall` never answers their handshake (a socket that
+   * stays in "connecting" with no error, as QA P5U-1's did). */
+  realtime(mode: 'stall' | true = true) {
+    this.live = mode;
+    return this;
+  }
+
+  /** Emits an event to every admitted `/rt` socket (the API's room emit, as far as one session goes). */
+  emit(event: string, payload: Record<string, unknown>) {
+    this.rt?.emit(event, payload);
+  }
 
   /** Replies to `method path` (path as in openapi.json, `{id}` matching one segment); the latest one set wins, and a
    * literal path (`…/counts`) wins over a `{id}` one, as in the API's router. */
@@ -53,6 +71,9 @@ export class Stub {
     this.routes = [];
     this.calls = [];
     this.unhandled = [];
+    this.live = false;
+    this.handshakes = [];
+    this.rt?.disconnectSockets(true);
   }
 
   listen(port: number) {
@@ -61,13 +82,6 @@ export class Stub {
       req.on('data', (c: Buffer) => chunks.push(c));
       req.on('end', () => {
         const url = new URL(req.url ?? '/', 'http://stub');
-        // The realtime relay probes this stub with socket.io handshakes it cannot answer
-        // (this is an HTTP stub): refuse them without recording, so no suite's unhandled
-        // list fills with transport noise that is not an API call.
-        if (url.pathname === '/socket.io/') {
-          res.writeHead(400).end();
-          return;
-        }
         const raw = Buffer.concat(chunks).toString();
         const call: Call = { method: req.method ?? 'GET', path: url.pathname, query: url.searchParams, body: raw ? JSON.parse(raw) : null, auth: req.headers.authorization ?? null, idempotencyKey: (req.headers['idempotency-key'] as string | undefined) ?? null };
         this.calls.push(call);
@@ -79,13 +93,25 @@ export class Stub {
         res.writeHead(status, { 'Content-Type': 'application/json' }).end(body === null ? undefined : JSON.stringify(body));
       });
     });
+    // socket.io takes its own `/socket.io/` requests before the handler above sees them.
+    const io = new IoServer(server, { serveClient: false });
+    this.rt = io.of('/rt');
+    this.rt.use((socket, next) => {
+      if (!this.live) return next(new Error('realtime is off in this test'));
+      if (this.live === 'stall') return;
+      this.handshakes.push(String(socket.handshake.auth?.token ?? ''));
+      next();
+    });
+    server.once('close', () => void io.close());
     return new Promise<Server>((resolve) => server.listen(port, () => resolve(server)));
   }
 }
 
-export const TOKEN = { admin: 'stub-at-admin', vendor: 'stub-at-vendor', kitchen: 'stub-at-kitchen' } as const;
+// As long as a real JWT: a short token hid QA P5U-1, where the relay's socket frames of 48 bytes or more failed.
+const jwt = (panel: string) => `stub-at-${panel}.${'x'.repeat(240)}`;
+export const TOKEN = { admin: jwt('admin'), vendor: jwt('vendor'), kitchen: jwt('kitchen') } as const;
 
-/** A staff session as the dashboard's sign-in leaves it (cookies only); the stub sees `Bearer stub-at-<panel>`. */
+/** A staff session as the dashboard's sign-in leaves it (cookies only); the stub sees `Bearer stub-at-<panel>.…`. */
 export async function signInAs(context: BrowserContext, panels: (keyof typeof TOKEN)[]) {
   const base = { url: `http://localhost:${process.env.PORT ?? 3003}`, httpOnly: true };
   await context.addCookies([
@@ -105,6 +131,7 @@ export const test = base.extend<{ api: Stub }, { stub: Stub }>({
       const stub = new Stub();
       const server = await stub.listen(STUB_PORT);
       await use(stub);
+      stub.reset(); // ends the open /rt sockets, which would hold the close
       await new Promise((r) => server.close(r));
     },
     { scope: 'worker' },
