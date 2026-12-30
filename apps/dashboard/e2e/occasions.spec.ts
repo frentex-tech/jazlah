@@ -174,6 +174,8 @@ test('a linked animal: its card, the auto-line hint, and the quote adds its line
   await expect(page.getByText('سطر الحيوان المرتبط ينضاف تلقائي بسعره المتفق عليه، وسعر الذبيحة لطلبات العميل بس.')).toBeVisible();
   // The summary follows the form (P5U3-1): 8 × 100 SAR for the customer's carcasses + the animal at 1,850 = 2,650.00.
   const summary = page.getByRole('region', { name: 'ملخص العرض' });
+  // P5U4-3: the count beside the carcass price is the customer's carcasses (8), never the animal line (#1108).
+  await expect(page.getByRole('region', { name: 'التسعير' }).getByText('عدد الذبائح', { exact: true }).locator('..')).toHaveText(/عدد الذبائح\s*8$/);
   await page.getByLabel(UI.carcassUnit).fill('100');
   await page.getByLabel(UI.services).fill('0');
   await page.getByLabel(UI.delivery).fill('0');

@@ -9,7 +9,7 @@ import { pick, pickDate } from './pickers';
 // 11 Jan booked (Al Wadi, free, خالد). Numbers: VS-4821 the contract's; سارة VS-4801, فهد 02, نورة 03, ماجد 04, ريم 05, عبدالله 06, Al Wadi 07/08.
 // Read only, so the store never changes; the flag is turned off after each test.
 
-const UI = { nav: 'زيارات المزارع', title: 'زيارات المزارع', notFound: 'الصفحة غير موجودة', empty: 'لا توجد زيارات', next: 'الصفحة التالية' } as const;
+const UI = { nav: 'زيارات المزارع', title: 'زيارات المزارع', notFound: 'الصفحة غير موجودة', empty: 'ما فيه زيارات', next: 'الصفحة التالية' } as const;
 // §2, exactly.
 const AR = { pending_payment: 'بانتظار الدفع', booked: 'مؤكدة', checked_in: 'تم الحضور', completed: 'تمت الزيارة', cancelled: 'ملغاة', no_show: 'لم يحضر', expired: 'انتهت مهلة الدفع' };
 const BOOKING = '0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c21';
@@ -141,7 +141,7 @@ test('the detail: read only, every field, back to the list', async ({ page, cont
   await expect(main).toContainText('تم الاسترداد');
   await expect(main).toContainText('أُنشئ الحجز');
   await expect(main).toContainText('أُلغي الحجز');
-  await expect(main).toContainText('لا يُطبّق على هذا الحجز'); // P5U2-3: a cancelled booking's credit
+  await expect(main).toContainText('ما ينطبق على هذا الحجز'); // P5U2-3: a cancelled booking's credit
   // §11: no admin actions; the only button is back.
   await expect(main.getByRole('button')).toHaveText(['رجوع']);
   await follow(page, main.getByRole('button', { name: 'رجوع' }), /\/admin\/visits\?status=cancelled/);
@@ -150,7 +150,7 @@ test('the detail: read only, every field, back to the list', async ({ page, cont
   await expect(page.getByRole('heading', { level: 1, name: /VS-4821/ })).toBeVisible();
   await expect(main).toContainText('محمد العتيبي');
   await expect(main).toContainText('مدفوع'); // payment captured
-  await expect(main).toContainText('يُتاح بعد تسجيل الحضور'); // booked: the fee credit is not earned yet
+  await expect(main).toContainText('يصير متاح بعد تسجيل الحضور'); // booked: the fee credit is not earned yet
 
   // P5U-8: the booking's animals, read only (no cancel for the admin).
   await page.goto('/admin/visits/0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c02');
@@ -161,13 +161,13 @@ test('the detail: read only, every field, back to the list', async ({ page, cont
   await expect(animals.first()).toContainText('SA-1024');
   await expect(animals.first()).toContainText('عربون مدفوع');
   await expect(animals.nth(1)).toContainText('عربون مستحق');
-  await expect(main).toContainText('استُخدم مع أول حيوان مسجّل'); // P5U2-3: the first animal took the credit
+  await expect(main).toContainText('انخصم مع أول حيوان انسجّل'); // P5U2-3: the first animal took the credit
   await expect(main.getByRole('button')).toHaveText(['رجوع']);
   await page.goto(`/admin/visits/${BOOKING}`);
-  await expect(main.getByRole('region', { name: 'الحيوانات' })).toContainText('لم يُسجّل حيوان من هذه الزيارة.');
+  await expect(main.getByRole('region', { name: 'الحيوانات' })).toContainText('ما انسجّل أي حيوان من هذه الزيارة.');
 
   await page.goto('/admin/visits/00000000-0000-4000-8000-000000000000');
-  await expect(main).toContainText('الحجز غير موجود');
+  await expect(main).toContainText('الحجز مو موجود');
 });
 
 test('an orders-only staff: the list loads, without the vendor filter (its vendors are the settings area\'s)', async ({ page, context }) => {
