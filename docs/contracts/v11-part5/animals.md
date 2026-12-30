@@ -413,7 +413,7 @@ Effect:
   - `OCCASION_QUOTE_ANIMAL_MISSING` is no longer returned (the code stays reserved).
   - The admin occasion detail shows the animal from `linkedAnimal` and `prepaidHalalas` (already in the response).
 - **No match between the animal and the request's lines:** link-occasion checks only the platform vendor and `needs_quote`. A lamb can be linked to a request for goats; the admin sees the animal in the detail and its line in the quote, and can reject the request.
-- **The quote must leave something to pay (#1068):** a total at or under the animal's deposit + credit is refused with `422 OCCASION_QUOTE_COVERED_BY_ANIMAL` (`details.prepaidHalalas`): the customer would have no payment to make, so the request could never move. The admin adds the occasion's other lines.
+- **The quote must leave something to pay (#1068), now a guard only (P5A3):** a total at or under the animal's deposit + credit is refused with `422 OCCASION_QUOTE_COVERED_BY_ANIMAL` (`details.prepaidHalalas`): the customer would have no payment to make, so the request could never move. Since the quote adds the animal line at its agreed price (P5U2-1), and the customer's lines cost at least 1 halala each, the total is always above deposit + credit, so the check can't fire today. It stays as a safety net; clients keep its message.
 - **The animal's deposit and credit count as already paid toward the occasion (A2):**
   - They are subtracted from the occasion's deposit first, then from the balance.
   - The occasion request shows `prepaidHalalas`, and the occasion's `depositDueHalalas` and `balanceDueHalalas` after the subtraction.

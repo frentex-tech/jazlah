@@ -47,10 +47,7 @@ export class FollowAnimalOrderUseCase {
 
   async execute(change: AnimalOrderChange): Promise<void> {
     const held = await this.animals.findByOrderId(change.orderId);
-    const order =
-      held === null || change.to === 'cancelled' || change.to === 'returned'
-        ? await this.orders.execute(change.orderId)
-        : null;
+    const order = await this.orders.execute(change.orderId);
     const linkedId =
       held === null && order?.occasionRequestId != null
         ? order.reservedAnimalId
@@ -59,6 +56,8 @@ export class FollowAnimalOrderUseCase {
       held ??
       (linkedId === null ? null : await this.animals.findById(linkedId));
     if (found === null) return;
+    // The vendor enters the real slaughter time; a delivered order without one falls back to now (P5A3-3).
+    const slaughteredAt = order?.slaughteredAt ?? this.clock.now();
     const unsold = change.to === 'cancelled' || change.to === 'returned';
     const slaughtered =
       !unsold || change.to === 'returned' || order?.slaughteredAt != null;
@@ -74,13 +73,13 @@ export class FollowAnimalOrderUseCase {
       let current = animal;
       if (animal.status === 'scheduled') {
         current = slaughtered
-          ? ReservedAnimalStateMachine.markSlaughtered(animal, this.clock.now())
+          ? ReservedAnimalStateMachine.markSlaughtered(animal, slaughteredAt)
           : ReservedAnimalStateMachine.orderReleased(animal);
         await this.animals.save(current);
       } else if (animal.status === 'linked_occasion' && slaughtered) {
         current = ReservedAnimalStateMachine.markSlaughtered(
           animal,
-          this.clock.now(),
+          slaughteredAt,
         );
         await this.animals.save(current);
       }

@@ -1,3 +1,5 @@
+import { linkedAnimal } from '../domain/fakes/linked-animal.fake';
+import { occasionAnimalLineChange } from '../domain/occasion-animal-line-change';
 import { OCCASION_KIT, occasionTestKit } from './occasion-test-kit.fake';
 import { RequestOccasionChangeUseCase } from './request-occasion-change.use-case';
 
@@ -41,6 +43,23 @@ describe('RequestOccasionChangeUseCase', () => {
       expect(requests.locks).toEqual([request.id]);
     },
   );
+
+  it('leaves the linked animal’s line out of the estimate reset (P5A3-1)', async () => {
+    const { useCase, seed, requests } = setUp();
+    const request = await seed({ status: 'quoted' });
+    const withAnimal = await requests.applyAnimalLineChange(
+      request.id,
+      occasionAnimalLineChange(request.lines, linkedAnimal(50_000, 0)),
+    );
+    expect(withAnimal.lines).toHaveLength(2);
+    const view = await useCase.execute(
+      OCCASION_KIT.userId,
+      request.id,
+      'نبيها ثلاث',
+    );
+    expect(view.request.status).toBe('needs_quote');
+    expect(view.request.delivery.halalas).toBe(2_500);
+  });
 
   it('refuses any other status', async () => {
     const { useCase, seed } = setUp();

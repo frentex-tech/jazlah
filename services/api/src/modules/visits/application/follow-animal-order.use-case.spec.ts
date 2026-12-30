@@ -72,6 +72,25 @@ describe('FollowAnimalOrderUseCase', () => {
     }
   });
 
+  it('takes the slaughter time from the order, or now when it has none (P5A3-3)', async () => {
+    const at = new Date(KIT.now.getTime() - 10 * 60_000);
+    for (const [orderAt, expected] of [
+      [at, at],
+      [null, KIT.now],
+    ] as const) {
+      const { kit, follow, seedScheduled } = setup(orderAt);
+      const animal = await seedScheduled();
+      await follow.execute({ orderId: 'order-1', to: 'delivered' });
+      expect((await kit.animals.findById(animal.id))?.slaughteredAt).toEqual(
+        expected,
+      );
+    }
+    const { kit, follow, seedLinked } = setup(at);
+    const linked = await seedLinked();
+    await follow.execute({ orderId: 'order-1', to: 'preparing' });
+    expect((await kit.animals.findById(linked.id))?.slaughteredAt).toEqual(at);
+  });
+
   it('keeps the animal slaughtered when the order is cancelled after slaughter', async () => {
     const { kit, follow, seedScheduled } = setup(KIT.now);
     const animal = await seedScheduled();

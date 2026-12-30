@@ -9,7 +9,7 @@ import type { OccasionRequestTransition } from './occasion-request-transition.ty
  * `reviewReason: change_request` and the note. The quote is cleared (it stays in the
  * timeline), the deposit share with it, and the price goes back to the estimate: each
  * line at `estimateUnit`, services 0, and the estimate's delivery (what the estimate holds
- * beyond its lines). Cooked and raw lines together (a request made before the rule):
+ * beyond its lines; the linked animal's line is left out, as it was never in the estimate). Cooked and raw lines together (a request made before the rule):
  * OCCASION_COOKING_MIXED (`assertOccasionCookingIsolated`).
  */
 export function requestOccasionChange(
@@ -20,9 +20,12 @@ export function requestOccasionChange(
   assertOccasionAction(request, 'request_change', 'customer', now);
   assertOccasionCookingIsolated(request.lines);
   const estimateLines = Money.sum(
-    request.lines.map((line) =>
-      line.estimateUnit.add(line.cookExtraPerUnit).multiply(line.quantity),
-    ),
+    request.lines
+      // The linked animal's line (P5U2-1) was never in the estimate; the next quote keeps or drops it.
+      .filter((line) => line.names.reservedAnimalId === undefined)
+      .map((line) =>
+        line.estimateUnit.add(line.cookExtraPerUnit).multiply(line.quantity),
+      ),
   );
   return {
     request: {
