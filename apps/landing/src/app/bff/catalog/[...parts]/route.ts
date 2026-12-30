@@ -1,3 +1,4 @@
+import { validFeedQuery } from '@/features/feed/filters';
 import { isIP } from 'node:net';
 import createClient from 'openapi-fetch';
 import type { paths } from '@jazlah/api-client';
@@ -58,6 +59,26 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
   let id = parts[1];
   const query = request.nextUrl.searchParams;
   const ip = request.headers.get('x-jazla-ip') ?? '';
+  if (resource === 'feed') {
+    if (parts.length < 2 || parts.length > 3 || !validFeedQuery(id, sub, query)) return failure(400, 'VALIDATION_FAILED');
+    try {
+      const upstream = new URL('/v1/public/' + parts.join('/'), process.env.API_ORIGIN);
+      upstream.search = query.toString();
+      const response = await fetch(upstream, {
+        cache: 'no-store', redirect: 'error',
+        headers: isIP(ip) ? { 'X-Forwarded-For': ip } : {},
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        if (response.status === 404 && typeof data.details?.reason === 'string')
+          return Response.json({ code: data.code, details: { reason: data.details.reason } }, { status: 404, headers: noStore });
+        return failure(response.status, data.code, response.headers.get('Retry-After'));
+      }
+      return Response.json(data, { headers: noStore });
+    } catch {
+      return failure(502, 'UPSTREAM_UNAVAILABLE');
+    }
+  }
   const api = createClient<paths>({
     baseUrl: process.env.API_ORIGIN,
     headers: isIP(ip) ? { 'X-Forwarded-For': ip } : {},

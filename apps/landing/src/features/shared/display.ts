@@ -37,6 +37,24 @@ export function formatRiyadhDateTime(lang: Locale, iso: string): string {
   return riyadh(lang, iso, { hour: "2-digit", minute: "2-digit" });
 }
 
+/** The hour of a UTC instant in Riyadh. */
+export function formatRiyadhTime(lang: Locale, iso: string): string {
+  return riyadh(lang, iso, {
+    day: undefined,
+    month: undefined,
+    year: undefined,
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+/** How many days ago in Riyadh: 0 today, 1 yesterday. */
+export function riyadhDaysAgo(iso: string, now = Date.now()): number {
+  // Riyadh keeps UTC+3 all year.
+  const day = (ms: number) => Math.floor((ms + 3 * 36e5) / 864e5);
+  return day(now) - day(Date.parse(iso));
+}
+
 /** The text of a failed load: how long to wait when rate limited, else the general one. */
 export function loadErrorText(
   copy: { description: string; rateLimited: (seconds: string) => string },
