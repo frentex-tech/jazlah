@@ -8,11 +8,11 @@ import { follow, signInAs } from './helpers';
 const UI = {
   tab: 'زيارات المزارع',
   save: 'حفظ',
-  saved: 'حُفظت إعدادات الزيارات',
+  saved: 'تم حفظ إعدادات الزيارات',
   invalid: 'راجع الحقول المحددة',
   denied: 'ليست لديك صلاحية',
   closed: 'مغلق افتراضيًا',
-  noFarm: 'لم تُحدد المزرعة',
+  noFarm: 'المزرعة مو محددة',
 } as const;
 const PLATFORM = '9e000000-0000-4000-8000-000000000001'; // the admin-vendors mock's JAZLA, shared by the visits mocks
 
@@ -48,7 +48,7 @@ test('the visits tab shows with the flag off and loads the §5.4 seed', async ({
   await expect(row(page, 'جزلة')).toContainText('50.00 ر.س');
   await expect(row(page, 'جزلة')).toContainText('متاحة للعملاء');
   await expect(row(page, 'مزرعة الوادي')).toContainText(UI.noFarm);
-  await expect(row(page, 'مزرعة الوادي')).toContainText('الزيارات غير مفعّلة');
+  await expect(row(page, 'مزرعة الوادي')).toContainText('الزيارات مو مفعّلة');
   await expect(row(page, 'ملحمة النخيل')).toContainText('موقوف');
   await expect(row(page, 'ملحمة النخيل')).toContainText('المتجر موقوف');
 
@@ -88,7 +88,7 @@ test('an invalid slot shows its field error and blocks the save', async ({ page,
   const end = field(page, 'نهاية الموعد 1 يوم الاثنين');
   await end.fill('08:00');
   await expect(end).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.getByText('النهاية بعد البداية', { exact: true })).toBeVisible();
+  await expect(page.getByText('النهاية لازم تكون بعد البداية', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: UI.save, exact: true }).click();
   await expect(page.getByText(UI.invalid, { exact: true })).toBeVisible();
 
@@ -96,7 +96,7 @@ test('an invalid slot shows its field error and blocks the save', async ({ page,
   const start = field(page, 'بداية الموعد 1 يوم الثلاثاء');
   await start.fill('09:10');
   await expect(start).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.getByText('اختر وقتًا بخطوات 15 دقيقة', { exact: true })).toBeVisible();
+  await expect(page.getByText('اختر وقت بخطوات 15 دقيقة', { exact: true })).toBeVisible();
   await field(page, 'مهلة دفع العربون (ساعات)').fill('169'); // 1–168
   await page.getByRole('button', { name: UI.save, exact: true }).click();
   await expect(field(page, 'مهلة دفع العربون (ساعات)')).toHaveAttribute('aria-invalid', 'true');
@@ -113,14 +113,14 @@ test('a vendor\'s visits switch persists after a reload', async ({ page, context
   const sw = page.getByRole('switch', { name: 'تفعيل الزيارات لـ مزرعة الوادي' });
   await expect(sw).toHaveAttribute('aria-checked', 'false');
   await sw.click();
-  await expect(page.getByText('فُعّلت الزيارات لـ مزرعة الوادي', { exact: true })).toBeVisible();
+  await expect(page.getByText('تم تفعيل الزيارات لـ مزرعة الوادي', { exact: true })).toBeVisible();
   await expect(sw).toHaveAttribute('aria-checked', 'true');
-  await expect(row(page, 'مزرعة الوادي')).toContainText('حدد موقع المزرعة لتظهر للعملاء'); // on, but no farm
+  await expect(row(page, 'مزرعة الوادي')).toContainText('حدد موقع المزرعة عشان تظهر للعملاء'); // on, but no farm
   await page.reload();
   await expect(page.getByRole('switch', { name: 'تفعيل الزيارات لـ مزرعة الوادي' })).toHaveAttribute('aria-checked', 'true');
 
   await page.getByRole('switch', { name: 'تفعيل الزيارات لـ مزرعة الوادي' }).click();
-  await expect(page.getByText('أُوقفت الزيارات لـ مزرعة الوادي', { exact: true })).toBeVisible();
+  await expect(page.getByText('تم إيقاف الزيارات لـ مزرعة الوادي', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('switch', { name: 'تفعيل الزيارات لـ مزرعة الوادي' })).toHaveAttribute('aria-checked', 'false');
 });
@@ -131,7 +131,7 @@ test('the edit sheet sets the fee, the fee credit and the farm; clearing the far
   await page.getByRole('button', { name: 'تعديل زيارات مزرعة الوادي' }).click();
   const sheet = page.getByRole('dialog', { name: 'زيارات مزرعة الوادي' });
   await sheet.getByLabel('رسوم الزيارة (ر.س)').fill('25');
-  await sheet.getByLabel('تُخصم الرسوم من شراء الحيوان بعد الزيارة').check();
+  await sheet.getByLabel('تنخصم الرسوم من شراء الحيوان بعد الزيارة').check();
   await sheet.getByLabel('خط العرض').fill('40'); // 16–33
   await sheet.getByLabel('خط الطول').fill('47.25');
   await sheet.getByLabel('عنوان المزرعة (اختياري)').fill('مزرعة الوادي، الخرج');
@@ -141,20 +141,20 @@ test('the edit sheet sets the fee, the fee credit and the farm; clearing the far
   await expect(sheet.getByText('خط العرض من 16 إلى 33', { exact: true })).toBeVisible();
   await sheet.getByLabel('خط العرض').fill('24.15');
   await sheet.getByRole('button', { name: UI.save, exact: true }).click();
-  await expect(page.getByText('حُفظت زيارات مزرعة الوادي', { exact: true })).toBeVisible();
+  await expect(page.getByText('تم حفظ زيارات مزرعة الوادي', { exact: true })).toBeVisible();
   await expect(sheet).toHaveCount(0);
   await page.reload();
   const r = row(page, 'مزرعة الوادي');
   await expect(r).toContainText('25.00 ر.س');
-  await expect(r).toContainText('تُخصم من شراء الحيوان');
+  await expect(r).toContainText('تنخصم من شراء الحيوان');
   await expect(r).toContainText('مزرعة الوادي، الخرج');
   await expect(r).toContainText('تعليمات الوصول: ادخل من البوابة الشرقية');
-  await expect(r).toContainText('الزيارات غير مفعّلة'); // the sheet never turns visits on
+  await expect(r).toContainText('الزيارات مو مفعّلة'); // the sheet never turns visits on
 
   // Back to the seed: free, no credit, no farm.
   await page.getByRole('button', { name: 'تعديل زيارات مزرعة الوادي' }).click();
   await sheet.getByLabel('رسوم الزيارة (ر.س)').fill('0');
-  await sheet.getByLabel('تُخصم الرسوم من شراء الحيوان بعد الزيارة').uncheck();
+  await sheet.getByLabel('تنخصم الرسوم من شراء الحيوان بعد الزيارة').uncheck();
   await sheet.getByRole('button', { name: 'إزالة موقع المزرعة' }).click();
   await sheet.getByRole('button', { name: UI.save, exact: true }).click();
   await expect(sheet).toHaveCount(0);

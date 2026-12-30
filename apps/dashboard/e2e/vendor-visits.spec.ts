@@ -139,19 +139,19 @@ test('close an empty day and open it again; closing a day with bookings says the
   await calendar(page, context);
   const free = [2, 5, 6, 7].map((n) => addDays(today, n)).find((d) => weekdayOf(d) !== 'fri')!;
   const tab = await selectDay(page, free);
-  await expect(panel(page)).toContainText('لا حجوزات في هذا اليوم.');
+  await expect(panel(page)).toContainText('ما فيه حجوزات في هذا اليوم.');
   await panel(page).getByRole('button', { name: 'إغلاق اليوم' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText(`إغلاق ${dayName(free)}؟`);
   await expect(dialog).toContainText('العملاء ما يقدرون يحجزون زيارة في هذا اليوم.');
   await dialog.getByRole('button', { name: 'إغلاق اليوم' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText(`أُغلق ${dayName(free)}.`)).toBeVisible();
+  await expect(page.getByText(`تم إغلاق ${dayName(free)}.`)).toBeVisible();
   await expect(tab).toContainText('مغلق');
-  await expect(panel(page)).toContainText('هذا اليوم مغلق للزيارات.');
+  await expect(panel(page)).toContainText('هذا اليوم مقفل للزيارات.');
 
   await panel(page).getByRole('button', { name: 'فتح اليوم' }).click();
-  await expect(page.getByText(`فُتح ${dayName(free)}.`)).toBeVisible();
+  await expect(page.getByText(`تم فتح ${dayName(free)}.`)).toBeVisible();
   await expect(tab).not.toContainText('مغلق');
   await expect(panel(page).getByRole('button', { name: 'إغلاق اليوم' })).toBeVisible();
 
@@ -160,7 +160,7 @@ test('close an empty day and open it again; closing a day with bookings says the
   await page.goto('/vendor/visits');
   await selectDay(page, busy);
   await panel(page).getByRole('button', { name: 'إغلاق اليوم' }).click();
-  await expect(dialog).toContainText('عندك حجز واحد فيه، ويبقى كما هو، وتقدر تلغيه من تفاصيله.'); // QA P5U-4: singular agreement
+  await expect(dialog).toContainText('عندك حجز واحد فيه، ويبقى مثل ما هو، وتقدر تلغيه من تفاصيله.'); // QA P5U-4: singular agreement
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 
@@ -168,10 +168,10 @@ test('close an empty day and open it again; closing a day with bookings says the
   const far = [21, 20].map((n) => addDays(today, n)).find((d) => weekdayOf(d) !== 'fri')!;
   await page.goto('/vendor/visits');
   const farTab = await selectDay(page, far);
-  await expect(page.getByRole('status').filter({ hasText: 'لا زيارات هذا الأسبوع' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'ما فيه زيارات هذا الأسبوع' })).toBeVisible();
   await expect(page.getByRole('tab')).toHaveCount(7);
   await expect(page.getByRole('button', { name: 'تصدير' })).toBeDisabled();
-  await expect(panel(page)).toContainText('لا حجوزات في هذا اليوم.');
+  await expect(panel(page)).toContainText('ما فيه حجوزات في هذا اليوم.');
   await panel(page).getByRole('button', { name: 'إغلاق اليوم' }).click();
   await dialog.getByRole('button', { name: 'إغلاق اليوم' }).click();
   await expect(farTab).toContainText('مغلق');
@@ -216,10 +216,10 @@ test('booking detail: status, phone, fee; check-in equals a fresh GET; cancel ne
   await page.getByRole('button', { name: 'إلغاء الزيارة' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'إلغاء الزيارة' }).click();
-  await expect(dialog).toContainText('اكتب سببًا من 2 إلى 300 حرف.');
+  await expect(dialog).toContainText('اكتب سبب من 2 إلى 300 حرف.');
   await dialog.getByLabel('سبب الإلغاء').fill('ظ');
   await dialog.getByRole('button', { name: 'إلغاء الزيارة' }).click();
-  await expect(dialog).toContainText('اكتب سببًا من 2 إلى 300 حرف.');
+  await expect(dialog).toContainText('اكتب سبب من 2 إلى 300 حرف.');
   await dialog.getByLabel('سبب الإلغاء').fill('ظرف طارئ في المزرعة');
   await dialog.getByRole('button', { name: 'إلغاء الزيارة' }).click();
   await expect(dialog).toBeHidden();
@@ -228,7 +228,7 @@ test('booking detail: status, phone, fee; check-in equals a fresh GET; cancel ne
   await expect(kv(card, 'سبب الإلغاء')).toHaveText('ظرف طارئ في المزرعة');
   await expect(kv(page, 'المبلغ المسترد')).toHaveText(`${sar(5000, 'ar')}تم الاسترداد`);
   await expect(page.getByRole('button', { name: /إلغاء الزيارة|تسجيل الحضور|لم يحضر/ })).toHaveCount(0);
-  await expect(kv(page, 'خصم الرسوم من سعر الحيوان')).toHaveText('لا يُطبّق على هذا الحجز'); // QA P5U-5: refunded, not «متاح»
+  await expect(kv(page, 'خصم الرسوم من سعر الحيوان')).toHaveText('ما ينطبق على هذا الحجز'); // QA P5U-5: refunded, not «متاح»
   await page.reload();
   await expect(kv(card, 'الحالة')).toHaveText('ملغاة');
 
@@ -248,7 +248,7 @@ test('register animals from a checked-in booking: checks, sizes, duplicate tag, 
   await calendar(page, context);
   await follow(page, panel(page).getByRole('link', { name: /عبدالرحمن الدوسري/ }), detail);
   await expect(kv(section(page, 'الحجز'), 'الحالة')).toHaveText('تم الحضور');
-  await expect(section(page, 'الحيوانات')).toContainText('لم يُسجّل حيوان من هذه الزيارة بعد.');
+  await expect(section(page, 'الحيوانات')).toContainText('ما انسجّل أي حيوان من هذه الزيارة للحين.');
   await follow(page, page.getByRole('link', { name: 'تسجيل الحيوان' }), /\/animal$/);
   await h1(page, 'تسجيل حيوان');
   await expect(section(page, 'العميل')).toContainText('عبدالرحمن الدوسري');
@@ -257,7 +257,7 @@ test('register animals from a checked-in booking: checks, sizes, duplicate tag, 
   // Empty: the product, tag and price are asked for.
   await submit.click();
   await expect(page.getByText('اختر المنتج والحجم.')).toBeVisible();
-  await expect(page.getByText('اكتب رقم الأذن، حتى 32 حرفًا.')).toBeVisible();
+  await expect(page.getByText('اكتب رقم الأذن، بحد أقصى 32 حرف.')).toBeVisible();
   await expect(page.getByText('اكتب السعر المتفق عليه.')).toBeVisible();
 
   // A product shows its sizes; a one-size product picks it.
@@ -275,16 +275,16 @@ test('register animals from a checked-in booking: checks, sizes, duplicate tag, 
   await page.getByLabel(/^السعر \(/).fill('1500');
   await page.getByLabel(/^العربون \(/).fill('2000');
   await submit.click();
-  await expect(page.getByText('العربون لا يزيد عن السعر.')).toBeVisible();
+  await expect(page.getByText('العربون ما يزيد عن السعر.')).toBeVisible();
   await page.getByLabel(/^العربون \(/).fill('300');
   await submit.click();
   await expect(page).toHaveURL(detail);
-  await expect(page.getByText(`سُجّل الحيوان ${first}، ووصل للعميل إشعار.`)).toBeVisible();
+  await expect(page.getByText(`تم تسجيل الحيوان ${first}، ووصل للعميل إشعار.`)).toBeVisible();
   const row = (tag: string) => section(page, 'الحيوانات').getByRole('listitem').filter({ hasText: tag });
   await expect(row(first)).toContainText('عربون مستحق');
   await expect(row(first)).toContainText(sar(150000, 'ar'));
   // QA P5U-5: the credit went to this first animal, so the booking no longer offers it.
-  await expect(kv(page, 'خصم الرسوم من سعر الحيوان')).toHaveText('استُخدم مع أول حيوان مسجّل');
+  await expect(kv(page, 'خصم الرسوم من سعر الحيوان')).toHaveText('انخصم مع أول حيوان انسجّل');
 
   // The seeded animal's tag is taken; then deposit 0 is paid at once.
   await follow(page, page.getByRole('link', { name: 'تسجيل الحيوان' }), /\/animal$/);
@@ -306,7 +306,7 @@ test('register animals from a checked-in booking: checks, sizes, duplicate tag, 
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('السبب').fill('لا');
   await dialog.getByRole('button', { name: 'إلغاء الحيوان' }).click();
-  await expect(dialog).toContainText('اكتب سببًا من 3 إلى 300 حرف.');
+  await expect(dialog).toContainText('اكتب سبب من 3 إلى 300 حرف.');
   await dialog.getByLabel('السبب').fill('العميل غيّر رأيه');
   await dialog.getByRole('button', { name: 'إلغاء الحيوان' }).click();
   await expect(dialog).toBeHidden();
@@ -329,10 +329,10 @@ test('slots: edit a weekday with a bad slot, save, back to the default; add and 
   await third.getByLabel('إلى').fill('19:00');
   await third.getByLabel('السعة (زوار)').fill('5');
   await sat.getByRole('button', { name: 'حفظ' }).click();
-  await expect(sat.getByRole('alert')).toHaveText('بداية كل موعد قبل نهايته.');
+  await expect(sat.getByRole('alert')).toHaveText('بداية كل موعد لازم تكون قبل نهايته.');
   await third.getByLabel('إلى').fill('21:00');
   await sat.getByRole('button', { name: 'حفظ' }).click();
-  await expect(page.getByText('حُفظت المواعيد.')).toBeVisible();
+  await expect(page.getByText('تم حفظ المواعيد.')).toBeVisible();
   await expect(sat).toContainText('مخصّص');
   await expect(sat).toContainText('8:00 م – 9:00 م · السعة 5');
   await page.reload();
@@ -340,7 +340,7 @@ test('slots: edit a weekday with a bad slot, save, back to the default; add and 
 
   await sat.getByRole('button', { name: 'تعديل' }).click();
   await sat.getByRole('button', { name: 'رجوع للافتراضي' }).click();
-  await expect(page.getByText('رجع السبت للافتراضي.')).toBeVisible();
+  await expect(page.getByText('السبت رجع للافتراضي.')).toBeVisible();
   await expect(sat).toContainText('الافتراضي من المنصة');
   await expect(sat).not.toContainText('السعة 5');
 
@@ -350,7 +350,7 @@ test('slots: edit a weekday with a bad slot, save, back to the default; add and 
   await dates.getByRole('button', { name: 'إضافة يوم' }).click();
   await pickDate(dates.getByLabel('اليوم', { exact: true }), day);
   await dates.getByRole('button', { name: 'حفظ' }).click();
-  await expect(page.getByText('حُفظت المواعيد.')).toBeVisible();
+  await expect(page.getByText('تم حفظ المواعيد.')).toBeVisible();
   const longDay = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
   const item = dates.getByRole('listitem').filter({ hasText: longDay });
   await expect(item).toContainText('مغلق');
@@ -373,7 +373,7 @@ test('settings: fee and credit saved and kept after a reload; a latitude outside
   await fee.fill('75');
   await credit.click();
   await save.click();
-  await expect(page.getByText('حُفظت إعدادات الزيارات.')).toBeVisible();
+  await expect(page.getByText('تم حفظ إعدادات الزيارات.')).toBeVisible();
   await page.reload();
   await expect(fee).toHaveValue('75.00');
   await expect(credit).toHaveAttribute('aria-checked', 'false');
@@ -385,12 +385,12 @@ test('settings: fee and credit saved and kept after a reload; a latitude outside
   await expect(en).toHaveValue('');
   await en.fill('Use the north gate.');
   await save.click();
-  await expect(page.getByText('حُفظت إعدادات الزيارات.').first()).toBeVisible();
+  await expect(page.getByText('تم حفظ إعدادات الزيارات.').first()).toBeVisible();
   await page.reload();
   await expect(en).toHaveValue('Use the north gate.');
   await en.fill('');
   await save.click();
-  await expect(page.getByText('حُفظت إعدادات الزيارات.').first()).toBeVisible();
+  await expect(page.getByText('تم حفظ إعدادات الزيارات.').first()).toBeVisible();
 
   await page.getByLabel('خط العرض').fill('40');
   await save.click();
@@ -399,7 +399,7 @@ test('settings: fee and credit saved and kept after a reload; a latitude outside
   await fee.fill('50');
   await credit.click();
   await save.click();
-  await expect(page.getByText('حُفظت إعدادات الزيارات.')).toBeVisible();
+  await expect(page.getByText('تم حفظ إعدادات الزيارات.')).toBeVisible();
   await page.reload();
   await expect(fee).toHaveValue('50.00');
   await expect(credit).toHaveAttribute('aria-checked', 'true');
@@ -411,11 +411,11 @@ test('a store without visits enabled: the calendar says so; the settings read wi
   await context.addCookies([{ url: `http://localhost:${process.env.PORT ?? 3001}`, httpOnly: true, name: 'jz_at_vendor', value: 'mock-at-vendor-novisits' }]);
   await page.goto('/vendor');
   await follow(page, nav(page).getByRole('link', { name: 'الزيارات والمواشي' }), /\/vendor\/visits$/);
-  const off = page.getByRole('status').filter({ hasText: 'الزيارات غير مفعّلة لمتجرك' });
+  const off = page.getByRole('status').filter({ hasText: 'الزيارات مو مفعّلة لمتجرك' });
   await expect(off).toBeVisible();
   await expect(page.getByRole('tab')).toHaveCount(0);
   await follow(page, page.getByRole('link', { name: 'عرض الإعدادات' }), /\/vendor\/visits\/settings$/);
-  await expect(page.getByText('مدير المنصة لم يفعّل الزيارات لمتجرك بعد، فلا يمكن حفظ الإعدادات حتى يفعّلها.')).toBeVisible();
+  await expect(page.getByText('مدير المنصة ما فعّل الزيارات لمتجرك للحين، وما تقدر تحفظ الإعدادات لين يفعّلها.')).toBeVisible();
   await expect(page.getByLabel(/^الرسوم \(/)).toHaveValue('50.00');
   await expect(kv(page, 'الزيارات')).toHaveText('غير مفعّلة');
   await expect(page.getByRole('button', { name: 'حفظ الإعدادات' })).toBeDisabled();
