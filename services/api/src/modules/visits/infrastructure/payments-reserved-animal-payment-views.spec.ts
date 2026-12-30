@@ -63,6 +63,25 @@ describe('PaymentsReservedAnimalPaymentViews', () => {
     ).toMatchObject({ id: kept.id, status: 'captured' });
   });
 
+  it('shows the kept deposit while a late capture is still captured with its refund pending, and a vendor-refunded one alone (P5A2-3)', async () => {
+    const { payments, views, pay } = setup();
+    const kept = await pay('animal-1');
+    const late = await pay('animal-1');
+    await payments.move(kept, 'captured');
+    await payments.move(late, 'captured');
+    await payments.startRefund(late, 'late_capture');
+    expect(
+      (await views.latestDepositsOf(['animal-1'])).get('animal-1'),
+    ).toMatchObject({ id: kept.id, status: 'captured' });
+
+    const only = await pay('animal-2');
+    await payments.move(only, 'captured');
+    await payments.startRefund(only, 'animal_deposit_refund');
+    expect(
+      (await views.latestDepositsOf(['animal-2'])).get('animal-2'),
+    ).toMatchObject({ id: only.id });
+  });
+
   it('shows no page once the attempt is no longer initiated, or without a base URL', async () => {
     const { payments, views, pay } = setup();
     const attempt = await pay('animal-1');

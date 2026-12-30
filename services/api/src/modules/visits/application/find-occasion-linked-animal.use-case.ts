@@ -46,8 +46,17 @@ export class FindOccasionLinkedAnimalUseCase implements OccasionLinkedAnimals {
     return {
       id: animal.id,
       number: formatAnimalNumber(animal.number),
-      product: { id: product.id, name: product.name },
-      size: { id: size.id, name: size.name },
+      product: {
+        id: product.id,
+        name: product.name,
+        imageUrl: product.imageUrl,
+      },
+      size: {
+        id: size.id,
+        name: size.name,
+        approxWeightGrams: size.approxWeightGrams,
+        tag: size.tag,
+      },
       tagNumber: animal.tagNumber,
       agreedPrice: animal.agreedPrice,
       deposit: animal.deposit,

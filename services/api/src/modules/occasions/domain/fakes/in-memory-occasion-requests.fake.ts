@@ -1,3 +1,4 @@
+import type { OccasionAnimalLineChange } from '../occasion-animal-line-change.type';
 import type { Page } from '@common/pagination/page.type';
 import type { PageRequest } from '@common/pagination/page-request.type';
 import { isQuoteExpired } from '../is-quote-expired';
@@ -63,7 +64,12 @@ export class InMemoryOccasionRequests implements OccasionRequestRepository {
   listNeedsQuoteIdsOf(userId: string): Promise<readonly string[]> {
     return Promise.resolve(
       this.requests
-        .filter((r) => r.userId === userId && r.status === 'needs_quote')
+        .filter(
+          (r) =>
+            r.userId === userId &&
+            r.status === 'needs_quote' &&
+            r.lines.every((line) => line.cookDishId === null),
+        )
         .map((r) => r.id),
     );
   }
@@ -75,6 +81,30 @@ export class InMemoryOccasionRequests implements OccasionRequestRepository {
   lockForWrite(id: string): Promise<OccasionRequest | null> {
     this.locks.push(id);
     return this.findForAdmin(id);
+  }
+
+  applyAnimalLineChange(
+    id: string,
+    change: OccasionAnimalLineChange,
+  ): Promise<OccasionRequest> {
+    const request = this.requests.find((r) => r.id === id);
+    if (request === undefined) throw new RangeError(`No request ${id}`);
+    const kept = request.lines.filter(
+      (line) => !change.removeLineIds.includes(line.id),
+    );
+    const position = Math.max(-1, ...request.lines.map((l) => l.position)) + 1;
+    const stored: OccasionRequest = {
+      ...request,
+      lines:
+        change.add === null
+          ? kept
+          : [
+              ...kept,
+              { ...change.add, id: `${id}-line-${position}`, position },
+            ],
+    };
+    this.requests = this.requests.map((r) => (r.id === id ? stored : r));
+    return Promise.resolve(stored);
   }
 
   save(

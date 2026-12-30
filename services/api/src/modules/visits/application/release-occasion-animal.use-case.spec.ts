@@ -1,8 +1,22 @@
+import type { Order } from '@modules/orders';
 import { ReleaseOccasionAnimalUseCase } from './release-occasion-animal.use-case';
 import {
+  KIT,
   reservedAnimalsKit,
   seedAnimal,
 } from './reserved-animals-test-kit.fake';
+
+function releaser(
+  kit: ReturnType<typeof reservedAnimalsKit>,
+  slaughteredAt: Date | null = null,
+) {
+  return new ReleaseOccasionAnimalUseCase(
+    kit.animals,
+    // a unit test's partial double: the use case reads `slaughteredAt`
+    { execute: () => Promise.resolve({ slaughteredAt } as Order) },
+    kit.clock,
+  );
+}
 
 describe('ReleaseOccasionAnimalUseCase', () => {
   it('gives a linked animal back to deposit_paid once (C10)', async () => {
@@ -12,7 +26,7 @@ describe('ReleaseOccasionAnimalUseCase', () => {
       status: 'linked_occasion',
       occasionRequestId: 'request-1',
     }));
-    const useCase = new ReleaseOccasionAnimalUseCase(kit.animals);
+    const useCase = releaser(kit);
 
     await useCase.release('request-1');
     await useCase.release('request-1');
@@ -34,11 +48,27 @@ describe('ReleaseOccasionAnimalUseCase', () => {
       status: 'slaughtered',
       occasionRequestId: 'request-1',
     }));
-    const useCase = new ReleaseOccasionAnimalUseCase(kit.animals);
+    const useCase = releaser(kit);
 
     await useCase.release('request-1');
     await useCase.release('request-2');
 
     expect(kit.animals.animals[0]?.status).toBe('slaughtered');
+  });
+
+  it("keeps the animal slaughtered when the request's order was cancelled after slaughter (P5A2-1), and releases it before", async () => {
+    for (const [slaughteredAt, status] of [
+      [KIT.now, 'slaughtered'],
+      [null, 'deposit_paid'],
+    ] as const) {
+      const kit = reservedAnimalsKit();
+      await seedAnimal(kit.animals, (a) => ({
+        ...a,
+        status: 'linked_occasion',
+        occasionRequestId: 'request-1',
+      }));
+      await releaser(kit, slaughteredAt).release('request-1', 'order-1');
+      expect(kit.animals.animals[0]?.status).toBe(status);
+    }
   });
 });

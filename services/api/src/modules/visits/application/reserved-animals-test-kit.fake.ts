@@ -38,7 +38,14 @@ export function reservedAnimalsKit() {
     id: KIT.product,
     name: { ar: 'نعيمي', en: 'Naimi' },
     imageUrl: null,
-    sizes: [{ id: KIT.size, name: { ar: 'جذع', en: 'Jadha' } }],
+    sizes: [
+      {
+        id: KIT.size,
+        name: { ar: 'جذع', en: 'Jadha' },
+        approxWeightGrams: 12_000,
+        tag: { ar: 'جذع', en: 'Jadha' },
+      },
+    ],
   };
   const catalog = new FixedReservedAnimalCatalog();
   catalog.carcass.set(KIT.vendor, [product]);

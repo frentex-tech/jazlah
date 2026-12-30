@@ -515,6 +515,9 @@ enum ErrorCode {
       @JsonValue(r'ANIMAL_NOT_LINKABLE')
       ANIMAL_NOT_LINKABLE(r'ANIMAL_NOT_LINKABLE'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.
+      @JsonValue(r'ANIMAL_OCCASION_COOKED')
+      ANIMAL_OCCASION_COOKED(r'ANIMAL_OCCASION_COOKED'),
+          /// Stable error code. Clients branch on it; it is never renamed or reused.
       @JsonValue(r'OCCASION_QUOTE_ANIMAL_MISSING')
       OCCASION_QUOTE_ANIMAL_MISSING(r'OCCASION_QUOTE_ANIMAL_MISSING'),
           /// Stable error code. Clients branch on it; it is never renamed or reused.

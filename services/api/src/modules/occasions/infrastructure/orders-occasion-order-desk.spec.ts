@@ -86,8 +86,13 @@ describe('OrdersOccasionOrderDesk.place', () => {
     await desk.place(request, 'mada', {
       id: 'animal-1',
       number: 'AN-000001',
-      product: { id: 'p', name: { ar: 'نعيمي', en: 'Naimi' } },
-      size: { id: 's', name: { ar: 'جذع', en: 'Jadha' } },
+      product: { id: 'p', name: { ar: 'نعيمي', en: 'Naimi' }, imageUrl: null },
+      size: {
+        id: 's',
+        name: { ar: 'جذع', en: 'Jadha' },
+        approxWeightGrams: 12_000,
+        tag: null,
+      },
       tagNumber: 'SA-1',
       agreedPrice: Money.of(150_000),
       deposit: Money.of(50_000),

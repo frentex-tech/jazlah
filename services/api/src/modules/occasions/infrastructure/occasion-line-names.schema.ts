@@ -18,4 +18,5 @@ export const OCCASION_LINE_NAMES_SCHEMA = z.object({
   cutting: named.nullable(),
   exclusions: z.array(named),
   cookDish: named.nullable(),
+  reservedAnimalId: z.string().optional(),
 });

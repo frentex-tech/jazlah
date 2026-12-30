@@ -41,8 +41,13 @@ it('adds one job per carcass order slaughter, delivery or cancel, even when the 
   await subscriber.onOrderStatusChanged(
     event('order-4', 'delivered', 'ready_meat'),
   );
+  // An occasion order may carry a linked animal (P5A2-1).
+  await subscriber.onOrderStatusChanged(
+    event('order-5', 'preparing', 'occasion'),
+  );
   expect([...jobs.values()]).toEqual([
     { orderId: 'order-1', to: 'cancelled' },
     { orderId: 'order-2', to: 'preparing' },
+    { orderId: 'order-5', to: 'preparing' },
   ]);
 });

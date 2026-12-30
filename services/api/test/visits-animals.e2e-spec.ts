@@ -17,6 +17,7 @@ import { SMS_PORTS } from '@integrations/sms';
 import { FakeSmsProvider } from '@integrations/sms/testing';
 import { STORAGE_PORT } from '@integrations/storage';
 import { FakeStorageProvider } from '@integrations/storage/testing';
+import { OccasionOrderEventsProcessor } from '@modules/occasions/occasion-order-events.processor';
 import { ExpireOrderUseCase } from '@modules/orders';
 import { CreatePlatformVendorUseCase } from '@modules/vendors';
 import { ActOnVendorVisitBookingUseCase } from '@modules/visits/application/act-on-vendor-visit-booking.use-case';
@@ -527,7 +528,7 @@ describe('Reserved animals (e2e)', () => {
           },
         },
       ],
-      workers: [VisitsAnimalOrderEventsProcessor],
+      workers: [VisitsAnimalOrderEventsProcessor, OccasionOrderEventsProcessor],
     });
     prisma = app.get(PrismaService);
     clock.keepClearOfDayChanges(2);
@@ -1615,7 +1616,7 @@ describe('Reserved animals (e2e)', () => {
     }
   });
 
-  it('links a platform animal to a needs_quote occasion only (D7, A2, C11), requires the animal in the quote, nets its 55,000 (65,000 due, 280,000 balance), and gives it back when the request is cancelled, unpaid or paid (C10)', async () => {
+  it('links a platform animal to a needs_quote occasion only (D7, A2, C11), quotes the animal as a line of its own (P5U2-1), nets its 55,000 (65,000 due, 280,000 balance), and gives it back when the request is cancelled, unpaid or paid (C10)', async () => {
     const bookingId = await visited(platformId, null, host);
     const animalId = await platformAnimal(bookingId, 210_000, 50_000);
     await credit(host, 50_000);
@@ -1683,19 +1684,29 @@ describe('Reserved animals (e2e)', () => {
     expect(
       (await link(second, withoutAnimal.id).expect(422)).body,
     ).toMatchObject({ details: { reason: 'occasion_has_animal' } });
-    const missing = await http()
-      .post(`/v1/admin/occasions/${withoutAnimal.id}/quote`)
-      .set('Authorization', as(admin))
-      .send({
-        carcassUnitHalalas: 210_000,
-        servicesHalalas: 180_000,
-        deliveryHalalas: 10_000,
-        note: null,
-      })
-      .expect(422);
-    expect(missing.body).toMatchObject({
-      code: 'OCCASION_QUOTE_ANIMAL_MISSING',
-    });
+    // The quote adds the animal as a line of its own at its agreed price (P5U2-1): the
+    // carcass price 10,000 is the customer's line only. 10,000 + 210,000 + 180,000.
+    const added = (
+      await http()
+        .post(`/v1/admin/occasions/${withoutAnimal.id}/quote`)
+        .set('Authorization', as(admin))
+        .send({
+          carcassUnitHalalas: 10_000,
+          servicesHalalas: 170_000,
+          deliveryHalalas: 10_000,
+          note: null,
+        })
+        .expect(200)
+    ).body as Occasion & {
+      lines: { unitPriceHalalas: number; reservedAnimalId?: string | null }[];
+    };
+    expect(added.quotedHalalas).toBe(400_000);
+    expect(
+      added.lines.map((line) => [line.unitPriceHalalas, line.reservedAnimalId]),
+    ).toEqual([
+      [10_000, null],
+      [210_000, animalId],
+    ]);
 
     // Cancelled unpaid: the animal is deposit_paid again.
     await cancelOccasion(withoutAnimal.id);
@@ -1704,7 +1715,7 @@ describe('Reserved animals (e2e)', () => {
       occasionRequestId: null,
     });
 
-    // §4.4: 400,000 quoted, 30% deposit 120,000 − 55,000 prepaid.
+    // §4.4: 400,000 quoted (10,000 + the animal's 210,000 + 180,000), 30% deposit 120,000 − 55,000 prepaid.
     const withAnimal = await newOccasion(platformProduct, 'بدون رأس');
     await link(animalId, withAnimal.id).expect(200);
     const priced = (
@@ -1712,8 +1723,8 @@ describe('Reserved animals (e2e)', () => {
         .post(`/v1/admin/occasions/${withAnimal.id}/quote`)
         .set('Authorization', as(admin))
         .send({
-          carcassUnitHalalas: 210_000,
-          servicesHalalas: 180_000,
+          carcassUnitHalalas: 10_000,
+          servicesHalalas: 170_000,
           deliveryHalalas: 10_000,
           note: 'شامل الذبح والتقطيع',
         })
@@ -1750,6 +1761,168 @@ describe('Reserved animals (e2e)', () => {
       depositHalalas: 50_000,
       visitFeeCreditHalalas: FEE,
     });
+  });
+
+  it('follows the occasion order of a linked animal (P5A2-1): slaughtered then delivered stays slaughtered; cancelled after slaughter stays slaughtered, earns the credit and the deposit once and is never scheduled again; cancelled before slaughter goes back to deposit_paid', async () => {
+    const animalJobDone = (orderId: string, to: string) =>
+      waitForWorkerEvent(
+        app.get(VisitsAnimalOrderEventsProcessor).worker,
+        'completed',
+        (job) => {
+          const data = job.data as { orderId?: string; to?: string };
+          return data.orderId === orderId && data.to === to;
+        },
+      );
+    const occasionJobDone = (orderId: string) =>
+      waitForWorkerEvent(
+        app.get(OccasionOrderEventsProcessor).worker,
+        'completed',
+        (job) => (job.data as { orderId?: string }).orderId === orderId,
+      );
+    const adminMove = (orderId: string, to: string) =>
+      http()
+        .post(`/v1/admin/orders/${orderId}/transition`)
+        .set('Authorization', as(admin))
+        .send({ to })
+        .expect(200);
+    const adminCancel = (orderId: string) =>
+      http()
+        .post(`/v1/admin/orders/${orderId}/cancel`)
+        .set('Authorization', as(admin))
+        .send({ reason: 'تعذّر التسليم', refundTo: 'wallet' })
+        .expect(200);
+    const slaughter = async (orderId: string) => {
+      const done = animalJobDone(orderId, 'preparing');
+      await http()
+        .post(`/v1/admin/orders/${orderId}/start-preparing`)
+        .set('Authorization', as(admin))
+        .send({ slaughteredAt: new Date(clock.now().getTime() - 60_000) })
+        .expect(200);
+      await done;
+    };
+    /** A deposit-paid platform animal linked to a fully paid occasion: its order id. */
+    const linkedAndPaid = async (animalId: string) => {
+      const request = await newOccasion(platformProduct, 'بدون رأس');
+      await link(animalId, request.id).expect(200);
+      await http()
+        .post(`/v1/admin/occasions/${request.id}/quote`)
+        .set('Authorization', as(admin))
+        .send({
+          carcassUnitHalalas: 210_000,
+          servicesHalalas: 180_000,
+          deliveryHalalas: 10_000,
+          note: null,
+        })
+        .expect(200);
+      await http()
+        .post(`/v1/customer/occasions/${request.id}/accept-quote`)
+        .set('Authorization', as(host))
+        .expect(200);
+      for (const part of ['deposit', 'balance']) {
+        const paid = (
+          await http()
+            .post(`/v1/customer/occasions/${request.id}/pay`)
+            .set('Authorization', as(host))
+            .set('Idempotency-Key', randomUUID())
+            .send({ part, method: 'mada' })
+            .expect(200)
+        ).body as { payment: { id: string } };
+        await capture(paid.payment.id);
+      }
+      const order = await prisma.order.findFirst({
+        where: { occasionRequestId: request.id },
+        select: { id: true },
+      });
+      if (order === null) throw new Error('No occasion order');
+      return { requestId: request.id, orderId: order.id };
+    };
+    const newAnimal = async () => {
+      const bookingId = await visited(platformId, null, host);
+      const animalId = await platformAnimal(bookingId, 210_000, 50_000);
+      await credit(host, 50_000);
+      await payDeposit(animalId, 'wallet', randomUUID(), host).expect(200);
+      return animalId;
+    };
+    const earningsOf = async (animalId: string) =>
+      (
+        await prisma.outboxEvent.findMany({
+          where: {
+            topic: 'finance.visit-earnings',
+            payload: { path: ['referenceId'], equals: animalId },
+          },
+          orderBy: { createdAt: 'asc' },
+        })
+      ).map((row) => {
+        const payload = row.payload as {
+          referenceType: string;
+          grossHalalas: string;
+        };
+        return [payload.referenceType, payload.grossHalalas];
+      });
+
+    // Slaughtered, then delivered: slaughtered for good.
+    const delivered = await newAnimal();
+    const first = await linkedAndPaid(delivered);
+    await slaughter(first.orderId);
+    const slaughteredView = await mine(delivered, host);
+    expect(slaughteredView).toMatchObject({
+      status: 'slaughtered',
+      allowedActions: [],
+    });
+    await adminMove(first.orderId, 'ready');
+    await adminMove(first.orderId, 'picked_up');
+    await adminMove(first.orderId, 'out_for_delivery');
+    const handedOver = animalJobDone(first.orderId, 'delivered');
+    await adminMove(first.orderId, 'delivered');
+    await handedOver;
+    expect((await mine(delivered, host)).status).toBe('slaughtered');
+    expect(await earningsOf(delivered)).toEqual([]);
+
+    // Cancelled after slaughter: kept slaughtered, the vendor keeps the credit and the deposit (H1).
+    const unsold = await newAnimal();
+    const second = await linkedAndPaid(unsold);
+    await slaughter(second.orderId);
+    const followedAnimal = animalJobDone(second.orderId, 'cancelled');
+    const followedOccasion = occasionJobDone(second.orderId);
+    await adminCancel(second.orderId);
+    await Promise.all([followedAnimal, followedOccasion]);
+    expect((await occasion(second.requestId)).status).toBe('cancelled');
+    expect(await mine(unsold, host)).toMatchObject({
+      status: 'slaughtered',
+      allowedActions: [],
+    });
+    expect(await earningsOf(unsold)).toEqual([
+      ['visit-fee-credit', String(FEE)],
+      ['animal-deposit', '50000'],
+    ]);
+    const again = await http()
+      .post(`/v1/customer/animals/${unsold}/schedule`)
+      .set('Authorization', as(host))
+      .set('Idempotency-Key', randomUUID())
+      .send({
+        ...choice(eventDay),
+        fulfilment: { method: 'pickup', date: eventDay },
+        paymentMethod: 'mada',
+        channel: 'app',
+        locale: 'ar',
+      })
+      .expect(409);
+    expect(again.body).toMatchObject({ code: 'ANIMAL_STATUS_CONFLICT' });
+
+    // Cancelled before slaughter: back to deposit_paid with its deposit and credit (C10).
+    const released = await newAnimal();
+    const third = await linkedAndPaid(released);
+    const releasedOccasion = occasionJobDone(third.orderId);
+    const releasedAnimal = animalJobDone(third.orderId, 'cancelled');
+    await adminCancel(third.orderId);
+    await Promise.all([releasedOccasion, releasedAnimal]);
+    expect(await mine(released, host)).toMatchObject({
+      status: 'deposit_paid',
+      occasionRequestId: null,
+      depositHalalas: 50_000,
+      visitFeeCreditHalalas: FEE,
+    });
+    expect(await earningsOf(released)).toEqual([]);
   });
 
   /** The other vendor's carcass product, made once for the link test. */
