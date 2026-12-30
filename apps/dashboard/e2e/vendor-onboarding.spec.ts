@@ -32,7 +32,7 @@ test('a full application, from the phone to the pending status, survives a sessi
   await page.getByLabel('رقم السجل التجاري').fill('10104582');
   await page.getByLabel('الرقم الضريبي (اختياري)').fill('210123456700003');
   await page.getByRole('button', { name: 'التالي' }).click();
-  await expect(page.getByRole('alert').filter({ hasText: 'صحّح الحقول المظلّلة بالأحمر ثم تابع.' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'صحّح الحقول المظلّلة بالأحمر وكمّل.' })).toBeVisible();
   await expect(page.getByText('السجل التجاري 10 أرقام')).toBeVisible();
   // مجازر الفلاح's number: the mock takes the application, and its approval is refused below (VENDOR_CR_EXISTS).
   await page.getByLabel('رقم السجل التجاري').fill('1010123456');
@@ -41,7 +41,7 @@ test('a full application, from the phone to the pending status, survives a sessi
   // The email is required (vendor-emails.md §3): a bad one stays on this step.
   await page.getByLabel('البريد الإلكتروني').fill('owner@');
   await page.getByRole('button', { name: 'التالي' }).click();
-  await expect(page.getByText('اكتب بريدًا إلكترونيًا صحيحًا، مثل name@example.com')).toBeVisible();
+  await expect(page.getByText('اكتب بريد إلكتروني صحيح، مثل name@example.com')).toBeVisible();
   await page.getByLabel('البريد الإلكتروني').fill(' Owner@Example.SA ');
   await page.getByRole('button', { name: 'التالي' }).click();
 
@@ -62,7 +62,7 @@ test('a full application, from the phone to the pending status, survives a sessi
   await page.getByLabel('اسم صاحب الحساب').fill('مؤسسة الاختبار');
   await page.getByLabel('رقم الآيبان (IBAN)').fill('SA03 8000 0000 6080 1016 7518');
   await page.getByRole('button', { name: 'التالي' }).click();
-  await expect(page.getByText('آيبان سعودي غير صحيح. يبدأ بـ SA ثم 22 خانة')).toBeVisible();
+  await expect(page.getByText('الآيبان السعودي غلط. يبدأ بـ SA وبعده 22 خانة')).toBeVisible();
   // A bank code we don't know never blocks the application: the bank name is typed instead (vendor-emails.md §3).
   await page.getByLabel('رقم الآيبان (IBAN)').fill('SA3399000000608010167519');
   await page.getByRole('button', { name: 'التالي' }).click();
@@ -75,7 +75,7 @@ test('a full application, from the phone to the pending status, survives a sessi
   await context.clearCookies();
   await page.reload();
   await signInAsApplicant(page, phone);
-  await expect(page.getByText('استعدنا ما كتبته سابقًا، عدا رقم الآيبان الذي نطلبه مرة أخرى. راجعه ثم تابع.')).toBeVisible();
+  await expect(page.getByText('رجّعنا اللي كتبته قبل، ما عدا رقم الآيبان، لازم تكتبه مرة ثانية. راجعه وكمّل.')).toBeVisible();
   // The IBAN is never kept in a draft: it is asked for again.
   await expect(page.getByLabel('اسم صاحب الحساب')).toHaveValue('مؤسسة الاختبار');
   await expect(page.getByLabel('رقم الآيبان (IBAN)')).toHaveValue('');
@@ -89,7 +89,7 @@ test('a full application, from the phone to the pending status, survives a sessi
   // 4. Location: a pin is required.
   await expect(page.getByRole('heading', { level: 1, name: 'موقع المنشأة' })).toBeVisible();
   await page.getByRole('button', { name: 'التالي' }).click();
-  await expect(page.getByRole('alert').filter({ hasText: 'حرّك الدبوس إلى باب المنشأة على الخريطة' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'حرّك الدبوس لباب المنشأة على الخريطة' })).toBeVisible();
   const mapBox = page.getByRole('application', { name: 'خريطة موقع المنشأة' });
   await expect(mapBox).toHaveAttribute('aria-busy', 'false', { timeout: 20_000 });
   const map = (await mapBox.boundingBox())!;
@@ -101,7 +101,7 @@ test('a full application, from the phone to the pending status, survives a sessi
   await expect(page.getByText('3 من 3 مطلوبة، 0 اختياري')).toBeVisible();
   await expect(page.getByText(/مصرف الراجحي · .SA•• •••• 7519./)).toBeVisible();
   await page.getByRole('button', { name: 'إرسال الطلب' }).click();
-  await expect(page.getByText('وافق على الإقرار لإرسال الطلب')).toBeVisible();
+  await expect(page.getByText('وافق على الإقرار عشان ترسل الطلب')).toBeVisible();
   await page.getByLabel('أقرّ بصحة البيانات وأوافق على شروط التجّار في جزلة').check();
   await page.getByRole('button', { name: 'إرسال الطلب' }).click();
 
@@ -109,7 +109,7 @@ test('a full application, from the phone to the pending status, survives a sessi
   await expect(page.getByRole('heading', { name: 'استلمنا طلبك' })).toBeVisible();
   // The API's application number (V-…), not one made up on the page.
   await expect(page.getByText(/رقم الطلب \u2066V-\d+\u2069 · أُرسل/)).toBeVisible();
-  await expect(page.getByText('ونرسل النتيجة إلى \u2066owner@example.sa\u2069', { exact: false })).toBeVisible();
+  await expect(page.getByText('ونرسل النتيجة على \u2066owner@example.sa\u2069', { exact: false })).toBeVisible();
   await expect(page.getByText('قيد المراجعة', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'عرض الطلب المرسل' }).click();
   await expect(page.getByText(`${nameAr} · ${nameEn}`)).toBeVisible();
@@ -145,7 +145,7 @@ test('a draft is never shown to another applicant on the same device', async ({ 
   await page.goto('/vendor/apply');
   await signInAsApplicant(page, first);
   await page.getByLabel('اسم المتجر بالعربية').fill('مسودة المتقدم الأول');
-  await page.getByRole('button', { name: 'حفظ والإكمال لاحقًا' }).click();
+  await page.getByRole('button', { name: 'احفظ وكمّل بعدين' }).click();
 
   // The session ends, and someone else signs in on the same tab, with a phone that masks the same (+966 5•• ••• xyz):
   // drafts belong to the user id, not to the shown phone.
@@ -163,7 +163,7 @@ test('signing out of the application clears the drafts on the device', async ({ 
   await page.goto('/vendor/apply');
   await signInAsApplicant(page, phone);
   await page.getByLabel('اسم المتجر بالعربية').fill('مسودة قبل الخروج');
-  await page.getByRole('button', { name: 'حفظ والإكمال لاحقًا' }).click();
+  await page.getByRole('button', { name: 'احفظ وكمّل بعدين' }).click();
   await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
   await expect(page.getByRole('heading', { name: 'انضم كتاجر' })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.length + localStorage.length)).toBe(0);
@@ -173,7 +173,7 @@ test('a rejected application shows the reason and can be sent again with the ear
   await page.goto('/vendor/application');
   await signInAsApplicant(page, '0500000005');
   await expect(page).toHaveURL(/\/vendor\/application$/);
-  await expect(page.getByRole('heading', { name: 'لم نتمكن من قبول الطلب' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ما قدرنا نقبل الطلب' })).toBeVisible();
   await expect(page.getByText('صورة الشهادة الصحية غير واضحة، وتاريخ انتهائها لا يظهر. ارفع نسخة سارية وواضحة.')).toBeVisible();
   await follow(page, page.getByRole('link', { name: 'تعديل الطلب وإعادة الإرسال' }), /\/vendor\/apply\?reapply=1$/);
   await expect(page.getByRole('heading', { level: 1, name: 'بيانات المنشأة' })).toBeVisible();
