@@ -4869,7 +4869,11 @@
         "credit": "Visit fee credit",
         "prepaid": "Prepaid",
         "autoLine": "The linked animal's line is added automatically at its agreed price; the carcass price is for the customer's lines only."
-      }
+      },
+      "prepaid": "Prepaid by the linked animal",
+      "depositDue": "Deposit due",
+      "previewCook": "Cooking: {name}",
+      "previewHint": "This total adds up the prices you typed. The deposit is worked out once the quote is sent."
     },
     "reject": {
       "title": "Reject request {number}?",
