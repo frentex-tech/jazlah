@@ -191,6 +191,9 @@ export const mockOccasions: OccasionsBackend = {
     const t = quoteTotals([...o.lines.filter((l) => !l.reservedAnimalId), ...(o.linkedAnimal ? [{ quantity: 0, cookExtraHalalas: o.linkedAnimal.agreedPriceHalalas }] : [])], body, depositPct);
     if (o.linkedAnimal && t.quoted <= o.linkedAnimal.prepaidHalalas)
       return { ok: false, code: 'OCCASION_QUOTE_COVERED_BY_ANIMAL', status: 422, details: { prepaidHalalas: o.linkedAnimal.prepaidHalalas } };
+    const prepaid = o.linkedAnimal?.prepaidHalalas ?? 0;
+    const depositDue = Math.max(0, t.deposit - prepaid);
+    const balanceDue = t.balance - Math.max(0, prepaid - t.deposit);
     const now = new Date();
     const expiresAt = new Date(now.getTime() + quoteValidityHours * 3_600_000).toISOString();
     const own = o.lines.filter((l) => !l.reservedAnimalId).map((l) => ({ ...l, unitPriceHalalas: body.carcassUnitHalalas, totalHalalas: body.carcassUnitHalalas * l.quantity + l.cookExtraHalalas }));
@@ -214,9 +217,11 @@ export const mockOccasions: OccasionsBackend = {
       quote: { carcassUnitHalalas: body.carcassUnitHalalas, servicesHalalas: body.servicesHalalas, deliveryHalalas: body.deliveryHalalas, note: body.note || null, quotedAt: now.toISOString(), expiresAt, quotedBy: ADMIN },
       quoteExpiresAt: expiresAt,
       depositPct, depositHalalas: t.deposit, balanceHalalas: t.balance, paidHalalas: 0, balanceStatus: 'locked',
+      // The animal's prepaid amount comes off the deposit first, then the balance (animals.md §4.4).
+      prepaidHalalas: prepaid, depositDueHalalas: depositDue, balanceDueHalalas: balanceDue,
       payments: [
-        { part: 'deposit', status: 'locked', amountHalalas: t.deposit, refundedHalalas: 0, method: null, paidAt: null, opensAt: null },
-        { part: 'balance', status: 'locked', amountHalalas: t.balance, refundedHalalas: 0, method: null, paidAt: null, opensAt: null },
+        { part: 'deposit', status: 'locked', amountHalalas: depositDue, refundedHalalas: 0, method: null, paidAt: null, opensAt: null },
+        { part: 'balance', status: 'locked', amountHalalas: balanceDue, refundedHalalas: 0, method: null, paidAt: null, opensAt: null },
       ],
       allowedActions: adminActions('quoted'),
       timeline: [...o.timeline, event('quoted', body.note || null)],

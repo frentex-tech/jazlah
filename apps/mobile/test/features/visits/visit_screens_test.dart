@@ -376,7 +376,7 @@ void main() {
       repo.setStatus(b.id, VisitStatus.checkedIn);
       await pump(t, repo, b.id);
       expect(find.text('تم الحضور'), findsWidgets);
-      expect(find.text('تُخصم 50.00 ر.س من ثمن الذبيحة التي حجزتها.'), findsOneWidget);
+      expect(find.text('بتنخصم 50.00 ر.س من سعر الذبيحة اللي حجزتها.'), findsOneWidget);
     });
 
     testWidgets('completed: «تمت الزيارة»', (t) async {

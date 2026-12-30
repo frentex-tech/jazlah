@@ -189,6 +189,25 @@ export function OccasionDetail({ id }: { id: string }) {
     const cancelled = o.status === 'cancelled';
     const breakdown = o.breakdown.filter((b) => b.kind !== 'vat');
     const vat = o.breakdown.find((b) => b.kind === 'vat');
+    const prepaid = o.prepaidHalalas ?? 0;
+    const balance = o.balanceDueHalalas ?? o.balanceHalalas;
+    const preview = can('quote') ? (() => {
+      const [unit, services, delivery] = (['unit', 'services', 'delivery'] as const).map((k) => halalasOf(draft[k]));
+      const own = o.lines.filter((l) => !l.reservedAnimalId);
+      const a = o.linkedAnimal;
+      const rows = [
+        ...own.flatMap((l) => [
+          ...(unit == null ? [] : [{ k: `${l.quantity} × ${nameOf(l.name, locale)}`, v: unit * l.quantity }]),
+          ...(l.cookExtraHalalas ? [{ k: t('detail.previewCook', { name: nameOf(l.cookDish?.name ?? l.name, locale) }), v: l.cookExtraHalalas }] : []),
+        ]),
+        // The quote adds the linked animal as its own line at the agreed price (animals.md §4.4).
+        ...(a ? [{ k: `1 × ${locale === 'en' ? a.product.nameEn : a.product.nameAr}`, v: a.agreedPriceHalalas }] : []),
+        ...(services ? [{ k: t('detail.services'), v: services }] : []),
+        ...(delivery != null && (delivery > 0 || o.fulfilment === 'delivery') ? [{ k: t('detail.delivery'), v: delivery }] : []),
+      ];
+      const total = unit == null || services == null || delivery == null ? null : rows.reduce((n, r) => n + r.v, 0);
+      return { rows, total };
+    })() : null;
     const field = (k: 'unit' | 'services' | 'delivery', label: string) => (
       <InputField label={label} inputMode="decimal" dir="ltr" className="rtl:text-end" value={draft[k]} error={errors[k]}
         onChange={(e) => { setDraft({ ...draft, [k]: e.target.value }); setErrors(({ [k]: _, ...rest }) => rest); }} />
@@ -311,16 +330,30 @@ export function OccasionDetail({ id }: { id: string }) {
         <div className="flex w-full flex-col gap-s24 lg:w-[388px] lg:shrink-0">
           <section aria-labelledby="occ-summary" className={box}>
             <h2 id="occ-summary" className="text-h3 text-ink">{t('detail.summary')}</h2>
-            <dl className="flex flex-col gap-s12">
-              {breakdown.map((b, i) => <Kv key={`${b.kind}-${i}`} k={nameOf(b.label, locale)} v={sar(b.amountHalalas, locale)} />)}
-              <Kv strong k={t('detail.total')} v={sar(o.totalHalalas, locale)} />
-              {/* VAT is inside the total (§4), never added on top. */}
-              {vat && <Kv k={nameOf(vat.label, locale)} v={sar(vat.amountHalalas, locale)} />}
-              {o.quotedHalalas != null && o.quotedHalalas !== o.estimateHalalas && <Kv k={t('detail.estimate')} v={sar(o.estimateHalalas, locale)} />}
-              {o.depositPct != null && o.depositHalalas != null && <Kv k={t('detail.deposit', { percent: o.depositPct })} v={sar(o.depositHalalas, locale)} />}
-              {o.balanceHalalas != null && o.balanceHalalas > 0 && <Kv k={t('detail.balance')} v={sar(o.balanceHalalas, locale)} />}
-            </dl>
-            {o.quotedHalalas == null && !cancelled && <Notice tone="info" role="status" text={t('detail.noQuote')} />}
+            {preview ? (
+              // While the quote can be sent, the summary is the form's lines summed (P5U3-1); the server prices the real one.
+              <dl className="flex flex-col gap-s12">
+                {preview.rows.map((r, i) => <Kv key={i} k={r.k} v={sar(r.v, locale)} />)}
+                <Kv strong k={t('detail.total')} v={preview.total == null ? '—' : sar(preview.total, locale)} />
+                <Kv k={t('detail.estimate')} v={sar(o.estimateHalalas, locale)} />
+                {prepaid > 0 && <Kv k={t('detail.prepaid')} v={`−${sar(prepaid, locale)}`} />}
+              </dl>
+            ) : (
+              <dl className="flex flex-col gap-s12">
+                {breakdown.map((b, i) => <Kv key={`${b.kind}-${i}`} k={nameOf(b.label, locale)} v={sar(b.amountHalalas, locale)} />)}
+                <Kv strong k={t('detail.total')} v={sar(o.totalHalalas, locale)} />
+                {/* VAT is inside the total (§4), never added on top. */}
+                {vat && <Kv k={nameOf(vat.label, locale)} v={sar(vat.amountHalalas, locale)} />}
+                {o.quotedHalalas != null && o.quotedHalalas !== o.estimateHalalas && <Kv k={t('detail.estimate')} v={sar(o.estimateHalalas, locale)} />}
+                {o.depositPct != null && o.depositHalalas != null && <Kv k={t('detail.deposit', { percent: o.depositPct })} v={sar(o.depositHalalas, locale)} />}
+                {/* A linked animal's deposit and credit come off the deposit first (animals.md §4.4): the API's due amounts. */}
+                {prepaid > 0 && o.depositHalalas != null && <Kv k={t('detail.prepaid')} v={`−${sar(prepaid, locale)}`} />}
+                {prepaid > 0 && o.depositDueHalalas != null && <Kv strong k={t('detail.depositDue')} v={sar(o.depositDueHalalas, locale)} />}
+                {balance != null && balance > 0 && <Kv k={t('detail.balance')} v={sar(balance, locale)} />}
+              </dl>
+            )}
+            {preview && !cancelled && <Notice tone="info" role="status" text={t('detail.previewHint')} />}
+            {!preview && o.quotedHalalas == null && !cancelled && <Notice tone="info" role="status" text={t('detail.noQuote')} />}
             {o.quoteExpiresAt && ['quoted', 'accepted', 'expired'].includes(o.status) && <Notice tone={o.status === 'expired' ? 'warning' : 'info'} role="status" text={t('detail.expires', { date: at(o.quoteExpiresAt) })} />}
             {can('quote') && <Button loading={busy === 'quote'} onClick={() => void sendQuote()}>{t('detail.send')}</Button>}
             {can('reject') && <Button variant="dangerOutline" disabled={busy !== null} onClick={() => { setReasonError(undefined); setRejecting(true); }}>{t('detail.reject')}</Button>}

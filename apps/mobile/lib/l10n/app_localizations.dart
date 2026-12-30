@@ -9095,7 +9095,7 @@ abstract class AppLocalizations {
   /// No description provided for @animalLinkedBody.
   ///
   /// In ar, this message translates to:
-  /// **'ستجد العربون مخصومًا في طلب المناسبة.'**
+  /// **'بتلقى العربون مخصوم في طلب المناسبة.'**
   String get animalLinkedBody;
 
   /// No description provided for @animalPayDeposit.
@@ -9137,13 +9137,13 @@ abstract class AppLocalizations {
   /// No description provided for @animalLinkBody.
   ///
   /// In ar, this message translates to:
-  /// **'اختر طلب المناسبة الذي يُذبح له الحيوان. لا يمكن فك الربط من التطبيق.'**
+  /// **'اختر طلب المناسبة اللي تبي الحيوان له. بعد الربط ما تقدر تفكه من التطبيق.'**
   String get animalLinkBody;
 
   /// No description provided for @animalLinkEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا يوجد طلب مناسبة ينتظر التسعير. أنشئ طلبًا أولًا ثم اربط الحيوان به.'**
+  /// **'ما عندك طلب مناسبة ينتظر التسعير. سوّ طلب أول، وبعدها اربط الحيوان فيه.'**
   String get animalLinkEmpty;
 
   /// No description provided for @animalLinkConfirm.
@@ -9221,7 +9221,7 @@ abstract class AppLocalizations {
   /// No description provided for @animalErrNotLinkable.
   ///
   /// In ar, this message translates to:
-  /// **'لا يمكن ربط الحيوان بهذا الطلب. اختر طلبًا آخر.'**
+  /// **'ما تقدر تربط الحيوان بهذا الطلب. اختر طلب ثاني.'**
   String get animalErrNotLinkable;
 
   /// No description provided for @animalErrLinkCooked.
@@ -9449,7 +9449,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitsErrActionNotAllowed.
   ///
   /// In ar, this message translates to:
-  /// **'لا يمكن تنفيذ هذا الإجراء على الحجز الآن'**
+  /// **'ما ينفع تسوي هذا على الحجز الحين'**
   String get visitsErrActionNotAllowed;
 
   /// No description provided for @visitsDetailTitle.
@@ -9659,7 +9659,7 @@ abstract class AppLocalizations {
   /// No description provided for @visitsCreditBody.
   ///
   /// In ar, this message translates to:
-  /// **'تُخصم {amount} من ثمن الذبيحة التي حجزتها.'**
+  /// **'بتنخصم {amount} من سعر الذبيحة اللي حجزتها.'**
   String visitsCreditBody(String amount);
 
   /// No description provided for @visitsOpenMaps.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazlah/core/errors/api_error.dart';
@@ -12,6 +13,7 @@ import 'package:jazlah/features/payment/data/payment_gateway.dart';
 import 'package:jazlah/features/payment/domain/payment_method.dart';
 import 'package:jazlah/features/payment/presentation/payment_providers.dart';
 
+import '../../helpers/golden_fonts.dart';
 import '../../helpers/pump_screen.dart';
 
 // The seeded request: Ex A (2 × نعيمي + delivery 2,500 = 302,500, deposit 90,750, balance 211,750), `quoted`.
@@ -304,6 +306,27 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('ادفع المتبقي 2,117.50 ر.س'), findsOneWidget);
   });
+
+  // The real fonts: the test font's glyphs are wider than Readex Pro, so widths mean nothing without them.
+  setUpAll(loadGoldenFonts);
+
+  for (final (locale, prefix) in [('ar', 'ساري حتى'), ('en', 'Valid until')]) {
+    testWidgets('P5U3-2: at 375 pt the validity badge shows the whole date and time ($locale)', (tester) async {
+      await tester.pumpScreen(
+        const OccasionDetailScreen(id: _id),
+        overrides: [occasionsRepositoryProvider.overrideWithValue(MockOccasionsRepository(delay: Duration.zero))],
+        prefs: {'locale': locale, 'onboardingSeen': true},
+      );
+      tester.view.physicalSize = const Size(375, 3000);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final badge = find.descendant(of: find.byType(JBadge), matching: find.textContaining(prefix));
+      expect(badge, findsOneWidget);
+      expect(tester.widget<Text>(badge).data, contains(' · ')); // date · time
+      expect(tester.renderObject<RenderParagraph>(badge).didExceedMaxLines, isFalse);
+    });
+  }
 }
 
 class _ExpiredOnAccept extends MockOccasionsRepository {
