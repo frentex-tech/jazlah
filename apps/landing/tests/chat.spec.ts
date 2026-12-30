@@ -258,12 +258,19 @@ test("message box keeps focus while sending and preserves text typed in flight",
   await expect.poll(() => postCount).toBe(1);
   await expect(field).toBeFocused();
   await expect(field).toBeEnabled();
-  await field.type("Second draft");
+  await field.type("First message");
+  await expect(field).toHaveValue("First message");
   await field.press("Enter");
   expect(postCount).toBe(1);
   releaseFirst();
-  await expect(page.getByText("First message", { exact: true })).toBeVisible();
-  await expect(field).toHaveValue("Second draft");
+  // The confirmed message, not the same words in the box.
+  await expect(
+    page
+      .getByText("First message", { exact: true })
+      .and(page.locator(":not(textarea)")),
+  ).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Send" })).toBeEnabled();
+  await expect(field).toHaveValue("First message");
   await expect(field).toBeFocused();
 });
 for (const lang of ["ar", "en"] as const)
@@ -335,4 +342,15 @@ for (const lang of ["ar", "en"] as const)
     expect(fieldBox!.y + fieldBox!.height).toBeLessThanOrEqual(812);
     expect(sendBox!.y).toBeGreaterThanOrEqual(0);
     expect(sendBox!.y + sendBox!.height).toBeLessThanOrEqual(812);
+    // Inside the screen is not enough: nothing may cover them, and the box starts as one line.
+    expect(fieldBox!.height).toBeLessThanOrEqual(56);
+    for (const target of [field, sendBtn])
+      expect(
+        await target.evaluate((el) => {
+          const b = el.getBoundingClientRect();
+          return [b.top + 2, b.bottom - 2].every((y) =>
+            el.contains(document.elementFromPoint(b.left + b.width / 2, y)),
+          );
+        }),
+      ).toBe(true);
   });

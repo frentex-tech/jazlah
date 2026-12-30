@@ -4,7 +4,7 @@ import { useUnread } from "./Badge";
 import { useLive } from "./live";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Button } from "@jazlah/ui";
-import { CaretLeftIcon, CaretRightIcon, ListIcon } from "@jazlah/icons";
+import { CaretLeftIcon, CaretRightIcon, DotsThreeVerticalIcon } from "@jazlah/icons";
 import { sar } from "@jazlah/ui/format";
 import { BffError, useBff } from "@/client";
 import { chat } from "@/content/chat";
@@ -109,7 +109,7 @@ function CompactHeader({
           aria-label={t.moreActions}
           className="header-icon cursor-pointer list-none"
         >
-          <ListIcon aria-hidden size={20} />
+          <DotsThreeVerticalIcon aria-hidden size={24} weight="bold" />
         </summary>
         <div className="help-panel gap-s8">
           <Block

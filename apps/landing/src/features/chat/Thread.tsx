@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, IconButton, Textarea, type FileUploadItem } from "@jazlah/ui";
-import { ArrowUpIcon, PlusIcon, XIcon } from "@jazlah/icons";
+import { ArrowUpIcon, ImageIcon, XIcon } from "@jazlah/icons";
 import { useBff } from "@/client";
 import { chat } from "@/content/chat";
 import { feed } from "@/content/feed";
@@ -113,7 +113,8 @@ export function Thread({ lang, user, c }: Props) {
       void cache.invalidateQueries({ queryKey: ["chat", user] });
     },
   });
-  // A response may be lost after commit. Only the matching draft can be cleared by reconciliation.
+  // A response may be lost after commit. Only a draft that repeats a failed send is cleared once
+  // that send is confirmed; the same words typed while a send is in flight are a new message.
   const matching = outbox.find(
     ({ body }) =>
       body.body === (draft.trim() || null) && body.mediaId === files[0]?.id,
@@ -125,7 +126,7 @@ export function Thread({ lang, user, c }: Props) {
         .filter((m) => m.sentByMe)
         .map((m) => m.clientMessageId),
     );
-    if (matching && confirmed.has(matching.body.clientMessageId)) {
+    if (matching?.error && confirmed.has(matching.body.clientMessageId)) {
       setDraft("");
       change([]);
     }
@@ -378,7 +379,7 @@ export function Thread({ lang, user, c }: Props) {
               disabled={busy}
               onClick={() => setShowPhoto((v) => !v)}
             >
-              <PlusIcon aria-hidden size={20} />
+              <ImageIcon aria-hidden size={20} />
             </IconButton>
             <div className="chat-composer-field min-w-0 flex-1">
               <Textarea
@@ -388,12 +389,13 @@ export function Thread({ lang, user, c }: Props) {
                 placeholder={t.write}
                 value={draft}
                 maxLength={2000}
-                className="chat-composer-input"
                 onChange={(e) => {
                   setDraft(e.target.value);
-                  e.currentTarget.style.height = "auto";
-                  e.currentTarget.style.height =
-                    Math.min(e.currentTarget.scrollHeight, 108) + "px";
+                  const el = e.currentTarget;
+                  el.style.height = "auto";
+                  // The borders are outside scrollHeight; without them one line scrolls.
+                  el.style.height =
+                    el.scrollHeight + el.offsetHeight - el.clientHeight + "px";
                 }}
                 onCompositionStart={() => {
                   composing.current = true;
