@@ -143,7 +143,7 @@ test('close an empty day and open it again; closing a day with bookings says the
   await panel(page).getByRole('button', { name: 'إغلاق اليوم' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText(`إغلاق ${dayName(free)}؟`);
-  await expect(dialog).toContainText('لن يتمكن العملاء من حجز زيارة في هذا اليوم.');
+  await expect(dialog).toContainText('العملاء ما يقدرون يحجزون زيارة في هذا اليوم.');
   await dialog.getByRole('button', { name: 'إغلاق اليوم' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText(`أُغلق ${dayName(free)}.`)).toBeVisible();
