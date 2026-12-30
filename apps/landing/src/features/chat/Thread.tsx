@@ -1,17 +1,21 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, IconButton, Textarea, type FileUploadItem } from "@jazlah/ui";
-import { ArrowUpIcon, ImageIcon, XIcon } from "@jazlah/icons";
+import { Button, FileInput, IconButton, Skeleton, Spinner, Textarea } from "@jazlah/ui";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  ImageIcon,
+  WarningCircleIcon,
+  XIcon,
+} from "@jazlah/icons";
 import { useBff } from "@/client";
 import { chat } from "@/content/chat";
 import { feed } from "@/content/feed";
-import {
-  formatRiyadhDate,
-  formatRiyadhDateTime,
-} from "@/features/shared/display";
-import { Photos } from "@/features/feed/Photos";
-import { Busy, Failure, type Lang } from "@/features/feed/shared";
+import { riyadhDaysAgo } from "@/features/shared/display";
+import { errorText, Failure, type Lang } from "@/features/feed/shared";
+import { UPLOAD_LIMITS, useUpload } from "@/features/uploads/useUpload";
+import { readDraft, readUnsent, writeDraft, writeUnsent } from "./drafts";
 import {
   delivered,
   merge,
@@ -22,7 +26,12 @@ import {
   type Send,
 } from "./helpers";
 import { Photo } from "./Photo";
+import { Clock, dayName, Tick } from "./parts";
 type Props = Lang & { user: string; c: Conversation };
+type Picked = { id?: string; name: string; url: string };
+const limits = UPLOAD_LIMITS["chat.image"];
+/** A phone's Enter key starts a new line; there the button sends. */
+const touch = () => window.matchMedia("(pointer: coarse)").matches;
 export function Thread({ lang, user, c }: Props) {
   const t = chat[lang],
     request = useBff(),
@@ -87,11 +96,52 @@ export function Thread({ lang, user, c }: Props) {
     if (own.some((m) => known.has(m.id)))
       setOwn((prev) => prev.filter((m) => !known.has(m.id)));
   }, [history.data, own]);
-  const [draft, setDraft] = useState(""),
-    [files, change] = useState<FileUploadItem[]>([]),
-    [busy, setBusy] = useState(false),
-    [showPhoto, setShowPhoto] = useState(false);
-  const [outbox, setOutbox] = useState<{ body: Send; error?: Error }[]>([]);
+  const [draft, showDraft] = useState(() => readDraft(user, id)),
+    [picked, pick] = useState<Picked | null>(null),
+    [badFile, setBadFile] = useState(false),
+    [previews, setPreviews] = useState<Record<string, string>>({});
+  const upload = useUpload("chat.image"),
+    busy = upload.uploading,
+    chooser = useRef<HTMLInputElement>(null);
+  function setDraft(text: string) {
+    showDraft(text);
+    writeDraft(user, id, text);
+  }
+  // A message that never got through is still here, with its retry, after leaving the page.
+  const [outbox, setOutbox] = useState<{ body: Send; error?: Error }[]>(() =>
+    readUnsent(user, id).map((body) => ({ body, error: new Error("unsent") })),
+  );
+  useEffect(() => {
+    writeUnsent(
+      user,
+      id,
+      outbox.map((x) => x.body),
+    );
+  }, [outbox, user, id]);
+  const urls = useRef(new Set<string>());
+  useEffect(() => {
+    const all = urls.current;
+    return () => all.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+  async function attach(file?: File) {
+    if (!file || busy) return;
+    setBadFile(false);
+    if (!limits.types.includes(file.type) || file.size > limits.maxBytes) {
+      setBadFile(true);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    urls.current.add(url);
+    pick({ name: file.name, url });
+    inputRef.current?.focus();
+    try {
+      const mediaId = await upload.upload(file);
+      setPreviews((old) => ({ ...old, [mediaId]: url }));
+      pick((now) => (now?.url === url ? { ...now, id: mediaId } : now));
+    } catch {
+      pick((now) => (now?.url === url ? null : now));
+    }
+  }
   const sending = useRef(false);
   const composing = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -117,7 +167,7 @@ export function Thread({ lang, user, c }: Props) {
   // that send is confirmed; the same words typed while a send is in flight are a new message.
   const matching = outbox.find(
     ({ body }) =>
-      body.body === (draft.trim() || null) && body.mediaId === files[0]?.id,
+      body.body === (draft.trim() || null) && body.mediaId === picked?.id,
   );
   useEffect(() => {
     if (!outbox.length) return;
@@ -127,14 +177,15 @@ export function Thread({ lang, user, c }: Props) {
         .map((m) => m.clientMessageId),
     );
     if (matching?.error && confirmed.has(matching.body.clientMessageId)) {
-      setDraft("");
-      change([]);
+      showDraft("");
+      writeDraft(user, id, "");
+      pick(null);
     }
     if (outbox.some((x) => confirmed.has(x.body.clientMessageId)))
       setOutbox((rows) =>
         rows.filter((x) => !confirmed.has(x.body.clientMessageId)),
       );
-  }, [own, history.data, outbox, matching]);
+  }, [own, history.data, outbox, matching, user, id]);
   function deliver(body: Send) {
     if (
       composing.current ||
@@ -156,24 +207,58 @@ export function Thread({ lang, user, c }: Props) {
     return true;
   }
   function submit() {
-    if (!draft.trim() && !files.length) return;
+    if (!draft.trim() && !picked?.id) return;
     const sent = deliver(
       matching?.body ?? {
         clientMessageId: crypto.randomUUID(),
-        type: files.length ? "image" : "text",
+        type: picked?.id ? "image" : "text",
         body: draft.trim() || null,
-        mediaId: files[0]?.id,
+        mediaId: picked?.id,
       },
     );
     if (sent) {
       setDraft("");
-      change([]);
-      setShowPhoto(false);
-      if (inputRef.current) {
-        inputRef.current.style.height = "auto";
-        inputRef.current.focus();
-      }
+      pick(null);
+      inputRef.current?.focus();
     }
+  }
+  // Where the unread messages start, fixed when the conversation opens.
+  const [unread, setUnread] = useState<string | null>();
+  if (unread === undefined && history.data && !history.isFetching) {
+    const theirs = messages.filter((m) => !m.sentByMe);
+    setUnread(
+      c.unreadCount
+        ? (theirs.at(-c.unreadCount) ?? theirs[0])?.id ?? null
+        : null,
+    );
+  }
+  const divider = useRef<HTMLParagraphElement>(null),
+    placed = useRef(false);
+  const [away, setAway] = useState(false),
+    [seenUpTo, setSeenUpTo] = useState<string>();
+  const newest = all.at(-1)?.id;
+  // Messages that arrived while reading above count on the jump button.
+  const fresh = away
+    ? all
+        .slice(all.findIndex((m) => m.id === seenUpTo) + 1)
+        .filter((m) => !m.sentByMe).length
+    : 0;
+  useEffect(() => {
+    if (!away) setSeenUpTo(newest);
+  }, [away, newest]);
+  function follow() {
+    const el = box.current;
+    if (!el) return;
+    bottom.current =
+      el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+    setAway(!bottom.current);
+  }
+  function toLatest() {
+    const el = box.current;
+    if (!el) return;
+    bottom.current = true;
+    setAway(false);
+    el.scrollTop = el.scrollHeight;
   }
   useLayoutEffect(() => {
     const el = box.current;
@@ -181,8 +266,40 @@ export function Thread({ lang, user, c }: Props) {
     if (anchor.current !== null) {
       el.scrollTop = el.scrollHeight - anchor.current;
       anchor.current = null;
-    } else if (bottom.current) el.scrollTop = el.scrollHeight;
-  }, [messages.length, own.length, outbox]);
+    } else if (unread && !placed.current && divider.current) {
+      placed.current = true;
+      el.scrollTop += divider.current.getBoundingClientRect().top -
+        el.getBoundingClientRect().top - 56;
+      bottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+      setAway(!bottom.current);
+    } else if (bottom.current) {
+      el.scrollTop = el.scrollHeight;
+      setAway(false);
+    }
+  }, [messages.length, own.length, outbox, unread]);
+  // The keyboard, a photo or a taller box must not push the latest message out of view.
+  const ready = !!history.data;
+  useEffect(() => {
+    const el = box.current;
+    if (!ready || !el) return;
+    const watch = new ResizeObserver(() => {
+      if (bottom.current) el.scrollTop = el.scrollHeight;
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [ready]);
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    // The borders are outside scrollHeight; without them one line scrolls.
+    el.style.height = el.scrollHeight + el.offsetHeight - el.clientHeight + "px";
+  }, [draft, ready]);
+  const writable = c.canSend && !c.readOnlyReason;
+  useEffect(() => {
+    if (ready && writable && !touch())
+      inputRef.current?.focus({ preventScroll: true });
+  }, [ready, writable]);
   const seen = useRef<string>(""),
     end = useRef<HTMLDivElement>(null);
   const read = useMutation({
@@ -232,207 +349,303 @@ export function Thread({ lang, user, c }: Props) {
   }, [last, c.unreadCount, mark]);
   const through = all.findIndex((x) => x.id === c.counterpartReadUpToMessageId);
   if (!history.data)
-    return history.error ? (
-      <Failure lang={lang} error={history.error} retry={history.refetch} />
-    ) : (
-      <Busy />
+    return (
+      <div className="chat-log">
+        {history.error ? (
+          <Failure lang={lang} error={history.error} retry={history.refetch} />
+        ) : (
+          <div aria-busy="true" className="grid gap-s12">
+            {["w-1/2", "ms-auto w-2/3", "w-1/3"].map((w) => (
+              <div key={w} className={w}>
+                <Skeleton />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     );
+  const days: Message[][] = [];
+  for (const m of all) {
+    const day = days.at(-1);
+    if (day && riyadhDay(day[0]) === riyadhDay(m)) day.push(m);
+    else days.push([m]);
+  }
+  const waiting = outbox.filter(({ body }) => !delivered(all, body));
   return (
     <>
-      <div
-        ref={box}
-        className="grid min-h-0 flex-1 min-w-0 content-start gap-s12 overflow-y-auto py-s12"
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          bottom.current =
-            el.scrollHeight - el.scrollTop - el.clientHeight < 60;
-          if (el.scrollTop < 10 && cursor && !older.isPending && !older.isError)
-            older.mutate(cursor);
-        }}
-      >
-        {cursor && (
-          <Button
-            className="action-outline justify-self-center"
-            disabled={older.isPending}
-            onClick={() => older.mutate(cursor)}
-          >
-            {t.older}
-          </Button>
-        )}
-        {history.error && (
-          <Failure lang={lang} error={history.error} retry={history.refetch} />
-        )}
-        {older.error && <Failure lang={lang} error={older.error} />}
-        {!all.length && !outbox.length && <p>{t.start}</p>}
-        {all.map((m, i) => {
-          const day = formatRiyadhDate(lang, m.createdAt);
-          const tick = m.readAt || i <= through;
-          return (
-            <div key={m.id} className="grid min-w-0 gap-s8">
-              {(!i || formatRiyadhDate(lang, all[i - 1].createdAt) !== day) && (
-                <p className="text-center text-web-sm text-ink-2">{day}</p>
-              )}
-              <div
-                className={
-                  "min-w-0 max-w-full rounded-card p-s12 md:max-w-profile " +
-                  (m.sentByMe
-                    ? "justify-self-end bg-primary-soft"
-                    : "justify-self-start bg-surface-muted")
-                }
-              >
-                {m.image && <Photo lang={lang} message={m} />}
-                <p dir="auto" className="whitespace-pre-wrap break-words">
-                  {m.body}
-                </p>
-                <small>
-                  {formatRiyadhDateTime(lang, m.createdAt)}{" "}
-                  {m.sentByMe && (
-                    <span role="img" aria-label={tick ? t.read : t.sent}>
-                      {tick ? "✓✓" : "✓"}
-                    </span>
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <div
+          ref={box}
+          role="log"
+          aria-label={t.title}
+          tabIndex={0}
+          className="chat-log"
+          onScroll={(e) => {
+            follow();
+            if (
+              e.currentTarget.scrollTop < 10 &&
+              cursor &&
+              !older.isPending &&
+              !older.isError
+            )
+              older.mutate(cursor);
+          }}
+        >
+          {cursor && (
+            <Button
+              className="chat-chip mx-auto mb-s8 block"
+              loading={older.isPending}
+              onClick={() => older.mutate(cursor)}
+            >
+              {t.older}
+            </Button>
+          )}
+          {history.error && (
+            <Failure
+              lang={lang}
+              error={history.error}
+              retry={history.refetch}
+            />
+          )}
+          {older.error && <Failure lang={lang} error={older.error} />}
+          {!all.length && !waiting.length && (
+            <p className="chat-chip mx-auto w-fit">{t.start}</p>
+          )}
+          {days.map((day) => (
+            <section key={day[0].id} className="grid min-w-0">
+              <p className="chat-chip chat-day">
+                {dayName(lang, day[0].createdAt)}
+              </p>
+              {day.map((m, i) => (
+                <div key={m.id} className="grid min-w-0">
+                  {m.id === unread && (
+                    <p ref={divider} className="chat-unread">
+                      {t.unreadMark}
+                    </p>
                   )}
-                </small>
-              </div>
-            </div>
-          );
-        })}
-        {outbox.map(
-          ({ body, error }) =>
-            !delivered(all, body) && (
-              <div
-                key={body.clientMessageId}
-                className="min-w-0 justify-self-end break-words rounded-card bg-primary-soft p-s12"
-              >
-                <p dir="auto">{body.body || t.photo}</p>
-                {error ? (
-                  <>
-                    <Failure lang={lang} error={error} />
-                    {c.canSend && !c.readOnlyReason && (
-                      <Button
-                        className="action-outline"
-                        disabled={busy || send.isPending}
-                        onClick={() => deliver(body)}
-                      >
-                        {feed[lang].retry}
-                      </Button>
+                  <div
+                    className="bubble"
+                    data-mine={m.sentByMe}
+                    data-first={!i || day[i - 1].sentByMe !== m.sentByMe}
+                  >
+                    {m.type === "image" && <Photo lang={lang} message={m} />}
+                    {m.body && (
+                      <p dir="auto" className="bubble-text">
+                        {m.body}
+                      </p>
                     )}
-                  </>
-                ) : (
-                  t.sending
+                    <span className="bubble-meta">
+                      <Clock lang={lang} iso={m.createdAt} />
+                      {m.sentByMe && (
+                        <Tick
+                          lang={lang}
+                          state={
+                            m.readAt || all.indexOf(m) <= through
+                              ? "read"
+                              : "sent"
+                          }
+                        />
+                      )}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </section>
+          ))}
+          {waiting.map(({ body, error }) => (
+            <div key={body.clientMessageId} className="grid min-w-0">
+              <div
+                className="bubble"
+                data-mine
+                data-first
+                data-failed={!!error}
+              >
+                {body.mediaId &&
+                  (previews[body.mediaId] ? (
+                    <img
+                      alt={t.photo}
+                      src={previews[body.mediaId]}
+                      className="bubble-photo"
+                    />
+                  ) : (
+                    <ImageIcon aria-label={t.photo} size={24} />
+                  ))}
+                {body.body && (
+                  <p dir="auto" className="bubble-text">
+                    {body.body}
+                  </p>
+                )}
+                {!error && (
+                  <span className="bubble-meta">
+                    <Tick lang={lang} state="sending" />
+                  </span>
                 )}
               </div>
-            ),
+              {error && (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center justify-end gap-x-s8 text-web-sm text-danger"
+                >
+                  <WarningCircleIcon aria-hidden size={18} />
+                  <span>
+                    {t.failed}
+                    {error.message !== "unsent" &&
+                      ". " + errorText(lang, error)}
+                  </span>
+                  {writable && (
+                    <Button
+                      className="min-h-touch font-bold underline"
+                      disabled={busy || send.isPending}
+                      onClick={() => deliver(body)}
+                    >
+                      {feed[lang].retry}
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+          <div ref={end} className="h-hair" />
+        </div>
+        {away && (
+          <Button
+            className="chat-jump"
+            aria-label={
+              t.latest + (fresh ? " (" + fresh + " " + t.newMessages + ")" : "")
+            }
+            onClick={toLatest}
+          >
+            <ArrowDownIcon aria-hidden size={20} weight="bold" />
+            <span aria-hidden className="header-count">
+              {fresh || ""}
+            </span>
+          </Button>
         )}
-        <div ref={end} className="h-s4" />
       </div>
       {read.error && (
         <Failure
-          error={read.error}
           lang={lang}
+          error={read.error}
           retry={() => {
-            const el = end.current;
-            if (
-              last &&
-              el &&
-              document.hasFocus() &&
-              !document.hidden &&
-              el.getBoundingClientRect().bottom <= innerHeight &&
-              el.getBoundingClientRect().top >= 0
-            )
-              mark(last.id);
+            if (last && !away) mark(last.id);
           }}
         />
       )}
-      {c.canSend && !c.readOnlyReason ? (
-        <div className="grid shrink-0 min-w-0 gap-s8 border-t border-border pt-s8">
-          {showPhoto && (
-            <div className="rounded-card border border-border bg-surface-muted p-s8">
-              <Photos
-                lang={lang}
-                purpose="chat.image"
-                items={files}
-                busy={setBusy}
-                change={(items) => {
-                  change(items);
-                }}
-              />
-            </div>
-          )}
-          {!showPhoto && files[0] && (
-            <div className="flex items-center gap-s8 rounded-control border border-border bg-surface-muted px-s8 py-s4 text-web-sm">
-              <span className="truncate">{files[0].name}</span>
-              <IconButton
-                type="button"
-                label={t.removePhoto}
-                onClick={() => change([])}
+      {writable ? (
+        <div className="chat-composer">
+          {picked && (
+            <div className="flex min-w-0 items-center gap-s12">
+              <span className="relative size-s64 shrink-0 overflow-hidden rounded-control">
+                <img
+                  alt=""
+                  src={picked.url}
+                  className="size-full object-cover"
+                />
+                {busy && (
+                  <span className="absolute inset-0 grid place-items-center bg-primary-night/60 text-white">
+                    <Spinner />
+                  </span>
+                )}
+              </span>
+              <span
+                role="status"
+                className="min-w-0 flex-1 truncate text-web-sm text-ink-2"
               >
-                <XIcon aria-hidden size={16} />
+                {busy ? t.uploading + " " + upload.progress + "%" : picked.name}
+              </span>
+              <IconButton
+                label={t.removePhoto}
+                className="header-icon"
+                onClick={() => {
+                  upload.cancel();
+                  pick(null);
+                }}
+              >
+                <XIcon aria-hidden size={20} />
               </IconButton>
             </div>
           )}
+          {(badFile || (!!upload.error && !picked)) && (
+            <p role="alert" className="text-web-sm font-medium text-danger">
+              {badFile
+                ? feed[lang].badFile
+                : errorText(lang, upload.error)}
+            </p>
+          )}
           <div className="flex min-w-0 items-end gap-s8">
+            <FileInput
+              ref={chooser}
+              accept={limits.types.join(",")}
+              onChange={(e) => {
+                void attach(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
             <IconButton
-              type="button"
               label={t.addPhoto}
-              aria-expanded={showPhoto}
-              className="header-icon shrink-0 border border-border"
+              className="header-icon"
               disabled={busy}
-              onClick={() => setShowPhoto((v) => !v)}
+              onClick={() => chooser.current?.click()}
             >
-              <ImageIcon aria-hidden size={20} />
+              <ImageIcon aria-hidden size={24} />
             </IconButton>
-            <div className="chat-composer-field min-w-0 flex-1">
-              <Textarea
-                ref={inputRef}
-                rows={1}
-                label={t.write}
-                placeholder={t.write}
-                value={draft}
-                maxLength={2000}
-                onChange={(e) => {
-                  setDraft(e.target.value);
-                  const el = e.currentTarget;
-                  el.style.height = "auto";
-                  // The borders are outside scrollHeight; without them one line scrolls.
-                  el.style.height =
-                    el.scrollHeight + el.offsetHeight - el.clientHeight + "px";
-                }}
-                onCompositionStart={() => {
-                  composing.current = true;
-                }}
-                onCompositionEnd={() => {
-                  composing.current = false;
-                }}
-                onKeyDown={(e) => {
-                  if (
-                    e.key === "Enter" &&
-                    !e.shiftKey &&
-                    !composing.current &&
-                    !e.nativeEvent.isComposing &&
-                    e.keyCode !== 229
-                  ) {
-                    e.preventDefault();
-                    if (!e.repeat) submit();
-                  }
-                }}
-              />
-            </div>
+            <Textarea
+              ref={inputRef}
+              rows={1}
+              label={t.write}
+              labelHidden
+              hiddenReason="The placeholder says it on screen."
+              placeholder={t.write}
+              value={draft}
+              maxLength={2000}
+              dir="auto"
+              onChange={(e) => setDraft(e.target.value)}
+              onPaste={(e) => {
+                const file = e.clipboardData.files[0];
+                if (!file) return;
+                e.preventDefault();
+                void attach(file);
+              }}
+              onCompositionStart={() => {
+                composing.current = true;
+              }}
+              onCompositionEnd={() => {
+                composing.current = false;
+              }}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !composing.current &&
+                  !e.nativeEvent.isComposing &&
+                  e.keyCode !== 229 &&
+                  !touch()
+                ) {
+                  e.preventDefault();
+                  if (!e.repeat) submit();
+                }
+              }}
+            />
             <IconButton
-              type="button"
               label={t.send}
-              className="inline-grid size-touch shrink-0 place-items-center rounded-control bg-primary text-white hover:bg-primary-hover active:bg-primary-pressed disabled:opacity-50"
+              className="chat-send"
               disabled={
-                busy || send.isPending || (!draft.trim() && !files.length)
+                busy || send.isPending || (!draft.trim() && !picked?.id)
               }
+              // Keeps the keyboard open on a phone.
+              onPointerDown={(e) => e.preventDefault()}
               onClick={submit}
             >
-              <ArrowUpIcon aria-hidden size={20} />
+              <ArrowUpIcon aria-hidden size={20} weight="bold" />
             </IconButton>
           </div>
         </div>
       ) : (
-        <p className="shrink-0 border-t border-border pt-s8">{t[reason(c)]}</p>
+        <p className="chat-composer text-center text-web-sm text-ink-2">
+          {t[reason(c)]}
+        </p>
       )}
     </>
   );
 }
+const riyadhDay = (m: Message) => riyadhDaysAgo(m.createdAt, 0);

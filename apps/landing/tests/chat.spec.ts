@@ -333,7 +333,7 @@ for (const lang of ["ar", "en"] as const)
     await expect(page.locator(".contact-corner")).toHaveCount(0);
     await expect(
       page.locator(`a[href="/${lang}/chat/blocked/"]`),
-    ).toHaveCount(0);
+    ).toBeHidden();
     const fieldBox = await field.boundingBox();
     const sendBox = await sendBtn.boundingBox();
     expect(fieldBox).not.toBeNull();
@@ -354,3 +354,95 @@ for (const lang of ["ar", "en"] as const)
         }),
       ).toBe(true);
   });
+test("drafts, time only, jump to the latest and the block question", async ({
+  page,
+}) => {
+  const rows = Array.from({ length: 30 }, (_, i): Message => ({
+    id: id.slice(0, -2) + i.toString(16).padStart(2, "0"),
+    clientMessageId: userId.slice(0, -2) + i.toString(16).padStart(2, "0"),
+    conversationId: id,
+    createdAt,
+    senderId: i % 2 ? userId : id,
+    sentByMe: i % 2 === 1,
+    type: "text",
+    image: null,
+    body: "Row " + i,
+    readAt: createdAt,
+  }));
+  let blocked = 0;
+  await page.route("**/bff/**", (route) => {
+    const req = route.request(),
+      path = new URL(req.url()).pathname;
+    const ok = (json: object) => route.fulfill({ json });
+    if (path === "/bff/cart/") return ok(EMPTY_CART);
+    if (path === "/bff/notifications/unread-count/") return ok({ count: 0 });
+    if (path.endsWith("/events/")) return route.abort();
+    if (path.endsWith("/settings/client/"))
+      return ok({ features: { feed: true, chat: true } });
+    if (path.endsWith("/me/"))
+      return ok({
+        userId,
+        phone: "",
+        audience: "customer",
+        organisationId: null,
+        sessionId: id,
+        fullName: "Buyer",
+        email: null,
+        preferredLanguage: "en",
+        profileComplete: true,
+        marketingConsent: { granted: false, changedAt: null },
+      });
+    if (path.endsWith("/session/"))
+      return ok({ authenticated: true, csrf: "fixture" });
+    if (path.endsWith("/unread/")) return ok({ messages: 0, conversations: 0 });
+    if (path.endsWith("/block/")) blocked++;
+    if (path.endsWith("/conversations/" + id + "/")) return ok(c);
+    if (path.endsWith("/conversations/"))
+      return ok({ items: [c], nextCursor: null });
+    if (path.endsWith("/messages/") && req.method() === "POST") {
+      const { body, clientMessageId } = req.postDataJSON();
+      return ok({
+        ...rows[1],
+        id: id.slice(0, -2) + "ff",
+        clientMessageId,
+        body,
+        readAt: null,
+      });
+    }
+    if (path.endsWith("/messages/"))
+      return ok({
+        items: new URL(req.url()).searchParams.has("after") ? [] : rows,
+        nextCursor: null,
+      });
+    return ok({ items: [], nextCursor: null });
+  });
+  await page.goto("/en/chat/" + id + "/");
+  const log = page.getByRole("log"),
+    field = page.getByLabel("Write a message"),
+    jump = page.getByRole("button", { name: /latest message/ });
+  await expect(log.getByText("Row 29", { exact: true })).toBeInViewport();
+  await expect(jump).toHaveCount(0);
+  // The day is on the separator, so a bubble carries the hour alone.
+  expect(await log.locator(".bubble time").allInnerTexts()).toEqual(
+    rows.map(() => expect.stringMatching(/^\d{1,2}:\d{2}\s?[ap]m$/i)),
+  );
+  await log.evaluate((el) => (el.scrollTop = 100));
+  await expect(jump).toBeVisible();
+  await field.fill("From above");
+  await field.press("Enter");
+  await expect(log.getByText("From above", { exact: true })).toBeInViewport();
+  await expect(jump).toHaveCount(0);
+  await field.fill("Not sent yet");
+  await page.reload();
+  await expect(field).toHaveValue("Not sent yet");
+  await page.goto("/en/chat/");
+  await expect(page.getByText("Draft: Not sent yet")).toBeVisible();
+  await page.goto("/en/chat/" + id + "/");
+  await page.getByRole("button", { name: "Conversation options" }).click();
+  await page.getByRole("button", { name: "Block user" }).click();
+  await expect(page.getByText("Block this user?")).toBeVisible();
+  expect(blocked).toBe(0);
+  await page.getByRole("dialog").getByRole("button", { name: "Block user" }).click();
+  await expect.poll(() => blocked).toBe(1);
+  await expect(page.getByText("User blocked.")).toBeVisible();
+});

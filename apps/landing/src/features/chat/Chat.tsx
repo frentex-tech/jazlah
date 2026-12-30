@@ -1,22 +1,33 @@
 "use client";
-import { useRef, useState } from "react";
-import { useUnread } from "./Badge";
-import { useLive } from "./live";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import NextLink from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Link, Button } from "@jazlah/ui";
-import { CaretLeftIcon, CaretRightIcon, DotsThreeVerticalIcon } from "@jazlah/icons";
+import { Button, EmptyState, IconButton, Link, Skeleton } from "@jazlah/ui";
+import {
+  CaretLeftIcon,
+  CaretRightIcon,
+  ChatCircleTextIcon,
+  DotsThreeVerticalIcon,
+  FlagIcon,
+  ImageIcon,
+  ProhibitIcon,
+  TagIcon,
+} from "@jazlah/icons";
 import { sar } from "@jazlah/ui/format";
 import { BffError, useBff } from "@/client";
 import { chat } from "@/content/chat";
 import { feed } from "@/content/feed";
 import { Guard } from "@/features/customer/session";
 import { useBffPages } from "@/features/shared/useBffPages";
-import { formatRiyadhDateTime } from "@/features/shared/display";
 import { FeatureGate, useFeature } from "@/features/settings/useFeatures";
 import { StoreCover } from "@/features/stores/StorePhoto";
-import { amount, Busy, Failure, type Lang } from "@/features/feed/shared";
+import { amount, Failure, type Lang } from "@/features/feed/shared";
+import { useUnread } from "./Badge";
+import { useDraft } from "./drafts";
 import type { Conversation } from "./helpers";
-import { Block, Report } from "./Moderation";
+import { useLive } from "./live";
+import { BlockDialog, ReportDialog } from "./Moderation";
+import { Tick, When } from "./parts";
 import { Thread } from "./Thread";
 type Props = Lang & { id?: string };
 export function Chat(props: Props) {
@@ -28,47 +39,8 @@ export function Chat(props: Props) {
     </FeatureGate>
   );
 }
-
-function Preview({ lang, c }: Lang & { c: Conversation }) {
-  const show = useFeature("feed"),
-    x = c.context,
-    t = feed[lang];
-  return (
-    <div className="flex min-w-0 gap-s12 break-words">
-      {show && x.imageUrl && (
-        <div className="relative size-s64 shrink-0 overflow-hidden rounded-control">
-          <StoreCover lazy src={x.imageUrl} />
-        </div>
-      )}
-      <div className="min-w-0">
-        <strong>{c.counterpart.name || chat[lang].user}</strong>
-        {show && (
-          <>
-            <p>
-              {x.title ??
-                (x.unit && x.quantity && x.typeName
-                  ? [
-                      t.wanted,
-                      amount(lang, x.quantity, x.unit),
-                      x.typeName[lang],
-                    ].join(" ")
-                  : t.gone)}
-            </p>
-            {x.priceHalalasPerUnit !== null && x.unit && (
-              <p className="text-primary">
-                {sar(x.priceHalalasPerUnit, lang)} / {t[x.unit]}{" "}
-                {x.unitWeightKg && x.unitWeightKg + " " + t.kg}
-              </p>
-            )}
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-function contextTitle(lang: Lang["lang"], c: Conversation) {
-  const x = c.context,
-    t = feed[lang];
+function subject(lang: Lang["lang"], { context: x }: Conversation) {
+  const t = feed[lang];
   return (
     x.title ??
     (x.unit && x.quantity && x.typeName
@@ -76,59 +48,261 @@ function contextTitle(lang: Lang["lang"], c: Conversation) {
       : t.gone)
   );
 }
-function CompactHeader({
-  lang,
-  c,
-  onReport,
-}: Lang & { c: Conversation; onReport: () => void }) {
-  const show = useFeature("feed"),
-    t = chat[lang],
-    menu = useRef<HTMLDetailsElement>(null),
-    BackIcon = lang === "ar" ? CaretRightIcon : CaretLeftIcon;
+function Avatar({ lang, c }: Lang & { c: Conversation }) {
+  const show = useFeature("feed");
   return (
-    <div className="flex shrink-0 items-center gap-s8 border-b border-border pb-s8">
-      <Link
-        href={"/" + lang + "/chat/"}
-        aria-label={t.back}
-        className="header-icon"
-      >
-        <BackIcon aria-hidden size={20} />
-      </Link>
-      <div className="min-w-0 flex-1">
-        <h1 className="truncate font-bold text-web-base">
-          {c.counterpart.name || t.user}
-        </h1>
-        {show && (
-          <p className="truncate text-web-xs text-ink-2">
-            {contextTitle(lang, c)}
-          </p>
-        )}
-      </div>
-      <details ref={menu} className="help-menu relative shrink-0">
-        <summary
-          aria-label={t.moreActions}
-          className="header-icon cursor-pointer list-none"
-        >
-          <DotsThreeVerticalIcon aria-hidden size={24} weight="bold" />
-        </summary>
-        <div className="help-panel gap-s8">
-          <Block
-            lang={lang}
-            id={c.counterpart.userId}
-            unblock={c.readOnlyReason === "blocked_by_me"}
-          />
-          <Button
-            type="button"
-            className="action-outline"
-            onClick={() => {
-              menu.current?.removeAttribute("open");
-              onReport();
-            }}
+    <span aria-hidden className="chat-avatar">
+      {show && c.context.imageUrl ? (
+        <StoreCover lazy src={c.context.imageUrl} />
+      ) : (
+        (c.counterpart.name || chat[lang].user).trim().charAt(0)
+      )}
+    </span>
+  );
+}
+function Row({
+  lang,
+  user,
+  c,
+  current,
+}: Lang & { user: string; c: Conversation; current: boolean }) {
+  const t = chat[lang],
+    show = useFeature("feed"),
+    draft = useDraft(user, c.id),
+    last = c.lastMessage;
+  return (
+    <NextLink
+      href={"/" + lang + "/chat/" + c.id + "/"}
+      prefetch={false}
+      aria-current={current ? "page" : undefined}
+      className="chat-row"
+    >
+      <Avatar lang={lang} c={c} />
+      <span className="grid min-w-0 flex-1 gap-s4">
+        <span className="flex min-w-0 items-baseline justify-between gap-s8">
+          <span className="truncate font-bold text-ink">
+            {c.counterpart.name || t.user}
+          </span>
+          <span
+            className={
+              "shrink-0 text-web-xs " +
+              (c.unreadCount ? "font-bold text-primary" : "text-ink-2")
+            }
           >
-            {t.report}
+            <When lang={lang} iso={c.lastMessageAt} />
+          </span>
+        </span>
+        {show && (
+          <span className="truncate text-web-sm text-ink-2">
+            {subject(lang, c)}
+          </span>
+        )}
+        <span className="flex min-w-0 items-center gap-s6 text-web-sm">
+          {draft && !current ? (
+            <span className="min-w-0 flex-1 truncate text-ink-2">
+              <strong className="text-primary">{t.draft}:</strong> {draft}
+            </span>
+          ) : (
+            <>
+              {last?.sentByMe && (
+                <span className="shrink-0 text-ink-2">
+                  <Tick
+                    lang={lang}
+                    state={
+                      c.counterpartReadUpToMessageId === last.id
+                        ? "read"
+                        : "sent"
+                    }
+                  />
+                </span>
+              )}
+              {last && !last.body && (
+                <ImageIcon
+                  aria-hidden
+                  size={16}
+                  className="shrink-0 text-ink-2"
+                />
+              )}
+              <span
+                className={
+                  "min-w-0 flex-1 truncate " +
+                  (c.unreadCount ? "font-semibold text-ink" : "text-ink-2")
+                }
+              >
+                {last ? last.body || t.photo : t.start}
+              </span>
+            </>
+          )}
+          {c.unreadCount > 0 && (
+            <span className="chat-count">{c.unreadCount}</span>
+          )}
+        </span>
+      </span>
+    </NextLink>
+  );
+}
+function Menu({ lang, c }: Lang & { c: Conversation }) {
+  const t = chat[lang],
+    box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false),
+    [dialog, setDialog] = useState<"block" | "report" | null>(null);
+  const blocked = c.readOnlyReason === "blocked_by_me";
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  const choose = (next: "block" | "report") => {
+    setOpen(false);
+    setDialog(next);
+  };
+  return (
+    <div ref={box} className="relative shrink-0">
+      <IconButton
+        label={t.moreActions}
+        aria-expanded={open}
+        className="header-icon"
+        onClick={() => setOpen(!open)}
+      >
+        <DotsThreeVerticalIcon aria-hidden size={24} weight="bold" />
+      </IconButton>
+      {open && (
+        <div className="chat-menu">
+          <Button
+            className="chat-menu-row"
+            onClick={() => choose("report")}
+          >
+            <span className="flex items-center gap-s12">
+              <FlagIcon aria-hidden size={20} />
+              {t.report}
+            </span>
+          </Button>
+          <Button
+            className="chat-menu-row"
+            data-danger={blocked ? undefined : true}
+            onClick={() => choose("block")}
+          >
+            <span className="flex items-center gap-s12">
+              <ProhibitIcon aria-hidden size={20} />
+              {blocked ? t.unblock : t.block}
+            </span>
           </Button>
         </div>
-      </details>
+      )}
+      {dialog === "block" && (
+        <BlockDialog
+          lang={lang}
+          id={c.counterpart.userId}
+          unblock={blocked}
+          onDismiss={() => setDialog(null)}
+        />
+      )}
+      {dialog === "report" && (
+        <ReportDialog
+          lang={lang}
+          targetId={c.id}
+          targetType="conversation"
+          onDismiss={() => setDialog(null)}
+        />
+      )}
+    </div>
+  );
+}
+function Heading({ lang, c }: Lang & { c?: Conversation }) {
+  const show = useFeature("feed"),
+    t = chat[lang],
+    f = feed[lang],
+    x = c?.context,
+    Back = lang === "ar" ? CaretRightIcon : CaretLeftIcon;
+  const post =
+    x?.id && x.available
+      ? "/" +
+        lang +
+        "/feed/" +
+        (x.type === "feed_listing" ? "" : "requests/") +
+        x.id +
+        "/"
+      : undefined;
+  return (
+    <header className="chat-head">
+      <NextLink
+        href={"/" + lang + "/chat/"}
+        aria-label={t.back}
+        className="header-icon lg:hidden"
+      >
+        <Back aria-hidden size={24} />
+      </NextLink>
+      {c && x ? (
+        <>
+          <Avatar lang={lang} c={c} />
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate font-bold leading-snug">
+              {c.counterpart.name || t.user}
+            </h1>
+            {show && (
+              <p className="truncate text-web-sm text-ink-2">
+                {subject(lang, c)}
+                {x.priceHalalasPerUnit !== null && x.unit && (
+                  <span className="hidden sm:inline">
+                    {" · "}
+                    {sar(x.priceHalalasPerUnit, lang)} / {f[x.unit]}
+                  </span>
+                )}
+              </p>
+            )}
+          </div>
+          {show && post && (
+            <Link
+              href={post}
+              className="header-icon"
+              aria-label={
+                x.type === "feed_listing" ? t.viewListing : t.viewRequest
+              }
+            >
+              <TagIcon aria-hidden size={22} />
+            </Link>
+          )}
+          <Menu lang={lang} c={c} />
+        </>
+      ) : (
+        <h1 className="font-bold">{t.title}</h1>
+      )}
+    </header>
+  );
+}
+/** Keeps the phone screen to the part above the keyboard. */
+function Pane({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const view = window.visualViewport;
+    if (!view) return;
+    const fit = () => {
+      // Zoomed in: the visitor is looking closer, not typing.
+      if (view.scale > 1.01) return;
+      box.current?.style.setProperty("--pane-top", view.offsetTop + "px");
+      box.current?.style.setProperty("--pane-height", view.height + "px");
+    };
+    fit();
+    view.addEventListener("resize", fit);
+    view.addEventListener("scroll", fit);
+    return () => {
+      view.removeEventListener("resize", fit);
+      view.removeEventListener("scroll", fit);
+    };
+  }, []);
+  return (
+    <div ref={box} className="chat-pane">
+      {children}
     </div>
   );
 }
@@ -138,7 +312,6 @@ function Inbox({ lang, id, user }: Props & { user: string }) {
     request = useBff(),
     root = "/" + lang + "/chat/",
     market = useFeature("feed");
-  const [reporting, setReporting] = useState(false);
   const list = useBffPages({
     path: "/v1/customer/conversations",
     queryKey: ["chat", user, "list"],
@@ -150,108 +323,115 @@ function Inbox({ lang, id, user }: Props & { user: string }) {
       request("/v1/customer/conversations/{id}", "get", { id, signal }),
   });
   useLive(user);
-  const unread = useUnread(user);
+  const unread = useUnread(user).data?.messages;
+  const Title = id ? "p" : "h1";
+  const gone =
+    current.error instanceof BffError && current.error.status === 404;
   return (
-    <div className="grid min-w-0 gap-s16">
-      {!id && (
-        <>
-          <h1 className="display text-web-3xl">
-            <Link href={root}>{t.title}</Link>{" "}
-            {unread.data && "(" + unread.data.messages + ")"}
-          </h1>
-          <Link className="nav-item" href={root + "blocked/"}>
+    <div className="chat-frame">
+      <div className={"chat-list " + (id ? "hidden lg:block" : "")}>
+        <div className="chat-list-head">
+          <Title className="display flex items-center gap-s8 text-web-2xl">
+            {t.title}
+            {!!unread && <span className="chat-count">{unread}</span>}
+          </Title>
+          <Link
+            href={root + "blocked/"}
+            className="action-link text-web-sm text-ink-2"
+          >
+            <ProhibitIcon aria-hidden size={18} />
             {t.blocks}
           </Link>
-        </>
-      )}
-      <div
-        className={
-          id ? "grid min-w-0 items-start gap-s20 lg:grid-cols-3" : "grid"
-        }
-      >
-        <div className={id ? "hidden min-w-0 lg:block" : "min-w-0"}>
-          {list.isPending && <Busy />}
-          {list.error && (
+        </div>
+        {list.isPending && (
+          <div aria-busy="true" className="grid gap-s12 p-s16">
+            <Skeleton />
+            <Skeleton />
+            <Skeleton />
+          </div>
+        )}
+        {list.error && (
+          <div className="p-s16">
             <Failure lang={lang} error={list.error} retry={list.refetch} />
-          )}
-          {list.data && !list.items.length && (
-            <>
-              <p>{t.empty}</p>
-              {market && (
-                <Link className="action-outline" href={"/" + lang + "/feed/"}>
-                  {f.title}
-                </Link>
-              )}
-            </>
-          )}
-          {list.items.map((c) => (
-            <Link
-              key={c.id}
-              href={root + c.id + "/"}
-              aria-current={c.id === id ? "page" : undefined}
-              className={
-                "grid min-w-0 gap-s8 border-b border-border p-s16 hover:bg-surface-muted " +
-                (c.id === id ? "bg-primary-soft" : "")
+          </div>
+        )}
+        {list.data && !list.items.length && (
+          <div className="p-s16">
+            <EmptyState
+              heading="h2"
+              icon={<ChatCircleTextIcon size={40} />}
+              title={t.empty}
+              description={market ? t.emptyBody : ""}
+              action={
+                market && (
+                  <Link className="action-primary" href={"/" + lang + "/feed/"}>
+                    {t.market}
+                  </Link>
+                )
               }
-            >
-              <Preview lang={lang} c={c} />
-              <p className="truncate">{c.lastMessage?.body || t.photo}</p>
-              <p className="text-web-sm text-ink-2">
-                {formatRiyadhDateTime(lang, c.lastMessageAt)}{" "}
-                {c.unreadCount > 0 && (
-                  <strong className="text-primary">({c.unreadCount})</strong>
-                )}
-              </p>
-            </Link>
-          ))}
-          {list.hasNextPage && (
+            />
+          </div>
+        )}
+        {list.items.map((c) => (
+          <Row
+            key={c.id}
+            lang={lang}
+            user={user}
+            c={c}
+            current={c.id === id}
+          />
+        ))}
+        {list.hasNextPage && (
+          <div className="grid p-s12">
             <Button
               className="action-outline"
-              disabled={list.isFetching}
+              loading={list.isFetching}
               onClick={() => void list.fetchNextPage()}
             >
               {f.more}
             </Button>
-          )}
-        </div>
-        {id && (
-          <div className="chat-pane min-w-0 gap-s8 lg:col-span-2">
-            {current.data ? (
-              <>
-                <CompactHeader
-                  lang={lang}
-                  c={current.data}
-                  onReport={() => setReporting(true)}
-                />
-                {reporting && (
-                  <div className="shrink-0 border-b border-border pb-s12">
-                    <Report
-                      key={id}
-                      lang={lang}
-                      targetId={id}
-                      targetType="conversation"
-                      defaultOpen
-                      onClose={() => setReporting(false)}
-                    />
-                  </div>
-                )}
-                <Thread key={id} lang={lang} user={user} c={current.data} />
-              </>
-            ) : current.error instanceof BffError &&
-              current.error.status === 404 ? (
-              <p>{t.missing}</p>
-            ) : current.error ? (
+          </div>
+        )}
+      </div>
+      {id ? (
+        <Pane key={id}>
+          <Heading lang={lang} c={gone ? undefined : current.data} />
+          {gone ? (
+            <EmptyState
+              heading="h2"
+              icon={<ChatCircleTextIcon size={40} />}
+              title={t.missing}
+              description=""
+              action={
+                <Link className="action-outline" href={root}>
+                  {t.title}
+                </Link>
+              }
+            />
+          ) : current.data ? (
+            <Thread lang={lang} user={user} c={current.data} />
+          ) : current.error ? (
+            <div className="p-s16">
               <Failure
                 lang={lang}
                 error={current.error}
                 retry={current.refetch}
               />
-            ) : (
-              <Busy />
-            )}
-          </div>
-        )}
-      </div>
+            </div>
+          ) : (
+            <div aria-busy="true" className="chat-log" />
+          )}
+        </Pane>
+      ) : (
+        <div className="hidden place-items-center bg-surface-muted lg:grid">
+          <EmptyState
+            heading="h2"
+            icon={<ChatCircleTextIcon size={40} />}
+            title={t.pickTitle}
+            description={t.pickBody}
+          />
+        </div>
+      )}
     </div>
   );
 }

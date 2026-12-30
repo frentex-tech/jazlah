@@ -2,10 +2,22 @@
 import { chat as chatCopy } from "@/content/chat";
 import { Block, Report } from "@/features/chat/Moderation";
 import { useMutation } from "@tanstack/react-query";
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Button, Link, TextField, Select } from "@jazlah/ui";
+import { Button, EmptyState, Link, TextField, Select } from "@jazlah/ui";
+import { sar } from "@jazlah/ui/format";
+import {
+  MagnifyingGlassIcon,
+  MapPinIcon,
+  PhoneIcon,
+  PlusIcon,
+  SealCheckIcon,
+  StorefrontIcon,
+  UserIcon,
+  WarningCircleIcon,
+} from "@jazlah/icons";
+import { formatRiyadhDate } from "@/features/shared/display";
 import { BffError, useBff } from "@/client";
 import { feed } from "@/content/feed";
 import { useMe, requireLogin } from "@/features/customer/session";
@@ -14,11 +26,17 @@ import { StoreCover } from "@/features/stores/StorePhoto";
 import { dedupeById } from "@/features/shared/useBffPages";
 import { validFeedQuery } from "./filters";
 import {
+  amount,
   catalog,
   Busy,
   Failure,
+  FeedNav,
+  heading,
   label,
+  Price,
+  Status,
   Summary,
+  Where,
   useTypes,
   type Lang,
   type Schema,
@@ -40,32 +58,26 @@ function Board({ lang, id, wanted }: Props) {
   const props = { lang, wanted, user: me.data?.userId };
   return (
     <div className="grid min-w-0 gap-s24">
-      <div className="flex flex-wrap gap-s16">
-        <Link className="nav-item" href={root + "sell/"}>
-          {t.sell}
-        </Link>
-        <Link className="nav-item" href={root + "my/listings/"}>
-          {t.myListings}
-        </Link>
-        <Link className="nav-item" href={root + "my/requests/"}>
-          {t.myRequests}
-        </Link>
-      </div>
-      {!id && <h1 className="display text-web-3xl">{t.title}</h1>}
-      <div className="flex flex-wrap gap-s12">
-        <Link
-          className={wanted ? "action-outline" : "action-primary"}
-          href={root}
-        >
-          {t.listings}
-        </Link>
-        <Link
-          className={wanted ? "action-primary" : "action-outline"}
-          href={root + "requests/"}
-        >
-          {t.requests}
-        </Link>
-      </div>
+      <FeedNav lang={lang} at={wanted ? "requests" : "listings"} />
+      {!id && (
+        <div className="flex flex-wrap items-end justify-between gap-s16">
+          <div>
+            <h1 className="display text-web-3xl">
+              {wanted ? t.requests : t.title}
+            </h1>
+            <p className="mt-s4 text-ink-2">
+              {wanted ? t.requestsIntro : t.intro}
+            </p>
+          </div>
+          <Link
+            className="action-outline w-full sm:w-auto"
+            href={root + (wanted ? "my/requests/?new=1" : "my/listings/?new=1")}
+          >
+            <PlusIcon aria-hidden size={18} weight="bold" />
+            {wanted ? t.newRequest : t.newListing}
+          </Link>
+        </div>
+      )}
       {me.data === undefined ? (
         me.error ? (
           <Failure lang={lang} error={me.error} retry={me.refetch} />
@@ -178,7 +190,7 @@ function Browse({ lang, wanted, user }: Viewer) {
     <>
       <form
         key={address.toString()}
-        className="grid min-w-0 items-end gap-s12 md:grid-cols-2 lg:grid-cols-4"
+        className="grid min-w-0 items-end gap-s12 rounded-card border border-border bg-surface p-s12 md:grid-cols-2 md:p-s16 lg:grid-cols-4"
         onSubmit={(e) => {
           e.preventDefault();
           const q = new URLSearchParams();
@@ -318,25 +330,44 @@ function Browse({ lang, wanted, user }: Viewer) {
           ),
       )}
       {nearest && near === null ? (
-        <p role="status">{t.location}</p>
+        <p
+          role="status"
+          className="rounded-control bg-surface-muted p-s16 text-ink-2"
+        >
+          {t.location}
+        </p>
       ) : result.isPending ? (
         <Busy />
       ) : result.data && !items.length ? (
-        <p>{t.empty}</p>
+        <EmptyState
+          heading="h2"
+          icon={<MagnifyingGlassIcon size={40} />}
+          title={t.emptyTitle}
+          description={t.empty}
+          action={
+            address.size > 0 && (
+              <Link className="action-outline" href={root}>
+                {t.reset}
+              </Link>
+            )
+          }
+        />
       ) : (
         <div className="grid gap-s16 md:grid-cols-2 lg:grid-cols-3">
           {items.map((x) => (
             <Link
               key={x.id}
-              className="min-w-0 overflow-hidden rounded-card border border-border hover:border-primary"
+              className="lift flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface"
               href={root + x.id + "/"}
             >
               {"images" in x && (
-                <div className="relative aspect-cover bg-surface-muted">
+                <span className="zoom-media relative block aspect-cover bg-surface-muted">
                   <StoreCover lazy src={x.images[0]?.url} />
-                </div>
+                </span>
               )}
-              <Summary lang={lang} item={x} />
+              <span className="block p-s16">
+                <Summary lang={lang} item={x} />
+              </span>
             </Link>
           ))}
         </div>
@@ -412,9 +443,22 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
     const e = result.error;
     if (e instanceof BffError && e.status === 404)
       return (
-        <h1 className="display text-web-xl">
-          {label(lang, e.details?.reason ?? "")}
-        </h1>
+        <EmptyState
+          heading="h1"
+          icon={<WarningCircleIcon size={40} />}
+          title={label(lang, e.details?.reason ?? "")}
+          description={
+            wanted ? t.FEED_BUY_REQUEST_NOT_FOUND : t.FEED_LISTING_NOT_FOUND
+          }
+          action={
+            <Link
+              className="action-primary"
+              href={"/" + lang + "/feed/" + (wanted ? "requests/" : "")}
+            >
+              {wanted ? t.requests : t.listings}
+            </Link>
+          }
+        />
       );
     return e ? (
       <Failure lang={lang} error={e} retry={result.refetch} />
@@ -422,72 +466,136 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
       <Busy />
     );
   }
+  const listing = "title" in x ? x : undefined,
+    asked = "title" in x ? undefined : x;
+  const notes = listing ? listing.description : asked?.notes;
+  const facts: [string, ReactNode][] = [
+    [t.type, x.type.name[lang]],
+    [t.quantity, amount(lang, x.quantity, x.unit)],
+  ];
+  if (x.unitWeightKg) facts.push([t.weight, x.unitWeightKg]);
+  if (listing?.minOrderQuantity)
+    facts.push([t.minimum, amount(lang, listing.minOrderQuantity, x.unit)]);
+  if (listing)
+    facts.push([
+      t.sectionDelivery,
+      listing.deliveryAvailable
+        ? listing.deliveryNotes || t.delivery
+        : t.pickup,
+    ]);
+  if (asked?.neededBy)
+    facts.push([t.needed, formatRiyadhDate(lang, asked.neededBy)]);
+  if (asked) facts.push([t.reply, asked.responsesCount]);
+  facts.push([t.expires, formatRiyadhDate(lang, x.expiresAt)]);
+  const mine = "isMine" in x && x.isMine;
+  const canTalk =
+    chat &&
+    (!user ||
+      ("canChat" in x && x.canChat) ||
+      ("canRespond" in x && x.canRespond));
   return (
-    <article className="grid min-w-0 items-start gap-s20 md:grid-cols-2">
-      {"images" in x && (
-        <div>
+    <article
+      className={
+        "grid min-w-0 items-start gap-s24 " +
+        (listing ? "lg:grid-cols-2 lg:gap-s40" : "mx-auto w-full max-w-article")
+      }
+    >
+      {listing && (
+        <div className="min-w-0">
           <div className="relative aspect-cover overflow-hidden rounded-card bg-surface-muted">
-            <StoreCover src={x.images[index]?.url} />
+            <StoreCover src={listing.images[index]?.url} />
           </div>
-          <div className="mt-s12 flex flex-wrap gap-s8">
-            {x.images.map((photo, i) => (
-              <Button
-                key={photo.mediaId}
-                aria-label={x.title + " " + (i + 1)}
-                aria-pressed={i === index}
-                className="relative size-s64 overflow-hidden rounded-control"
-                onClick={() => select(i)}
-              >
-                <StoreCover src={photo.url} />
-              </Button>
-            ))}
-          </div>
+          {listing.images.length > 1 && (
+            <div className="mt-s12 grid grid-cols-5 gap-s12">
+              {listing.images.map((photo, i) => (
+                <Button
+                  key={photo.mediaId}
+                  aria-label={listing.title + " " + (i + 1)}
+                  aria-current={i === index}
+                  className="photo-thumb"
+                  onClick={() => select(i)}
+                >
+                  <StoreCover src={photo.url} />
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
       )}
-      <div className="min-w-0">
-        <Summary lang={lang} item={x} detail />
-        <div className="flex flex-wrap gap-s12 px-s16">
-          {"isMine" in x && !x.isMine && (
-            <Report
-              lang={lang}
-              targetId={id}
-              targetType={wanted ? "buy_request" : "listing"}
-            />
+      <div className="grid min-w-0 gap-s20 break-words">
+        <div className="grid gap-s12">
+          <div className="flex flex-wrap items-center justify-between gap-s8">
+            <Where lang={lang} item={x} />
+            <Status lang={lang} value={x.status} />
+          </div>
+          <h1 className="display text-web-3xl">{heading(lang, x)}</h1>
+          <Price lang={lang} item={x} />
+          {listing?.pricePerKgHalalas != null && (
+            <p className="text-web-sm text-ink-2">
+              <bdi>{sar(listing.pricePerKgHalalas, lang)}</bdi> {t.perKg}
+            </p>
           )}
-          {"isMine" in x && x.isMine && (
-            <Link
-              className="action-outline"
-              href={
-                "/" +
-                lang +
-                "/feed/my/" +
-                (wanted ? "requests" : "listings") +
-                "/?id=" +
-                id
-              }
-            >
-              {t.mine}
-            </Link>
-          )}
-          {chat && "canRespond" in x && x.blockedByMe && (
-            <Link
-              className="action-outline"
-              href={"/" + lang + "/chat/blocked/"}
-            >
-              {chatCopy[lang].blocks}
-            </Link>
-          )}
+        </div>
+        <div className="grid gap-s12">
+          <div className="flex flex-wrap gap-s12">
+            {canTalk && (
+              <Button
+                className="action-primary flex-1 basis-s160"
+                loading={open.isPending || open.isSuccess}
+                onClick={() => (user ? open.mutate() : requireLogin(lang))}
+              >
+                {wanted ? t.offer : t.chat}
+              </Button>
+            )}
+            {"canChat" in x && !x.isMine && !x.blockedByMe && x.seller.phone && (
+              <Link
+                className="action-outline flex-1 basis-s160"
+                href={"tel:" + x.seller.phone}
+              >
+                <PhoneIcon aria-hidden size={20} />
+                {t.call}
+              </Link>
+            )}
+            {mine && (
+              <Link
+                className="action-primary flex-1"
+                href={
+                  "/" +
+                  lang +
+                  "/feed/my/" +
+                  (wanted ? "requests" : "listings") +
+                  "/?id=" +
+                  id
+                }
+              >
+                {t.mine}
+              </Link>
+            )}
+            {chat && "canChat" in x && x.blockedByMe && (
+              <Block lang={lang} id={x.seller.id} unblock />
+            )}
+            {chat && "canRespond" in x && x.blockedByMe && (
+              <Link
+                className="action-outline"
+                href={"/" + lang + "/chat/blocked/"}
+              >
+                {chatCopy[lang].blocks}
+              </Link>
+            )}
+          </div>
           {chat &&
             "canRespond" in x &&
             !x.canRespond &&
             !x.isMine &&
             !x.blockedByMe &&
-            (x.blockedMe ? (
-              <p className="text-web-sm text-ink-2">{t.blockedRequest}</p>
-            ) : x.status !== "open" ? (
-              <p className="text-web-sm text-ink-2">{t.closedRequest}</p>
-            ) : feedMe.data?.feedBanned ? (
-              <p className="text-web-sm text-ink-2">{t.banned}</p>
+            (x.blockedMe || x.status !== "open" || feedMe.data?.feedBanned ? (
+              <p className="rounded-control bg-surface-muted p-s12 text-web-sm text-ink-2">
+                {x.blockedMe
+                  ? t.blockedRequest
+                  : x.status !== "open"
+                    ? t.closedRequest
+                    : t.banned}
+              </p>
             ) : feedMe.data && !feedMe.data.isSeller ? (
               <Link
                 className="action-outline"
@@ -496,33 +604,76 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
                 {t.sell}
               </Link>
             ) : null)}
-          {chat && "canChat" in x && x.blockedByMe && (
-            <Block lang={lang} id={x.seller.id} unblock />
-          )}
-          {"canChat" in x && !x.isMine && !x.blockedByMe && x.seller.phone && (
-            <Link className="action-outline" href={"tel:" + x.seller.phone}>
-              {t.call}
+          {open.error && <Failure lang={lang} error={open.error} />}
+        </div>
+        <section>
+          <h2 className="field-label">{t.details}</h2>
+          <dl className="feed-facts">
+            {facts.map(([name, value]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        {notes && (
+          <section>
+            <h2 className="field-label">{listing ? t.about : t.notes}</h2>
+            <p className="whitespace-pre-wrap text-ink-2">{notes}</p>
+          </section>
+        )}
+        <div className="flex min-w-0 items-center gap-s12 rounded-card border border-border p-s16">
+          <span
+            aria-hidden
+            className="grid size-s48 shrink-0 place-items-center rounded-control bg-primary-soft text-primary"
+          >
+            {listing ? <StorefrontIcon size={24} /> : <UserIcon size={24} />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-x-s8 font-bold">
+              {listing
+                ? listing.seller.name
+                : asked?.requester.firstName || t.customer}
+              {listing && (
+                <span className="inline-flex items-center gap-s4 text-web-sm font-semibold text-success">
+                  <SealCheckIcon aria-hidden size={18} weight="fill" />
+                  {t.approved}
+                </span>
+              )}
+            </p>
+            <p className="text-web-sm text-ink-2">
+              {listing
+                ? [
+                    listing.seller.city,
+                    t.since +
+                      " " +
+                      formatRiyadhDate(lang, listing.seller.sellerSince),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
+                : x.city}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-s24">
+          {x.location && (
+            <Link
+              className="action-link"
+              href={`https://www.google.com/maps/search/?api=1&query=${x.location.latitude.toFixed(2)},${x.location.longitude.toFixed(2)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MapPinIcon aria-hidden size={18} />
+              {t.openMap}
             </Link>
           )}
-          {chat &&
-            (("canChat" in x && x.canChat) ||
-              ("canRespond" in x && x.canRespond)) && (
-              <Button
-                className="action-primary"
-                disabled={open.isPending || open.isSuccess}
-                onClick={() => open.mutate()}
-              >
-                {wanted ? t.offer : t.chat}
-              </Button>
-            )}
-          {open.error && <Failure lang={lang} error={open.error} />}
-          {chat && !user && (
-            <Button
-              className="action-primary"
-              onClick={() => requireLogin(lang)}
-            >
-              {wanted ? t.offer : t.chat}
-            </Button>
+          {"isMine" in x && !x.isMine && (
+            <Report
+              lang={lang}
+              targetId={id}
+              targetType={wanted ? "buy_request" : "listing"}
+            />
           )}
         </div>
       </div>

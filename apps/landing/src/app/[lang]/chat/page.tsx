@@ -14,7 +14,7 @@ export default async function Page({ params }: Props) {
   return (
     <>
       <Header lang={lang} path={`chat/`} />
-      <main id="main" className="on-light wrap min-h-page py-s32 md:py-s40">
+      <main id="main" className="on-light wrap min-h-page py-s16 md:py-s24">
         <Suspense>
           <Chat lang={lang} />
         </Suspense>

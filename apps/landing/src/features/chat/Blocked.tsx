@@ -1,12 +1,13 @@
 "use client";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Button, Link } from "@jazlah/ui";
+import { Button, EmptyState, Link, Skeleton } from "@jazlah/ui";
+import { CaretLeftIcon, CaretRightIcon, ProhibitIcon } from "@jazlah/icons";
 import { useBff } from "@/client";
 import { chat } from "@/content/chat";
 import { feed } from "@/content/feed";
 import { Guard } from "@/features/customer/session";
 import { FeatureGate } from "@/features/settings/useFeatures";
-import { Busy, Failure, type Lang } from "@/features/feed/shared";
+import { Failure, type Lang } from "@/features/feed/shared";
 import { Block } from "./Moderation";
 export function Blocked({ lang }: Lang) {
   return (
@@ -30,27 +31,45 @@ function List({ lang, user }: Lang & { user: string }) {
       }),
     getNextPageParam: (p) => p.nextCursor,
   });
-  const items = result.data?.pages.flatMap((p) => p.items);
+  const items = result.data?.pages.flatMap((p) => p.items),
+    Back = lang === "ar" ? CaretRightIcon : CaretLeftIcon;
   return (
-    <div className="grid gap-s16">
-      <h1 className="display text-web-3xl">{t.blocks}</h1>
-      <Link className="nav-item" href={"/" + lang + "/chat/"}>
+    <div className="mx-auto grid max-w-feature gap-s16">
+      <Link
+        className="action-link justify-self-start"
+        href={"/" + lang + "/chat/"}
+      >
+        <Back aria-hidden size={18} />
         {t.title}
       </Link>
-      {result.isPending && <Busy />}
+      <h1 className="display text-web-3xl">{t.blocks}</h1>
+      {result.isPending && <Skeleton />}
       {result.error && (
         <Failure error={result.error} lang={lang} retry={result.refetch} />
       )}
-      {items && !items.length && <p>{t.noBlocks}</p>}
-      {items?.map((x) => (
-        <div
-          key={x.userId}
-          className="flex min-w-0 flex-wrap items-center justify-between gap-s12 border-b border-border py-s12"
-        >
-          <span className="min-w-0 break-words">{x.name || t.user}</span>
-          <Block lang={lang} id={x.userId} unblock />
+      {items && !items.length && (
+        <EmptyState
+          heading="h2"
+          icon={<ProhibitIcon size={40} />}
+          title={t.noBlocks}
+          description=""
+        />
+      )}
+      {!!items?.length && (
+        <div className="overflow-hidden rounded-card border border-border">
+          {items.map((x) => (
+            <div key={x.userId} className="chat-row">
+              <span aria-hidden className="chat-avatar">
+                {(x.name || t.user).trim().charAt(0)}
+              </span>
+              <span className="min-w-0 flex-1 truncate font-bold">
+                {x.name || t.user}
+              </span>
+              <Block lang={lang} id={x.userId} unblock />
+            </div>
+          ))}
         </div>
-      ))}
+      )}
       {result.hasNextPage && (
         <Button
           className="action-outline"

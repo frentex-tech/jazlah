@@ -33,7 +33,7 @@ export function ContactButton({ lang }: { lang: Locale }) {
     };
   }, [open]);
 
-  if (pathname && /^\/(ar|en)\/chat\/(?!blocked\/?$)[^/]+\/?$/.test(pathname))
+  if (pathname && /^\/(ar|en)\/chat\/(?!blocked\/?$)/.test(pathname))
     return null;
 
   // The nearest to the button comes first, on screen and in the animation.

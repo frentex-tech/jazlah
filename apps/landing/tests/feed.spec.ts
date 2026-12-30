@@ -403,14 +403,18 @@ test("listing editor hides coordinates, validates missing fields and guards unsa
   const saveBtn = page.getByRole("button", { name: "Save" });
   await expect(saveBtn).toBeEnabled();
   await saveBtn.click();
-  await expect(page.getByText("Choose a location on the map.")).toBeInViewport();
-  await expect(page.getByText("Add at least one photo.")).toBeVisible();
-  let prompted = false;
-  page.once("dialog", async (dialog) => {
-    prompted = true;
-    await dialog.dismiss();
-  });
+  await expect(page.getByText("Add at least one photo.")).toBeInViewport();
+  await expect(page.getByText("Choose a location on the map.")).toBeVisible();
+  await page.getByLabel("Quantity").fill("");
+  await saveBtn.click();
+  await expect(page.getByText("Fill in this field.")).toHaveCount(1);
+  await page.getByLabel("Quantity").fill("10");
+  await expect(page.getByText("Fill in this field.")).toHaveCount(0);
   await page.getByRole("button", { name: "Cancel" }).click();
-  expect(prompted).toBe(true);
+  await page.getByRole("button", { name: "Keep editing" }).click();
   await expect(page.getByLabel("Listing title")).toHaveValue("Fresh alfalfa");
+  await page.getByRole("link", { name: "Buy requests" }).first().click();
+  await expect(page.getByText("Leave without saving?")).toBeVisible();
+  await page.getByRole("button", { name: "Discard changes" }).click();
+  await expect(page).toHaveURL(/feed\/requests/);
 });

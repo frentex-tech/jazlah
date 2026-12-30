@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { Button } from "@jazlah/ui";
+import { Button, Dialog } from "@jazlah/ui";
 import { useBff } from "@/client";
 import { chat } from "@/content/chat";
 import { feed } from "@/content/feed";
@@ -14,7 +14,8 @@ export function Photo({ lang, message }: Lang & { message: Message }) {
       ? message.image
       : null,
   );
-  const [failed, fail] = useState(false);
+  const [failed, fail] = useState(false),
+    [large, setLarge] = useState(false);
   async function refresh() {
     if (used.current) {
       fail(true);
@@ -53,13 +54,37 @@ export function Photo({ lang, message }: Lang & { message: Message }) {
       {feed[lang].retry}
     </Button>
   ) : image ? (
-    <img
-      key={image.url + String(used.current)}
-      alt={chat[lang].photo}
-      className="h-phone w-full rounded-image object-contain"
-      src={image.url}
-      referrerPolicy="no-referrer"
-      onError={() => void refresh()}
-    />
-  ) : null;
+    <>
+      <Button
+        aria-label={chat[lang].photo}
+        className="block"
+        onClick={() => setLarge(true)}
+      >
+        <img
+          key={image.url + String(used.current)}
+          alt=""
+          className="bubble-photo"
+          src={image.url}
+          referrerPolicy="no-referrer"
+          onError={() => void refresh()}
+        />
+      </Button>
+      {large && (
+        <Dialog
+          label={chat[lang].photo}
+          close={chat[lang].close}
+          onDismiss={() => setLarge(false)}
+        >
+          <img
+            alt={chat[lang].photo}
+            className="h-auto w-full rounded-image"
+            src={image.url}
+            referrerPolicy="no-referrer"
+          />
+        </Dialog>
+      )}
+    </>
+  ) : (
+    <div className="bubble-photo shimmer" aria-hidden />
+  );
 }

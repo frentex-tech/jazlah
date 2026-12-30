@@ -2,19 +2,31 @@
 import { MapPicker, type Point } from "@/features/customer/MapPicker";
 import { customer } from "@/content/customer";
 import { cityCentre } from "@/cities";
-import { useState, useCallback, useEffect, useRef } from "react";
+import {
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+  type ReactNode,
+} from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  Badge,
   Button,
   CheckboxField,
+  Dialog,
+  EmptyState,
   Select,
+  Switch,
   TextField,
   Textarea,
   type FileUploadItem,
 } from "@jazlah/ui";
 import { BffError, useBff } from "@/client";
-import { feed } from "@/content/feed";
+import { feed, feedChecks } from "@/content/feed";
 import { attempt } from "@/features/checkout/helpers";
+import { formatRiyadhDate } from "@/features/shared/display";
+import { MapPinIcon, WarningCircleIcon } from "@jazlah/icons";
 import { Busy, Failure, useTypes, type Schema, type Lang } from "./shared";
 import { Photos } from "./Photos";
 import type { Own } from "./Owner";
@@ -23,6 +35,22 @@ const pinCopy = {
   ar: { ...customer.ar, location: feed.ar.mapLabel, pin: feed.ar.mapPin },
   en: { ...customer.en, location: feed.en.mapLabel, pin: feed.en.mapPin },
 };
+/** The next thirty days, plus a date chosen earlier. */
+function dates(chosen?: string | null) {
+  const days = Array.from({ length: 30 }, (_, i) =>
+    // Riyadh keeps UTC+3 all year.
+    new Date(Date.now() + 3 * 36e5 + (i + 1) * 864e5).toISOString().slice(0, 10),
+  );
+  return chosen && !days.includes(chosen) ? [chosen, ...days] : days;
+}
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="feed-section">
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
 const units = ["bale", "ton", "kg", "bag"] as const;
 export function Editor({
   lang,
@@ -59,10 +87,16 @@ export function Editor({
   const [point, setPoint] = useState<Point | null>(item?.location ?? null);
   const [missingLocation, setMissingLocation] = useState(false);
   const [missingPhotos, setMissingPhotos] = useState(false);
+  const [denied, setDenied] = useState(false);
+  const [needed] = useState(() => dates(buy?.neededBy));
+  // What is wrong with each field, under the field itself.
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  // Where the visitor was going when unsaved work stopped them; "" is the cancel button.
+  const [leaving, setLeaving] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const saved = useRef(false);
   const place = useRef<HTMLDivElement>(null),
-    photos = useRef<HTMLDivElement>(null);
+    photos = useRef<HTMLButtonElement>(null);
   const markDirty = useCallback(() => {
     if (!saved.current) setDirty(true);
   }, []);
@@ -77,16 +111,19 @@ export function Editor({
   useEffect(() => {
     if (!dirty || saved.current) return;
     const onUnload = (e: BeforeUnloadEvent) => {
+      if (saved.current) return;
       e.preventDefault();
       e.returnValue = "";
     };
     const onClick = (e: MouseEvent) => {
-      const anchor = (e.target as Element | null)?.closest("a[href]");
-      if (!anchor || anchor.getAttribute("target") === "_blank") return;
-      if (!window.confirm(t.discardConfirm)) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
+      const anchor = (e.target as Element | null)?.closest<HTMLAnchorElement>(
+        "a[href]",
+      );
+      if (!anchor || anchor.target === "_blank" || saved.current) return;
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setLeaving(anchor.href);
     };
     window.addEventListener("beforeunload", onUnload);
     document.addEventListener("click", onClick, true);
@@ -94,11 +131,57 @@ export function Editor({
       window.removeEventListener("beforeunload", onUnload);
       document.removeEventListener("click", onClick, true);
     };
-  }, [dirty, t.discardConfirm]);
+  }, [dirty]);
   const handleCancel = () => {
-    if (dirty && !saved.current && !window.confirm(t.discardConfirm)) return;
-    done();
+    if (dirty && !saved.current) setLeaving("");
+    else done();
   };
+  function locate() {
+    if (!navigator.geolocation) return setDenied(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setDenied(false);
+        move({ latitude: coords.latitude, longitude: coords.longitude });
+      },
+      () => setDenied(true),
+      { timeout: 10000 },
+    );
+  }
+  /** Marks every wrong field and goes to the first; true when all is well. */
+  function check(form: HTMLFormElement) {
+    const wrong: Record<string, string> = {};
+    let first: HTMLElement | null = null;
+    for (const el of form.elements)
+      if (
+        (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) &&
+        el.name &&
+        !el.validity.valid
+      ) {
+        wrong[el.name] = el.validity.valueMissing
+          ? t.fillThis
+          : new Map(Object.entries(feedChecks[lang])).get(el.name) ?? t.checkThis;
+        first ??= el;
+      }
+    if (seller) {
+      const boxes = form.querySelectorAll<HTMLInputElement>('[name="types"]');
+      const count = Array.from(boxes).filter((x) => x.checked).length;
+      if (!count || count > 10) {
+        wrong.types = t.chooseType;
+        first ??= boxes[0] ?? null;
+      }
+    }
+    const listingForm = !seller && !wanted;
+    const noPhotos = listingForm && !files.length,
+      noPlace = listingForm && !point;
+    setErrors(wrong);
+    setMissingPhotos(noPhotos);
+    setMissingLocation(noPlace);
+    // The photos come first on the page, the map after the other fields.
+    const target = noPhotos ? photos.current : (first ?? (noPlace ? place.current : null));
+    target?.scrollIntoView({ block: "center" });
+    target?.focus({ preventScroll: true });
+    return !target;
+  }
   const price = listing?.priceHalalasPerUnit ?? buy?.budgetHalalasPerUnit;
   const save = useMutation({
     networkMode: "always",
@@ -203,278 +286,343 @@ export function Editor({
     );
   if (!types.data.items.length && !item)
     return (
-      <div>
-        <p>{t.noTypes}</p>
-        <Button className="action-outline" onClick={() => void types.refetch()}>
-          {t.retry}
-        </Button>
-        {!seller && (
-          <Button className="action-outline" onClick={done}>
-            {t.cancel}
+      <EmptyState
+        heading="h2"
+        icon={<WarningCircleIcon size={40} />}
+        title={t.noTypes}
+        description=""
+        action={
+          <Button
+            className="action-outline"
+            onClick={() => void types.refetch()}
+          >
+            {t.retry}
           </Button>
-        )}
-      </div>
+        }
+      />
     );
+  const cityField = (
+    <TextField
+      name="city"
+      label={t.city}
+      minLength={2}
+      maxLength={50}
+      value={city}
+      onChange={(e) => setCity(e.target.value)}
+      requiredText={t.required}
+      error={errors.city}
+    />
+  );
+  const notesField = (
+    <Textarea
+      label={seller || wanted ? t.notes : t.about}
+      name="notes"
+      maxLength={seller || wanted ? 500 : 1000}
+      defaultValue={buy?.notes ?? listing?.description ?? ""}
+    />
+  );
+  const photosField = (
+    <Photos
+      lang={lang}
+      purpose={seller ? "feed.seller-document" : "feed.listing-image"}
+      items={files}
+      change={(next) => {
+        change(next);
+        if (next.length) setMissingPhotos(false);
+        markDirty();
+      }}
+      busy={setBusy}
+      error={missingPhotos ? t.photosMissing : undefined}
+      focus={photos}
+    />
+  );
   return (
     <form
-      className="grid gap-s16"
+      noValidate
+      className="mx-auto grid w-full min-w-0 max-w-faq gap-s16"
       onChange={markDirty}
-      onInput={markDirty}
+      onInput={(e) => {
+        markDirty();
+        const name = (e.target as HTMLInputElement).name;
+        if (name && errors[name])
+          setErrors((old) =>
+            Object.fromEntries(Object.entries(old).filter(([k]) => k !== name)),
+          );
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         if (save.isPending || save.isSuccess || busy) return;
-        if (!seller && !wanted) {
-          const noLoc = !point;
-          const noPhotos = !files.length;
-          setMissingLocation(noLoc);
-          setMissingPhotos(noPhotos);
-          if (noLoc || noPhotos) {
-            // The first missing field may be far above the save button.
-            const field = noLoc ? place.current : photos.current;
-            field?.scrollIntoView({ block: "center" });
-            field?.focus({ preventScroll: true });
-            return;
-          }
-        }
-        save.mutate(new FormData(e.currentTarget));
+        if (check(e.currentTarget)) save.mutate(new FormData(e.currentTarget));
       }}
     >
-      <fieldset
-        disabled={save.isPending}
-        className="grid min-w-0 gap-s16 md:grid-cols-2"
-      >
-        <TextField
-          name="city"
-          label={t.city}
-          minLength={2}
-          maxLength={50}
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-          required
-        />
+      <fieldset disabled={save.isPending} className="grid min-w-0 gap-s16">
         {seller ? (
           <>
-            <TextField
-              label={t.business}
-              name="business"
-              required
-              minLength={2}
-              maxLength={100}
-            />
-            <TextField
-              label={t.cr}
-              name="cr"
-              pattern="[0-9]{10}"
-              inputMode="numeric"
-            />
-            <fieldset>
-              <legend>{t.type}</legend>
-              <p>{t.chooseType}</p>
-              {types.data.items.map((x) => (
-                <CheckboxField
-                  key={x.id}
-                  name="types"
-                  label={x.name[lang]}
-                  value={x.id}
+            <Section title={t.sectionBusiness}>
+              <div className="feed-fields">
+                <TextField
+                  label={t.business}
+                  name="business"
+                  requiredText={t.required}
+                  minLength={2}
+                  maxLength={100}
+                  error={errors.business}
                 />
-              ))}
-            </fieldset>
+                {cityField}
+                <TextField
+                  label={t.cr}
+                  name="cr"
+                  pattern="[0-9]{10}"
+                  inputMode="numeric"
+                  maxLength={10}
+                  dir="ltr"
+                  error={errors.cr}
+                />
+              </div>
+              {photosField}
+            </Section>
+            <Section title={t.sectionTypes}>
+              <fieldset className="min-w-0">
+                <legend className="text-web-sm text-ink-2">
+                  {t.chooseType}
+                </legend>
+                <div className="mt-s12 grid gap-s8 sm:grid-cols-2 lg:grid-cols-3">
+                  {types.data.items.map((x) => (
+                    <div
+                      key={x.id}
+                      className="type-option"
+                    >
+                      <CheckboxField
+                        name="types"
+                        label={x.name[lang]}
+                        value={x.id}
+                      />
+                    </div>
+                  ))}
+                </div>
+                {errors.types && (
+                  <p role="alert" className="field-error">
+                    {errors.types}
+                  </p>
+                )}
+              </fieldset>
+              {notesField}
+            </Section>
           </>
         ) : (
           <>
-            <Select
-              label={t.type}
-              name="type"
-              defaultValue={item?.type.id ?? types.data.items[0]?.id}
-              required
-            >
-              {item && !types.data.items.some((x) => x.id === item.type.id) && (
-                <option value={item.type.id}>{item.type.name[lang]}</option>
-              )}
-              {types.data.items.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name[lang]}
-                </option>
-              ))}
-            </Select>
-            {!wanted && (
-              <TextField
-                label={t.headline}
-                name="title"
-                required
-                minLength={3}
-                maxLength={80}
-                defaultValue={listing?.title}
-              />
-            )}
-            <TextField
-              label={t.quantity}
-              name="quantity"
-              type="number"
-              required
-              min={1}
-              max={1000000}
-              defaultValue={item?.quantity}
-            />
-            <Select
-              label={t.unit}
-              value={unit}
-              onChange={(e) => setUnit(e.target.value as Schema["FeedUnit"])}
-            >
-              {units.map((k) => (
-                <option value={k} key={k}>
-                  {t[k]}
-                </option>
-              ))}
-            </Select>
-            {(unit === "bag" || unit === "bale") && (
-              <TextField
-                name="weight"
-                label={t.weight}
-                type="number"
-                min={1}
-                max={2000}
-                defaultValue={item?.unitWeightKg ?? ""}
-              />
-            )}
-            <TextField
-              name="price"
-              label={wanted ? t.budgetPrice : t.unitPrice}
-              type="number"
-              step="0.01"
-              min="0.01"
-              max={1000000}
-              required={!wanted}
-              defaultValue={price == null ? "" : price / 100}
-            />
-            <div
-              ref={place}
-              tabIndex={-1}
-              className="grid min-w-0 gap-s8 outline-none md:col-span-2"
-            >
-              {wanted && (
-                <div className="flex flex-wrap items-center gap-s8">
-                  <Button
-                    type="button"
-                    className="action-outline"
-                    aria-expanded={map}
-                    onClick={() => showMap(!map)}
+            <Section title={t.sectionFeed}>
+              {!wanted && photosField}
+              <div className="feed-fields">
+                {!wanted && (
+                  <TextField
+                    label={t.headline}
+                    name="title"
+                    requiredText={t.required}
+                    minLength={3}
+                    maxLength={80}
+                    defaultValue={listing?.title}
+                    error={errors.title}
+                  />
+                )}
+                <Select
+                  label={t.type}
+                  name="type"
+                  defaultValue={item?.type.id ?? types.data.items[0]?.id}
+                  requiredText={t.required}
+                >
+                  {item &&
+                    !types.data.items.some((x) => x.id === item.type.id) && (
+                      <option value={item.type.id}>
+                        {item.type.name[lang]}
+                      </option>
+                    )}
+                  {types.data.items.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name[lang]}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </Section>
+            <Section title={t.sectionAmount}>
+              <div className="feed-fields">
+                <TextField
+                  label={t.quantity}
+                  name="quantity"
+                  type="number"
+                  inputMode="numeric"
+                  requiredText={t.required}
+                  min={1}
+                  max={1000000}
+                  defaultValue={item?.quantity}
+                  error={errors.quantity}
+                />
+                <Select
+                  label={t.unit}
+                  value={unit}
+                  onChange={(e) => setUnit(e.target.value as Schema["FeedUnit"])}
+                >
+                  {units.map((k) => (
+                    <option value={k} key={k}>
+                      {t[k]}
+                    </option>
+                  ))}
+                </Select>
+                {(unit === "bag" || unit === "bale") && (
+                  <TextField
+                    name="weight"
+                    label={t.weight}
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={2000}
+                    defaultValue={item?.unitWeightKg ?? ""}
+                    error={errors.weight}
+                  />
+                )}
+                <TextField
+                  name="price"
+                  label={wanted ? t.budgetPrice : t.unitPrice}
+                  type="number"
+                  inputMode="decimal"
+                  step="0.01"
+                  min="0.01"
+                  max={1000000}
+                  requiredText={wanted ? undefined : t.required}
+                  defaultValue={price == null ? "" : price / 100}
+                  error={errors.price}
+                />
+                {wanted ? (
+                  <Select
+                    name="needed"
+                    label={t.needed}
+                    defaultValue={buy?.neededBy ?? ""}
                   >
-                    {t.optionalPin}
-                  </Button>
-                  {point && (
+                    <option value="">{t.anyDate}</option>
+                    {needed.map((day) => (
+                      <option key={day} value={day}>
+                        {formatRiyadhDate(lang, day)}
+                      </option>
+                    ))}
+                  </Select>
+                ) : (
+                  <TextField
+                    name="min"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    label={t.minimum}
+                    defaultValue={listing?.minOrderQuantity ?? ""}
+                    error={errors.min}
+                  />
+                )}
+              </div>
+            </Section>
+            <Section title={t.sectionPlace}>
+              <div className="feed-fields">{cityField}</div>
+              <div
+                ref={place}
+                tabIndex={-1}
+                className="grid min-w-0 gap-s12 outline-none"
+              >
+                <div className="flex flex-wrap items-center gap-s8">
+                  {wanted && !map && (
                     <Button
-                      type="button"
                       className="action-outline"
+                      aria-expanded={map}
+                      onClick={() => showMap(true)}
+                    >
+                      <span className="inline-flex items-center gap-s8">
+                        <MapPinIcon aria-hidden size={18} />
+                        {t.optionalPin}
+                      </span>
+                    </Button>
+                  )}
+                  {map && (
+                    <Button className="action-outline" onClick={locate}>
+                      <span className="inline-flex items-center gap-s8">
+                        <MapPinIcon aria-hidden size={18} />
+                        {t.useMyLocation}
+                      </span>
+                    </Button>
+                  )}
+                  {wanted && map && (
+                    <Button
+                      className="action-link px-s8"
                       onClick={() => {
+                        if (point) markDirty();
                         setPoint(null);
                         showMap(false);
-                        markDirty();
                       }}
                     >
                       {t.removeLocation}
                     </Button>
                   )}
+                  {point && (
+                    <span role="status">
+                      <Badge tone="success">{t.locationSelected}</Badge>
+                    </span>
+                  )}
                 </div>
-              )}
-              <p className="text-web-sm text-ink-2">{t.locationHint}</p>
-              {point && (
-                <p role="status" className="text-web-sm font-medium text-primary">
-                  {t.locationSelected}
-                </p>
-              )}
-              {missingLocation && (
-                <p role="alert" className="text-web-sm text-danger">
-                  {t.locationMissing}
-                </p>
-              )}
-              {(!wanted || map) && (
-                <MapPicker
-                  t={pinCopy[lang]}
-                  optional={wanted}
-                  move={move}
-                  near={cityCentre(city)}
-                  point={point ?? undefined}
-                />
-              )}
-            </div>
-            {wanted ? (
-              <TextField
-                name="needed"
-                type="date"
-                label={t.needed}
-                defaultValue={buy?.neededBy ?? ""}
-              />
-            ) : (
-              <>
-                <TextField
-                  name="min"
-                  type="number"
-                  min={1}
-                  label={t.minimum}
-                  defaultValue={listing?.minOrderQuantity ?? ""}
-                />
-                <CheckboxField
-                  label={t.delivery}
-                  checked={delivery}
-                  onChange={(e) => setDelivery(e.target.checked)}
-                />
-                {delivery && (
-                  <TextField
-                    label={t.deliveryNotes}
-                    name="deliveryNotes"
-                    maxLength={200}
-                    defaultValue={listing?.deliveryNotes ?? ""}
+                {denied && (
+                  <p role="alert" className="text-web-sm text-danger">
+                    {customer[lang].denied}
+                  </p>
+                )}
+                {missingLocation && (
+                  <p role="alert" className="field-error">
+                    {t.locationMissing}
+                  </p>
+                )}
+                {map && (
+                  <MapPicker
+                    t={pinCopy[lang]}
+                    optional={wanted}
+                    move={move}
+                    near={cityCentre(city)}
+                    point={point ?? undefined}
                   />
                 )}
-              </>
-            )}
+                <p className="text-web-sm text-ink-2">{t.locationHint}</p>
+              </div>
+            </Section>
+            <Section title={wanted ? t.notes : t.sectionMore}>
+              {!wanted && (
+                <>
+                  <Switch
+                    label={t.delivery}
+                    checked={delivery}
+                    onChange={(e) => setDelivery(e.target.checked)}
+                  />
+                  {delivery && (
+                    <TextField
+                      label={t.deliveryNotes}
+                      name="deliveryNotes"
+                      maxLength={200}
+                      defaultValue={listing?.deliveryNotes ?? ""}
+                    />
+                  )}
+                </>
+              )}
+              {notesField}
+            </Section>
           </>
-        )}
-        <Textarea
-          label={t.notes}
-          name="notes"
-          maxLength={seller || wanted ? 500 : 1000}
-          defaultValue={buy?.notes ?? listing?.description ?? ""}
-        />
-        {!wanted && (
-          <div
-            ref={photos}
-            tabIndex={-1}
-            className="grid min-w-0 gap-s8 outline-none md:col-span-2"
-          >
-            <Photos
-              lang={lang}
-              purpose={seller ? "feed.seller-document" : "feed.listing-image"}
-              items={files}
-              change={(next) => {
-                change(next);
-                if (next.length) setMissingPhotos(false);
-                markDirty();
-              }}
-              busy={setBusy}
-            />
-            {missingPhotos && (
-              <p role="alert" className="text-web-sm text-danger">
-                {t.photosMissing}
-              </p>
-            )}
-          </div>
         )}
       </fieldset>
       {save.error && <Failure error={save.error} lang={lang} />}
       <div className="flex flex-wrap gap-s12">
         <Button
           type="submit"
-          className="action-primary"
-          disabled={busy || save.isPending || save.isSuccess}
+          className="action-primary flex-1 sm:flex-none"
+          loading={save.isPending}
+          disabled={busy || save.isSuccess}
         >
           {seller ? t.applySeller : t.save}
         </Button>
         {!seller && (
           <Button
-            type="button"
-            className="action-outline"
+            className="action-outline flex-1 sm:flex-none"
             disabled={save.isPending}
             onClick={handleCancel}
           >
@@ -482,6 +630,27 @@ export function Editor({
           </Button>
         )}
       </div>
+      {leaving !== null && (
+        <Dialog
+          label={t.discardTitle}
+          close={t.keepEditing}
+          onDismiss={() => setLeaving(null)}
+          action={
+            <Button
+              variant="danger"
+              onClick={() => {
+                saved.current = true;
+                if (leaving) location.assign(leaving);
+                else done();
+              }}
+            >
+              {t.discard}
+            </Button>
+          }
+        >
+          <p className="text-ink-2">{t.discardConfirm}</p>
+        </Dialog>
+      )}
     </form>
   );
 }
