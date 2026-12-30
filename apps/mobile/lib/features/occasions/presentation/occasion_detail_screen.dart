@@ -633,7 +633,7 @@ class _NoteSheetState extends State<_NoteSheet> {
           expand: true,
           onPressed: text.isEmpty ? null : () => Navigator.of(context).pop(text),
         ),
-        SizedBox(height: MediaQuery.viewInsetsOf(context).bottom),
+        // No keyboard spacer here: JBottomSheet already pads by the keyboard (a second one overflowed at 375 pt).
       ],
     );
   }

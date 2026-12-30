@@ -119,7 +119,7 @@ void main() {
     expect(find.text('قبول العرض'), findsNothing);
 
     await tapText(tester, 'اطلب عرضًا جديدًا');
-    expect(find.text('ماذا تريد أن نعدّل؟'), findsOneWidget);
+    expect(find.text('وش تبينا نعدّل؟'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'نبيها 3 بدل 2');
     await tester.pump();
     await tapText(tester, 'إرسال طلب التعديل');
@@ -305,6 +305,19 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('ادفع المتبقي 2,117.50 ر.س'), findsOneWidget);
+  });
+
+  testWidgets('the change sheet fits at 375 × 667 with the keyboard up', (tester) async {
+    await pump(tester, MockOccasionsRepository(delay: Duration.zero));
+    await tapText(tester, 'طلب تعديل');
+    tester.view
+      ..physicalSize = const Size(375, 667)
+      ..viewInsets = const FakeViewPadding(bottom: 260);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+
+    expect(find.text('وش تبينا نعدّل؟'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   // The real fonts: the test font's glyphs are wider than Readex Pro, so widths mean nothing without them.

@@ -215,7 +215,7 @@ void main() {
     testWidgets('a closed day says so', (t) async {
       await pump(t, visitsRepo());
       await day(t, '8');
-      expect(find.text('المزرعة مغلقة هذا اليوم'), findsOneWidget);
+      expect(find.text('المزرعة مسكّرة هذا اليوم'), findsOneWidget);
       expect(enabled(t, 'تأكيد الحجز'), isFalse);
     });
 
@@ -267,7 +267,7 @@ void main() {
       await t.tap(find.text('تأكيد الحجز'));
       await t.pump();
       await t.pump(const Duration(milliseconds: 500));
-      expect(find.text('الموعد اكتمل، اختر موعدًا آخر'), findsOneWidget);
+      expect(find.text('الموعد اكتمل، اختر موعد ثاني'), findsOneWidget);
       await t.pumpAndSettle(const Duration(seconds: 4));
     });
   });
@@ -340,7 +340,7 @@ void main() {
       expect(find.text('بنرجّع لك رسوم الزيارة 50.00 ر.س كاملة على بطاقتك.'), findsOneWidget);
       await tapText(t, 'إيه، ألغِ');
       expect(find.text('ملغي'), findsOneWidget);
-      expect(find.text('سيُعاد مبلغ 50.00 ر.س إلى بطاقتك خلال 3 أيام عمل.'), findsOneWidget);
+      expect(find.text('بيرجع لك 50.00 ر.س على بطاقتك خلال 3 أيام عمل.'), findsOneWidget);
       expect(find.text('إلغاء الحجز'), findsNothing);
       expect((await repo.booking(b.id)).status, VisitStatus.cancelled);
       await t.pumpAndSettle(const Duration(seconds: 4));
@@ -355,7 +355,7 @@ void main() {
       await tapText(t, 'إلغاء الحجز');
       expect(find.text('باقي أقل من 24 ساعة على الزيارة، فما بترجع لك رسوم الزيارة 50.00 ر.س.'), findsOneWidget);
       await tapText(t, 'إيه، ألغِ');
-      expect(find.text('لا يوجد استرداد لرسوم الزيارة.'), findsOneWidget);
+      expect(find.text('رسوم الزيارة ما ترجع.'), findsOneWidget);
       await t.pumpAndSettle(const Duration(seconds: 4));
     });
 
@@ -394,7 +394,7 @@ void main() {
       await pump(t, repo, b.id);
       expect(find.text('بانتظار الدفع'), findsOneWidget);
       expect(find.text('إكمال الدفع 50.00 ر.س'), findsOneWidget);
-      expect(find.text('أكمل الدفع لتأكيد الحجز'), findsOneWidget);
+      expect(find.text('كمّل الدفع عشان يتأكد الحجز'), findsOneWidget);
     });
 
     testWidgets('expired: «احجز من جديد» opens the farm', (t) async {
