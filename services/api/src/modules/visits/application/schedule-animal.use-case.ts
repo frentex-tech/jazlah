@@ -37,6 +37,7 @@ import {
 import { ReservedAnimalStateMachine } from '../domain/reserved-animal.state-machine';
 import { AnimalOrderPricer } from './animal-order-pricer';
 import { customerAnimalIn } from './customer-animal-in';
+import { ReleaseExpiredAnimalOrdersUseCase } from './release-expired-animal-orders.use-case';
 import type { ScheduleAnimalCommand } from './schedule-animal-command.type';
 
 const OPERATION = 'animal-schedule';
@@ -76,7 +77,7 @@ export class ScheduleAnimalUseCase {
     @Inject(RESERVED_ANIMALS)
     private readonly animals: Pick<
       ReservedAnimalRepository,
-      'lockForWrite' | 'save' | 'recordOrder'
+      'findById' | 'lockForWrite' | 'save' | 'recordOrder'
     >,
     @Inject(AnimalOrderPricer)
     private readonly pricer: Pick<AnimalOrderPricer, 'price'>,
@@ -108,9 +109,17 @@ export class ScheduleAnimalUseCase {
     private readonly takeWallet: Pick<TakeOrderWalletPartUseCase, 'execute'>,
     @Inject(CHECKOUT_WALLET) private readonly wallet: CheckoutWallet,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(ReleaseExpiredAnimalOrdersUseCase)
+    private readonly release: Pick<
+      ReleaseExpiredAnimalOrdersUseCase,
+      'execute'
+    >,
   ) {}
 
   async execute(command: ScheduleAnimalCommand): Promise<Order> {
+    // An unpaid order past its window gives the animal back first (#1089), as the views do.
+    const held = await this.animals.findById(command.animalId);
+    if (held !== null) await this.release.execute([held]);
     const fingerprint = hashRequestBody({
       ...command,
       idempotencyKey: undefined,

@@ -44,6 +44,7 @@ function setup(options: { profileName?: string | null } = {}) {
   const payments: { amount: number; method: string }[] = [];
   const taken: number[] = [];
   const transitioned: string[] = [];
+  const released: string[] = [];
   let reserveError: AppError | null = null;
   const schedule = new ScheduleAnimalUseCase(
     kit.transactions,
@@ -141,10 +142,17 @@ function setup(options: { profileName?: string | null } = {}) {
     },
     kit.checkoutWallet,
     kit.clock,
+    {
+      execute: (animals) => {
+        released.push(...animals.map((a) => a.id));
+        return Promise.resolve(animals);
+      },
+    },
   );
   return {
     kit,
     schedule,
+    released,
     created,
     reserved,
     payments,
@@ -212,6 +220,13 @@ describe('ScheduleAnimalUseCase', () => {
     expect(t.kit.animals.orderHistory).toEqual([
       { animalId: animal.id, orderId: order.id },
     ]);
+  });
+
+  it('first releases the animal from an order past its payment window (#1089)', async () => {
+    const t = setup();
+    const animal = await t.kit.seedPaid();
+    await t.schedule.execute(command(animal.id));
+    expect(t.released).toEqual([animal.id]);
   });
 
   it('answers the same order for the same key, and IDEMPOTENCY_KEY_REUSED for another body', async () => {
