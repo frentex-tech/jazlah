@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -42,11 +43,44 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
   String? _docMediaId;
   bool _submitted = false;
   bool _busy = false;
+  bool _saved = false;
+  String _initialSnapshot = '';
 
   /// «تعديل الطلب» on the rejected panel: the form, filled from the rejected application (all but the photo:
   /// `/feed/me` gives only its media id, nothing to show, and the panel asks for a clearer one).
   bool _reapply = false;
   bool _redirected = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialSnapshot = _snapshot();
+  }
+
+  String _snapshot() => [
+    _name.text,
+    _cr.text,
+    _notes.text,
+    _city.value ?? '',
+    _city.text.text,
+    ([..._typeIds]..sort()).join(','),
+    _doc?.path ?? '',
+  ].join('\u001f');
+
+  bool _isDirty(FeedMe? m) {
+    if (_saved || m == null || feedBannedMe(m)) return false;
+    final showingForm =
+        m.sellerStatus == FeedSellerStatus.none || (_reapply && m.sellerStatus == FeedSellerStatus.rejected);
+    return showingForm && _snapshot() != _initialSnapshot;
+  }
+
+  Future<void> _handleBack(FeedMe? m) async {
+    if (_busy) return;
+    if (_isDirty(m) && !await confirmDiscardFeedForm(context)) return;
+    if (!mounted) return;
+    _saved = true;
+    popOrHome(context);
+  }
 
   @override
   void dispose() {
@@ -66,6 +100,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
     _typeIds
       ..clear()
       ..addAll(a.types.map((t) => t.id));
+    _initialSnapshot = _snapshot();
   });
 
   Map<String, String> _errors(AppLocalizations l10n) {
@@ -120,6 +155,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
       // The re-read status shows «قيد المراجعة».
       invalidateFeedReadsIn(container);
       if (!mounted) return;
+      _saved = true;
       setState(() => _reapply = false);
     } on Object catch (e) {
       if (!mounted) return;
@@ -215,14 +251,18 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
       }
     }
 
+    final dirty = _isDirty(m);
     return PopScope(
-      canPop: !_busy,
+      canPop: !_busy && !dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_busy) unawaited(_handleBack(m));
+      },
       child: Scaffold(
         body: SafeArea(
           bottom: false,
           child: Column(
             children: [
-              feedPageHeader(context, l10n.feedSellerTitle, onBack: _busy ? () {} : null),
+              feedPageHeader(context, l10n.feedSellerTitle, onBack: _busy ? () {} : () => unawaited(_handleBack(m))),
               Expanded(child: body),
             ],
           ),
@@ -304,6 +344,7 @@ class _SellerApplyScreenState extends ConsumerState<SellerApplyScreen> {
             placeholder: l10n.feedSellerNotesPlaceholder,
             maxLines: 3,
             inputFormatters: [LengthLimitingTextInputFormatter(500)],
+            onChanged: (_) => edit(),
           ),
           JButton(
             label: l10n.feedSendApplication,

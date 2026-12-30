@@ -95,7 +95,10 @@ export function PostDetail<D extends PostDetailBase>({ id, config: c }: { id: st
     // A NOT_FOUND from ban/unban is the user, not the post: the API's words and a re-read, the post page stays.
     if (code === FEATURE_DISABLED || (code === 'NOT_FOUND' && !user)) return setD('missing');
     toast('error', (e instanceof ApiError && e.serverMessage) || t('detail.failed'));
-    if (code === 'LISTING_ACTION_NOT_ALLOWED' || code === 'FEED_BAN_UNCHANGED' || code === 'NOT_FOUND') void load(true);
+    if (code === 'LISTING_ACTION_NOT_ALLOWED' || code === 'FEED_BAN_UNCHANGED' || code === 'NOT_FOUND') {
+      void load(true);
+      window.dispatchEvent(new Event(FEED_CHANGED));
+    }
   }
 
   /** Every action; the post's own answer equals its GET, a ban answers the ban state so the post is read again. */

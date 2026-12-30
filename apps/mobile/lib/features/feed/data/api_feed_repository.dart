@@ -262,7 +262,12 @@ class ApiFeedRepository implements FeedRepository {
   @override
   Future<FeedConversation> respond(String requestId) => _call(() async {
     final c = (await _customer.customerRespondToFeedBuyRequest(id: requestId)).data!;
-    return FeedConversation(id: c.id, contextType: c.context.type.value, contextId: c.context.id);
+    return FeedConversation(
+      id: c.id,
+      contextType: c.context.type.value,
+      contextId: c.context.id,
+      counterpartName: c.counterpart.name,
+    );
   });
 
   @override

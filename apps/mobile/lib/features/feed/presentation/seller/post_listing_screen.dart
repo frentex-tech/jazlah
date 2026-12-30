@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -171,6 +173,20 @@ Widget feedPageHeader(BuildContext context, String title, {VoidCallback? onBack}
   trailing: const SizedBox(width: 44, height: 44),
 );
 
+/// Asks before leaving a feed form with unsaved changes.
+Future<bool> confirmDiscardFeedForm(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  return await showJDialog(
+        context,
+        title: l10n.feedDiscardTitle,
+        body: l10n.feedDiscardBody,
+        confirmLabel: l10n.feedDiscardConfirm,
+        cancelLabel: l10n.cancel,
+        type: JDialogType.destructive,
+      ) ??
+      false;
+}
+
 /// Moderation's ban (moderation.md §5.1): `feedBanned`, or `sellerStatus` reading `banned`.
 bool feedBannedMe(FeedMe m) => m.feedBanned || m.sellerStatus == FeedSellerStatus.banned;
 
@@ -272,6 +288,8 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
   bool _filled = false;
   bool _submitted = false;
   bool _busy = false;
+  bool _saved = false;
+  String _initialSnapshot = '';
 
   /// Fields the API refused (VALIDATION_FAILED); cleared on the next edit.
   Set<String> _invalid = const {};
@@ -290,6 +308,35 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
       _point = here?.point;
       _place = here?.line;
     }
+    _initialSnapshot = _snapshot();
+  }
+
+  String _snapshot() => [
+    _photos.map((p) => '${p.src}|${p.mediaId ?? ''}').join(','),
+    _typeId ?? '',
+    _title.text,
+    _description.text,
+    _quantity.text,
+    _minOrder.text,
+    _unit?.name ?? '',
+    _weight.text,
+    _price.text,
+    _city.value ?? '',
+    _city.text.text,
+    _point?.latitude.toString() ?? '',
+    _point?.longitude.toString() ?? '',
+    _delivery.toString(),
+    _deliveryNotes.text,
+  ].join('\u001f');
+
+  bool get _dirty => !_saved && (!_editing || _filled) && _snapshot() != _initialSnapshot;
+
+  Future<void> _handleBack() async {
+    if (_busy) return;
+    if (_dirty && !await confirmDiscardFeedForm(context)) return;
+    if (!mounted) return;
+    _saved = true;
+    popOrHome(context);
   }
 
   @override
@@ -319,6 +366,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
     _place = l.city;
     _delivery = l.deliveryAvailable;
     _deliveryNotes.text = l.deliveryNotes ?? '';
+    _initialSnapshot = _snapshot();
   }
 
   void _edit(VoidCallback change) => setState(() {
@@ -442,6 +490,7 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
       }
       invalidateFeedReadsIn(container);
       if (!mounted) return;
+      _saved = true;
       showJToast(context, message: id == null ? l10n.feedListingPublished : l10n.feedChangesSaved);
       context.go(Routes.myFeedListings);
     } on Object catch (e) {
@@ -533,13 +582,20 @@ class _PostListingScreenState extends ConsumerState<PostListingScreen> {
     }
 
     return PopScope(
-      canPop: !_busy,
+      canPop: !_busy && !_dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_busy) unawaited(_handleBack());
+      },
       child: Scaffold(
         body: SafeArea(
           bottom: false,
           child: Column(
             children: [
-              feedPageHeader(context, _editing ? l10n.feedEditTitle : l10n.feedPostTitle, onBack: _busy ? () {} : null),
+              feedPageHeader(
+                context,
+                _editing ? l10n.feedEditTitle : l10n.feedPostTitle,
+                onBack: _busy ? () {} : () => unawaited(_handleBack()),
+              ),
               Expanded(child: body),
             ],
           ),

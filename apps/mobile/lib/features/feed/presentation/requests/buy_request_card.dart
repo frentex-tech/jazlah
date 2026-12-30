@@ -8,9 +8,11 @@ import 'package:jazlah/app/router/router.dart';
 import 'package:jazlah/app/theme/theme.dart';
 import 'package:jazlah/core/errors/api_error.dart';
 import 'package:jazlah/core/errors/error_text.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/time/relative_time.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/auth/presentation/session_controller.dart';
+import 'package:jazlah/features/chat/chat_entry.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
 import 'package:jazlah/features/feed/presentation/feed_format.dart';
 import 'package:jazlah/features/feed/presentation/feed_providers.dart';
@@ -50,8 +52,9 @@ class FeedBuyRequestCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final r = request;
+    final chatOn = ref.watch(featureOnProvider(Feature.chat));
     final mine = ref.watch(feedMyOpenRequestIdsProvider).value?.contains(r.id) ?? false;
-    final respond = onRespond != null && !mine;
+    final respond = chatOn && onRespond != null && !mine;
     final report = onReport != null && !mine;
     final card = Container(
       padding: const EdgeInsets.all(JSpace.s16),
@@ -66,7 +69,7 @@ class FeedBuyRequestCard extends ConsumerWidget {
           Row(
             children: [
               Expanded(child: Text(feedRequestTitle(l10n, r), style: JText.h3)),
-              if (r.responsesCount > 0) ...[
+              if (chatOn && r.responsesCount > 0) ...[
                 const SizedBox(width: JSpace.s8),
                 JBadge(label: l10n.feedResponses(r.responsesCount), type: JBadgeType.info, size: JBadgeSize.s),
               ],
@@ -177,7 +180,7 @@ Future<void> respondToBuyRequest(BuildContext context, WidgetRef ref, FeedBuyReq
     final c = await ref.read(feedRepositoryProvider).respond(request.id);
     invalidateFeedReads(ref);
     if (!context.mounted) return;
-    await ref.read(feedChatProvider)(context, ref, contextType: c.contextType, contextId: c.contextId);
+    openChatById(context, c.id, counterpartName: c.counterpartName);
   } on Object catch (e) {
     if (!context.mounted) return;
     final error = ApiError.from(e);

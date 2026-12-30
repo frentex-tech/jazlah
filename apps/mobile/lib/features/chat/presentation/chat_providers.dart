@@ -35,15 +35,103 @@ final chatOnProvider = Provider<bool>(
 /// The unread messages, live, for a badge; 0 while chat is off, loading or failed.
 final chatUnreadProvider = Provider<int>((ref) => ref.watch(_unreadProvider).value ?? 0);
 
-final _unreadProvider = FutureProvider<int>((ref) async {
-  if (!ref.watch(chatOnProvider)) return 0;
-  final repo = ref.watch(chatRepositoryProvider);
-  final sub = repo.events.listen((e) {
-    if (e is! ChatConversationChanged) ref.invalidateSelf();
+final _unreadProvider = AsyncNotifierProvider<_UnreadCount, int>(_UnreadCount.new, retry: (_, _) => null);
+
+class _UnreadCount extends AsyncNotifier<int> {
+  @override
+  Future<int> build() async {
+    if (!ref.watch(chatOnProvider)) return 0;
+    final reconnect = ref.watch(_chatReconnectProvider)..onUnread = refresh;
+    final repo = ref.watch(chatRepositoryProvider);
+    final sub = repo.events.listen((e) {
+      if (e is! ChatConversationChanged && e is! ChatReconnected) ref.invalidateSelf();
+    });
+    ref
+      ..onDispose(() => reconnect.onUnread = null)
+      ..onDispose(sub.cancel);
+    return repo.unread();
+  }
+
+  Future<void> refresh() async {
+    if (!ref.mounted || !ref.read(chatOnProvider)) return;
+    try {
+      final count = await ref.read(chatRepositoryProvider).unread();
+      if (ref.mounted) state = AsyncData(count);
+    } on Object {
+      // Unread failure must not block open chat catch-up or outbox flush.
+    }
+  }
+}
+
+/// Coordinates chat.md §6 reconnect order:
+/// 1) unread count and conversation lists,
+/// 2) open chat catch-up,
+/// 3) outbox flush.
+final _chatReconnectProvider = Provider<_ChatReconnect>((ref) {
+  final reconnect = _ChatReconnect();
+  final sub = ref.watch(chatRepositoryProvider).events.listen((e) {
+    if (e is ChatReconnected) unawaited(reconnect.onReconnect());
   });
-  ref.onDispose(sub.cancel);
-  return repo.unread();
-}, retry: (_, _) => null);
+  ref
+    ..onDispose(sub.cancel)
+    ..onDispose(reconnect.dispose);
+  return reconnect;
+});
+
+class _ChatReconnect {
+  final _lists = <Future<void> Function()>{};
+  final _chats = <Future<void> Function()>{};
+  Future<void> Function()? onUnread;
+  Future<void> Function()? onOutbox;
+  Completer<void>? _pending;
+  bool _again = false;
+  bool _disposed = false;
+
+  void addList(Future<void> Function() fn) => _lists.add(fn);
+  void removeList(Future<void> Function() fn) => _lists.remove(fn);
+  void addChat(Future<void> Function() fn) => _chats.add(fn);
+  void removeChat(Future<void> Function() fn) => _chats.remove(fn);
+
+  /// Waits for any in-flight reconnect catch-up (steps 1 and 2) to finish.
+  Future<void> waitIfCatchingUp() => _pending?.future ?? Future.value();
+
+  Future<void> onReconnect() async {
+    if (_pending != null) {
+      _again = true;
+      return;
+    }
+    final done = _pending = Completer<void>();
+    try {
+      do {
+        _again = false;
+        // 1. Unread count and conversation list(s).
+        final step1 = <Future<void>>[
+          if (onUnread case final unread?) unread().catchError((Object _) {}),
+          for (final fn in [..._lists]) fn().catchError((Object _) {}),
+        ];
+        if (step1.isNotEmpty) await Future.wait(step1);
+        if (_disposed) return;
+
+        // 2. Open conversation catch-up.
+        final step2 = <Future<void>>[
+          for (final fn in [..._chats]) fn().catchError((Object _) {}),
+        ];
+        if (step2.isNotEmpty) await Future.wait(step2);
+        if (_disposed) return;
+      } while (_again);
+    } finally {
+      _pending = null;
+      if (!done.isCompleted) done.complete();
+    }
+    // 3. Flush outbox.
+    if (!_disposed) unawaited(onOutbox?.call());
+  }
+
+  void dispose() {
+    _disposed = true;
+    if (_pending case final p? when !p.isCompleted) p.complete();
+  }
+}
 
 // ---- the outbox --------------------------------------------------------------------------------------------------
 
@@ -74,12 +162,13 @@ class ChatOutbox extends Notifier<List<OutboxMessage>> {
     // Another account never sends this one's messages.
     ref.listen(accountDataClearedProvider, (_, _) => _set(const []));
     final on = ref.watch(chatOnProvider);
+    final reconnect = ref.watch(_chatReconnectProvider)..onOutbox = flush;
     final sub = ref.watch(chatRepositoryProvider).events.listen((e) {
-      if (e is ChatReconnected) unawaited(flush());
       // The server stored it but its answer was lost.
       if (e case ChatMessageArrived(:final message) when message.sentByMe) _remove(message.clientMessageId);
     });
     ref
+      ..onDispose(() => reconnect.onOutbox = null)
       ..onDispose(sub.cancel)
       ..onDispose(() {
         _retry?.cancel();
@@ -162,7 +251,9 @@ class ChatOutbox extends Notifier<List<OutboxMessage>> {
     _running = true;
     _retry?.cancel();
     try {
-      while (ref.mounted && ref.read(chatOnProvider)) {
+      while (ref.mounted && ref.read(chatOnProvider) && !_limited) {
+        await ref.read(_chatReconnectProvider).waitIfCatchingUp();
+        if (!ref.mounted || !ref.read(chatOnProvider) || _limited) return;
         final next = state.where((m) => m.status != OutboxStatus.failed).firstOrNull;
         if (next == null) return;
         if (!await _send(next)) return;
@@ -248,17 +339,22 @@ class ConversationPages extends PagedNotifier<Conversation> {
 
   @override
   Future<PagedList<Conversation>> build() {
+    final reconnect = ref.watch(_chatReconnectProvider);
+    Future<void> onReconnect() => _refresh(() async => (await fetch(null)).items);
+    reconnect.addList(onReconnect);
     final sub = ref.watch(chatRepositoryProvider).events.listen((e) {
       switch (e) {
         case ChatReconnected():
-          unawaited(_refresh(() async => (await fetch(null)).items));
+          break;
         case ChatMessageArrived(:final message):
           _row(message.conversationId);
         case ChatRead(:final conversationId) || ChatConversationChanged(:final conversationId):
           _row(conversationId);
       }
     });
-    ref.onDispose(sub.cancel);
+    ref
+      ..onDispose(() => reconnect.removeList(onReconnect))
+      ..onDispose(sub.cancel);
     return super.build();
   }
 
@@ -344,15 +440,27 @@ class ChatController extends AsyncNotifier<ChatState> {
   /// The newest message already reported as read.
   String? _seen;
 
+  /// Monotonic counter so an older conversation read never overwrites a newer one.
+  int _conversationSeq = 0;
+
   ChatRepository get _repo => ref.read(chatRepositoryProvider);
 
   @override
   Future<ChatState> build() async {
     _seen = null;
     _gap = false;
+    _conversationSeq = 0;
     final repo = ref.watch(chatRepositoryProvider);
+    final reconnect = ref.watch(_chatReconnectProvider);
+    Future<void> onReconnect() {
+      _gap = true;
+      return _onLoadedAsync(_resync);
+    }
+
+    reconnect.addChat(onReconnect);
     final sub = repo.events.listen(_onEvent);
     ref
+      ..onDispose(() => reconnect.removeChat(onReconnect))
       ..onDispose(sub.cancel)
       ..onDispose(() => _retry?.cancel());
     final conversation = repo.conversation(id);
@@ -392,8 +500,7 @@ class ChatController extends AsyncNotifier<ChatState> {
   void _onEvent(ChatEvent e) {
     switch (e) {
       case ChatReconnected():
-        _gap = true;
-        unawaited(_onLoaded(() => unawaited(_resync())));
+        break;
       case ChatMessageArrived(:final message) when message.conversationId == id:
         unawaited(
           _onLoaded(() {
@@ -436,12 +543,16 @@ class ChatController extends AsyncNotifier<ChatState> {
     state = AsyncData(s._with(messages: _sorted([...s.messages, ...messages], s.conversation)));
   }
 
-  /// The block and read-only state, the card and the other user's reads.
-  Future<void> refreshConversation() => _onLoadedAsync(() async {
+  Future<void> _readConversation() async {
+    final seq = ++_conversationSeq;
     final c = await _repo.conversation(id);
-    final s = ref.mounted ? state.value : null;
+    if (!ref.mounted || seq != _conversationSeq) return;
+    final s = state.value;
     if (s != null) state = AsyncData(s._with(conversation: c, messages: _sorted(s.messages, c)));
-  });
+  }
+
+  /// The block and read-only state, the card and the other user's reads.
+  Future<void> refreshConversation() => _onLoadedAsync(_readConversation);
 
   Future<void> _onLoadedAsync(Future<void> Function() f) async {
     try {
@@ -461,9 +572,7 @@ class ChatController extends AsyncNotifier<ChatState> {
       while (_gap && ref.mounted) {
         _gap = false;
         await _readGap();
-        final c = await _repo.conversation(id);
-        final s = ref.mounted ? state.value : null;
-        if (s != null) state = AsyncData(s._with(conversation: c, messages: _sorted(s.messages, c)));
+        await _readConversation();
       }
     } on Object {
       if (!ref.mounted) return;

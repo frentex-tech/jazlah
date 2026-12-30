@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jazlah/app/theme/theme.dart';
+import 'package:jazlah/core/features/feature_flags.dart';
 import 'package:jazlah/core/widgets/widgets.dart';
 import 'package:jazlah/features/chat/chat_entry.dart';
 import 'package:jazlah/features/feed/domain/feed.dart';
@@ -63,7 +64,8 @@ class _MyBuyRequestCardState extends ConsumerState<MyBuyRequestCard> {
     };
     final reason = m.removedReasonCode;
     final note = m.removedNote;
-    final replies = r.responsesCount > 0;
+    final chatOn = ref.watch(featureOnProvider(Feature.chat));
+    final replies = chatOn && r.responsesCount > 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -76,7 +78,7 @@ class _MyBuyRequestCardState extends ConsumerState<MyBuyRequestCard> {
           children: [
             JBadge(label: label, type: badge, size: JBadgeSize.s),
             // The card's own badge shows a count above 0.
-            if (r.responsesCount == 0)
+            if (chatOn && r.responsesCount == 0)
               Expanded(
                 child: Text(l10n.feedResponses(0), style: JText.bodyM.copyWith(color: JColors.ink2)),
               ),

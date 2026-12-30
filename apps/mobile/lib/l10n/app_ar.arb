@@ -2362,5 +2362,8 @@
   "visitsBookVisit": "احجز زيارة",
   "visitsPastEmptyTitle": "لا توجد زيارات سابقة",
   "visitsPastEmptyBody": "زياراتك المنتهية والملغاة ستظهر هنا.",
-  "visitsMineError": "تعذّر تحميل زياراتك"
+  "visitsMineError": "تعذّر تحميل زياراتك",
+  "feedDiscardTitle": "تجاهل التغييرات؟",
+  "feedDiscardBody": "لديك بيانات غير محفوظة. هل تريد المغادرة وتجاهلها؟",
+  "feedDiscardConfirm": "تجاهل"
 }

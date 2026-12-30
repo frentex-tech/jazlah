@@ -107,7 +107,10 @@ export function SellerReview({ id }: { id: string }) {
       if (c === FEATURE_DISABLED) return setData('missing');
       // SELLER_APPLICATION_NOT_PENDING: someone decided first; the API's message, then what it holds now.
       toast('error', c === 'SELLER_APPLICATION_NOT_PENDING' ? ((e as ApiError).serverMessage ?? t('sellers.toast.notPending')) : (e instanceof ApiError && e.serverMessage) || t('sellers.toast.failed'));
-      if (c === 'SELLER_APPLICATION_NOT_PENDING' || c === 'NOT_FOUND') void load(true);
+      if (c === 'SELLER_APPLICATION_NOT_PENDING' || c === 'NOT_FOUND') {
+        void load(true);
+        window.dispatchEvent(new Event(FEED_CHANGED));
+      }
     } finally {
       setBusy(false);
     }

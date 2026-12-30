@@ -44,6 +44,10 @@ Future<void> unblockUser(WidgetRef ref, String userId) async {
     ..read(chatBlocksChangedProvider.notifier).fire();
 }
 
+/// Opens an already-created conversation by id (e.g. from feed buy-request respond) without a second open call.
+void openChatById(BuildContext context, String conversationId, {String? counterpartName}) =>
+    unawaited(context.push(Routes.chat(conversationId), extra: counterpartName));
+
 /// The conversations the sellers opened about my buy request.
 void openRequestChats(BuildContext context, String requestId) =>
     unawaited(context.push(Routes.requestChats(requestId)));

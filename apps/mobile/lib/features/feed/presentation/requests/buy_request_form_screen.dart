@@ -57,6 +57,7 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
   FeedBuyRequestDraft? _sent;
   bool _busy = false;
   bool _banned = false;
+  bool _saved = false;
 
   /// Field errors show after a submit (or once the quantity was typed and cleared); the API's own refusals too.
   bool _checked = false;
@@ -103,6 +104,27 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
     return _checked && _quantityValue == null ? AppLocalizations.of(context).feedQuantityInvalid : null;
   }
 
+  bool get _dirty =>
+      !_saved &&
+      !_banned &&
+      (_typeId != null ||
+          _unit != null ||
+          _city.value != null ||
+          _city.text.text.isNotEmpty ||
+          _neededBy != null ||
+          _quantity.text.isNotEmpty ||
+          _weight.text.isNotEmpty ||
+          _budget.text.isNotEmpty ||
+          _notes.text.isNotEmpty);
+
+  Future<void> _handleBack() async {
+    if (_busy) return;
+    if (_dirty && !await confirmDiscardFeedForm(context)) return;
+    if (!mounted) return;
+    _saved = true;
+    popOrHome(context);
+  }
+
   Future<void> _pickDate() async {
     final today = _riyadhToday();
     final picked = await showDatePicker(
@@ -139,6 +161,7 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
       invalidateFeedReadsIn(container);
       container.invalidate(feedMyOpenRequestIdsProvider);
       if (!mounted) return;
+      _saved = true;
       showJToast(context, message: l10n.feedRequestPosted);
       context.canPop() ? context.pop() : context.go(Routes.feedRequests);
     } on Object catch (e) {
@@ -369,8 +392,12 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
       );
     }
 
+    final dirty = !banned && _dirty;
     return PopScope(
-      canPop: !_busy,
+      canPop: !_busy && !dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_busy) unawaited(_handleBack());
+      },
       child: Scaffold(
         body: SafeArea(
           bottom: false,
@@ -379,7 +406,7 @@ class _BuyRequestFormScreenState extends ConsumerState<BuyRequestFormScreen> {
               JAppHeader.page(
                 title: l10n.feedRequestFormTitle,
                 cartLabel: l10n.cart,
-                onBack: _busy ? () {} : () => popOrHome(context),
+                onBack: _busy ? () {} : () => unawaited(_handleBack()),
               ),
               Expanded(child: body),
               if (!banned && types.value != null)
