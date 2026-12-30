@@ -81,7 +81,7 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
-      # Browser uploads (presigned POST) come from the dashboard only.
+      # Browser uploads (presigned POST) come from the dashboard and the website only.
       MINIO_API_CORS_ALLOW_ORIGIN: https://${DASHBOARD_HOST},https://${SITE_HOST}
       MC_HOST_local: http://${MINIO_ROOT_USER}:${MINIO_ROOT_PASSWORD}@localhost:9000
       MC_CONFIG_DIR: /tmp/.mc
