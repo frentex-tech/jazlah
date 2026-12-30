@@ -1338,6 +1338,11 @@ export function LoadMore({
   );
 }
 
+/** The phone's own file chooser. A visible button opens it. */
+export function FileInput(p: Omit<ComponentProps<"input">, "type">) {
+  return <input {...p} type="file" hidden tabIndex={-1} aria-hidden="true" />;
+}
+
 export type FileUploadItem = {
   id: string;
   name: string;

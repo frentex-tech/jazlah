@@ -28,6 +28,7 @@ import {
   type ReservedAnimalVendors,
 } from '../domain/ports/reserved-animal-vendors.port';
 import type { ReservedAnimalVendor } from '../domain/reserved-animal-vendor.type';
+import { ReleaseExpiredAnimalOrdersUseCase } from './release-expired-animal-orders.use-case';
 import type { ReservedAnimalView } from './reserved-animal-view.type';
 
 /**
@@ -35,7 +36,8 @@ import type { ReservedAnimalView } from './reserved-animal-view.type';
  * names, photo link, deposit payment and order, and for the customer the deposit's
  * methods and `allowedActions` (`link_occasion` read from the `occasions` flag and the
  * customer's open requests, only for a paid platform-vendor animal), for the vendor the
- * customer. One read per source for a
+ * customer. A scheduled animal whose order's payment window has passed is released first
+ * (`ReleaseExpiredAnimalOrdersUseCase`, #1089). One read per source for a
  * whole page. A vendor, product or size an animal refers to always exists (foreign keys):
  * a missing one is a programming error.
  */
@@ -61,12 +63,18 @@ export class ReservedAnimalViewLoader {
       ListLinkableOccasionRequestsUseCase,
       'execute'
     >,
+    @Inject(ReleaseExpiredAnimalOrdersUseCase)
+    private readonly release: Pick<
+      ReleaseExpiredAnimalOrdersUseCase,
+      'execute'
+    >,
   ) {}
 
   async load(
-    animals: readonly ReservedAnimal[],
+    loaded: readonly ReservedAnimal[],
     audience: 'customer' | 'vendor',
   ): Promise<ReservedAnimalView[]> {
+    const animals = await this.release.execute(loaded);
     const ids = (pick: (a: ReservedAnimal) => string | null): string[] => [
       ...new Set(animals.flatMap((a) => pick(a) ?? [])),
     ];

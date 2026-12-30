@@ -163,6 +163,9 @@
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--jz-colors-danger) 14%, transparent);
   }
   .field:disabled { @apply cursor-not-allowed bg-surface-muted text-ink-2; }
+  /* Our own look on every number: no browser arrows. */
+  input[type="number"].field { appearance: textfield; }
+  input[type="number"].field::-webkit-inner-spin-button { appearance: none; }
   textarea.field { @apply py-s12; min-height: calc(var(--jz-spacing-field) * 2.4); resize: vertical; }
   .select-button { @apply flex cursor-pointer items-center gap-s8 pe-s48 text-start; }
   .select-button[aria-expanded="true"] { border-color: var(--jz-colors-primary); }
@@ -741,4 +744,71 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .story-bar[data-state="on"] > span { width: 100%; }
+}
+
+/* ── Conversations ────────────────────────────────────────────── */
+@layer components {
+  .chat-frame { @apply overflow-hidden rounded-card border border-border bg-surface; }
+  .chat-list { @apply min-h-0 min-w-0 overflow-y-auto; }
+  .chat-list-head { @apply sticky top-0 z-10 flex items-center justify-between gap-s12 border-b border-border bg-surface px-s16 py-s12; }
+  .chat-row { @apply flex min-w-0 items-center gap-s12 border-b border-border px-s16 py-s12 last:border-b-0 hover:bg-surface-muted aria-[current=page]:bg-primary-soft motion-safe:transition-colors motion-safe:duration-base; }
+  .chat-count { @apply grid h-s20 min-w-s20 shrink-0 place-items-center rounded-badge bg-primary px-s6 text-web-xs font-bold leading-none tabular-nums text-white; }
+  .chat-avatar { @apply relative grid size-s48 shrink-0 place-items-center overflow-hidden rounded-control bg-primary-soft text-web-lg font-bold text-primary; }
+
+  /* On a phone an open conversation is the whole screen, above its keyboard. */
+  .chat-pane { @apply fixed inset-x-0 z-30 flex min-w-0 flex-col bg-surface; top: var(--pane-top, 0); height: var(--pane-height, 100dvh); }
+  @media (width < 1024px) {
+    html:has(.chat-pane) { overflow: hidden; }
+    .chat-frame:has(.chat-pane) { border: 0; }
+  }
+  @media (width >= 1024px) {
+    .chat-frame { display: grid; grid-template-columns: 22rem minmax(0, 1fr); height: calc(100dvh - 14rem); min-height: 28rem; }
+    .chat-list { @apply border-e border-border; }
+    .chat-pane { position: static; z-index: auto; min-height: 0; height: auto; }
+  }
+  .chat-head { @apply flex shrink-0 items-center gap-s8 border-b border-border px-s8 py-s8; }
+  .chat-menu { @apply absolute end-0 top-full z-20 mt-s4 grid w-max min-w-s160 rounded-card border border-border bg-surface p-s4 shadow-pop; }
+  .chat-menu-row { @apply flex min-h-touch items-center gap-s12 rounded-control px-s12 text-start font-medium text-ink hover:bg-surface-muted; }
+  .chat-menu-row[data-danger] { @apply text-danger; }
+
+  .chat-log { @apply min-h-0 flex-1 overflow-y-auto overscroll-contain bg-surface-muted px-s12 py-s16 md:px-s24; }
+  .chat-log:focus-visible { outline-offset: -3px; }
+  .chat-chip { @apply rounded-control bg-surface px-s12 py-s4 text-web-sm font-medium text-ink-2; box-shadow: 0 1px 1px rgb(42 18 21 / 0.08); }
+  .chat-day { @apply sticky top-0 z-10 my-s8 justify-self-center; }
+  .chat-unread { @apply my-s12 flex items-center gap-s12 text-web-sm font-bold text-primary; }
+  .chat-unread::before, .chat-unread::after { content: ""; @apply h-px flex-1 bg-primary/30; }
+  .bubble { @apply relative mt-s4 flex min-w-0 flex-wrap items-end gap-x-s12 justify-self-start rounded-banner bg-surface px-s12 py-s8 text-ink; max-width: min(85%, 30rem); box-shadow: 0 1px 1px rgb(42 18 21 / 0.08); }
+  .bubble[data-first="true"] { @apply mt-s12; border-start-start-radius: 0; }
+  .bubble[data-mine="true"] { @apply justify-self-end bg-dune; }
+  .bubble[data-mine="true"][data-first="true"] { border-start-start-radius: var(--jz-borderRadius-banner); border-start-end-radius: 0; }
+  .bubble[data-failed="true"] { @apply border border-danger/40 bg-primary-soft; }
+  .bubble-text { @apply min-w-0 whitespace-pre-wrap; overflow-wrap: anywhere; }
+  .bubble-meta { @apply ms-auto flex shrink-0 items-center gap-s4 text-web-xs leading-none tabular-nums text-ink-2; }
+  .bubble-photo { @apply -mx-s4 mb-s4 block rounded-image object-cover; width: min(16rem, 62vw); aspect-ratio: 4 / 3; }
+  .chat-jump { @apply absolute bottom-s12 end-s12 z-10 grid size-touch place-items-center rounded-control border border-border bg-surface text-primary shadow-pop hover:bg-primary-soft; }
+  .chat-jump .header-count { top: -0.5rem; inset-inline-end: -0.5rem; }
+  .chat-composer { @apply grid shrink-0 gap-s8 border-t border-border bg-surface p-s8 md:p-s12; }
+  .chat-composer textarea.field { @apply block px-s12 py-s8; min-height: var(--jz-spacing-touch); max-height: 7.5rem; overflow-y: auto; resize: none; }
+  .chat-send { @apply grid size-touch shrink-0 place-items-center rounded-control bg-primary text-white hover:bg-primary-hover active:bg-primary-pressed; }
+}
+
+/* ── Feed marketplace ─────────────────────────────────────────── */
+@layer components {
+  /* On a phone the help button would sit on the posts' own buttons; the menu has it too. */
+  @media (width < 768px) { body:has(.feed-nav) .contact-corner { display: none; } }
+  .feed-nav { @apply -mt-s12 flex min-w-0 gap-s24 overflow-x-auto border-b border-border; scrollbar-width: none; }
+  .feed-nav::-webkit-scrollbar { display: none; }
+  .feed-tab { @apply relative inline-flex min-h-s48 shrink-0 items-center whitespace-nowrap font-semibold text-ink-2 hover:text-primary; }
+  .feed-tab[aria-current="page"] { @apply font-bold text-primary; }
+  .feed-tab[aria-current="page"]::after { content: ""; @apply absolute inset-x-0 bottom-0 h-hair bg-primary; }
+  .feed-facts { @apply overflow-hidden rounded-card border border-border; }
+  .feed-facts > div { @apply flex items-start justify-between gap-s16 border-b border-border px-s16 py-s12 last:border-b-0; }
+  .feed-facts dt { @apply shrink-0 text-web-sm text-ink-2; }
+  .feed-facts dd { @apply min-w-0 text-end font-semibold; }
+  .feed-chip { @apply inline-flex min-h-touch shrink-0 items-center gap-s8 whitespace-nowrap rounded-control border border-border bg-surface px-s14 text-web-sm font-semibold text-ink hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary; }
+  .type-option { @apply rounded-control border border-border px-s4; }
+  .type-option:has(:checked) { @apply border-primary bg-primary-soft; }
+  .feed-section { @apply grid min-w-0 gap-s16 rounded-card border border-border bg-surface p-s16 md:p-s24; }
+  .feed-section > h2 { @apply display text-web-xl; }
+  .feed-fields { @apply grid min-w-0 items-start gap-s16 md:grid-cols-2; }
 }

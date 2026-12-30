@@ -20,3 +20,7 @@ The first mutation bootstraps a 15-minute guest cookie and obtains a CSRF token.
 Redis stores AES-256-GCM records bound to the session ID under jazla:web:sid: with the upstream refresh lifetime. On ACCESS_TOKEN_EXPIRED a compare-and-set replaces the ciphertext with a 15-second lock. Waiters read the replacement. A crash or ambiguous refresh leaves no reusable token. Never restore historical Redis sessions from backup with the same encryption key. Logout consumes the latest record before revocation. A failed upstream logout is reported even though local access is gone.
 
 CI uses loopback HTTP fixtures and isolated Redis. It checks the production server before a separate gallery build. No customer UI or payment integration is exercised against live providers.
+
+## Customer chat
+
+Only visible chat pages open /bff/chat/events/ (30 seconds of grace when hidden). Allow unbuffered SSE with an idle timeout over 25 seconds. The Next worker shares one websocket to API_ORIGIN/rt per session across up to five tabs. Use sticky routing with multiple workers to share connections and close immediately on logout. Other workers check Redis on heartbeat. Events contain identifiers only. The browser reconciles through authenticated reads and polls every 15 seconds during outages. Never log cookies, credentials, chat payloads or location queries.

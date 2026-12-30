@@ -251,15 +251,18 @@ Each card or mada booking has a `visit_fee` payment (`payments.visit_booking_id`
 | ID | Step | Actor | Expected |
 |---|---|---|---|
 | OCC-01 | C1 `POST /customer/animals/:id/link-occasion {occasionRequestId}` for a `deposit_paid` **J** animal (PJ) and C1's `needs_quote` occasion request | C1 | 200, `linked_occasion`, `occasionRequestId` set, `allowedActions` []; the request shows `linkedAnimal {…, prepaidHalalas}`; `/schedule` → 409 `ANIMAL_STATUS_CONFLICT` |
-| OCC-02 | link to another customer's occasion | C1 | 404 `OCCASION_NOT_FOUND` |
+| OCC-02 | link to another customer's occasion | C1 | 404 `NOT_FOUND` (animals.md §4.4) |
 | OCC-03 | link a V1 (partner vendor) animal | C1 | 422 `ANIMAL_NOT_LINKABLE`, `details.reason` `vendor_not_platform`; `link_occasion` isn't in its `allowedActions` (occasions have no vendor: animals.md D7) |
 | OCC-04 | link to a request that isn't `needs_quote` (e.g. `quoted`, cancelled); link to a request that already has an animal | C1 | 422 `ANIMAL_NOT_LINKABLE`, `details.reason` `occasion_not_open` / `occasion_has_animal` |
 | OCC-05 | link a `reserved` (no deposit), `scheduled`, `linked_occasion` or `cancelled` animal | C1 | 409 `ANIMAL_STATUS_CONFLICT`; only `deposit_paid` may be linked |
-| OCC-06 | the occasion quote: J animal agreed 180000, deposit 50000, credit 0; the admin quotes the customer's lines 180000 + services 10000; the API adds the animal line at 180000 (P5U2-1) = 370000 at `depositPct` 30% (ASSUMPTION: test setting) | A | `lines[]` ends with the animal's line (qty 1, `unitPriceHalalas` 180000, `reservedAnimalId` = J), added once over a re-quote; `prepaidHalalas` 50000 comes off the occasion deposit first: deposit due 111000 − 50000 = **61000**, balance due 370000 − 111000 = **259000**; the occasion order carries `reservedAnimalId`, `depositHalalas`, `visitFeeCreditHalalas` |
+| OCC-06 | the occasion quote: J animal agreed 180000, deposit 50000, credit 0; the admin quotes the customer's lines 180000 + services 10000; the API adds the animal line at 180000 (P5U2-1) = 370000 at `depositPct` 30% (ASSUMPTION: test setting) | A | `lines[]` ends with the animal's line (qty 1, `unitPriceHalalas` 180000, `reservedAnimalId` = J), added once over a re-quote; `prepaidHalalas` 50000 comes off the occasion deposit first: deposit due 111000 − 50000 = **61000**, balance due 370000 − 111000 = **259000**; the occasion order carries `reservedAnimalId`, `depositHalalas`, `visitFeeCreditHalalas` **Note:** the "added once over a re-quote" part needs request-change back to `needs_quote`, which fails today on a request with an animal line (QA round 3 **P5A3-1**, `409 CONFLICT` on `occasion_requests_amounts_check`). Run it after API-2's P5A3-1 fix; the first quote can run now |
 | OCC-07 | the `occasions` flag off | C1 | `link_occasion` isn't in `allowedActions`; link-occasion → 404 `FEATURE_DISABLED` (`details.feature` `occasions`) |
 | OCC-08 | the linked occasion request is cancelled (paid or not) or expires, before slaughter | — | the animal is back to `deposit_paid`, `occasionRequestId` cleared; deposit and credit stay with the animal; the occasion refund follows the occasion rules |
 | OCC-09 | the occasion order is slaughtered or delivered | — | the animal is `slaughtered` |
 | OCC-10 | the animal prepaid more than the occasion deposit (150000 against 120000 on a 400000 total) | A / C1 | deposit due 0; the extra 30000 comes off the balance (balance due 250000) |
+| OCC-11 | C1 links a `deposit_paid` J animal to C1's open request that has a **cooked** line | C1 | 409 `ANIMAL_OCCASION_COOKED` «ما ينفع تربط الحيوان بطلب طبخ.» / "You can't link the animal to a cooked request."; the animal stays `deposit_paid`, the request unchanged (animals.md §4.4, manager decision 2026-12-30) |
+| OCC-12 | C1's customer occasion list: one request with a cooked line, one without | C1 | each list item has `hasCooking` (`true` / `false`), for the app's link sheet |
+| OCC-13 | every open `needs_quote` request of C1 is cooked; then one uncooked request is added | C1 | the `deposit_paid` J animal has **no** `link_occasion` in `allowedActions`; after the uncooked request is added, `link_occasion` is offered again |
 
 ## Finance (FIN, #170)
 
@@ -391,7 +394,7 @@ Every AC has at least one row.
 | deposit within 48 h, then cancelled by the job with pushes | ANM-07…09 |
 | deposit refund: customer cancel kept, vendor cancel full refund | ANM-10, ANM-11 |
 | schedule creates a normal order, total agreed − deposit − credit | SCH-01…11 |
-| link to an occasion: same customer, platform-vendor animal only (animals.md D7), `needs_quote` request, one animal per request | OCC-01…10 |
+| link to an occasion: same customer, platform-vendor animal only (animals.md D7), `needs_quote` request, one animal per request, no cooked request | OCC-01…13 |
 | commission on fee and deposit, counted once | FIN-01…07, FIN-09, FIN-10 |
 | emails through Resend, `log` until it's set up | MAIL-08, MAIL-09 |
 | approval SMS through `log` | MAIL-03, MAIL-10 |
