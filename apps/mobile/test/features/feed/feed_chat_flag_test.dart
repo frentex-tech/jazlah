@@ -96,7 +96,11 @@ void main() {
       ),
       allowedActions: const [],
     );
-    await _pump(t, Scaffold(body: MyBuyRequestCard(mine: mine)), flags: const {Feature.feed});
+    await _pump(
+      t,
+      Scaffold(body: MyBuyRequestCard(mine: mine)),
+      flags: const {Feature.feed},
+    );
     await t.pumpAndSettle();
     expect(find.text('View replies'), findsNothing);
     expect(find.textContaining('repl'), findsNothing);
@@ -118,7 +122,11 @@ void main() {
       ),
       allowedActions: const [],
     );
-    await _pump(t, Scaffold(body: MyBuyRequestCard(mine: mine)), flags: const {Feature.feed, Feature.chat});
+    await _pump(
+      t,
+      Scaffold(body: MyBuyRequestCard(mine: mine)),
+      flags: const {Feature.feed, Feature.chat},
+    );
     await t.pumpAndSettle();
     expect(find.text('View replies'), findsOneWidget);
     expect(find.textContaining('repl'), findsWidgets);

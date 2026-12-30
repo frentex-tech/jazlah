@@ -16,8 +16,7 @@ class _SignedIn extends SessionController {
 }
 
 class _SlowFeed extends MockFeedRepository {
-  _SlowFeed({super.sellerStatus})
-    : super(delay: Duration.zero, now: () => DateTime.utc(2026, 12, 25, 9));
+  _SlowFeed({super.sellerStatus}) : super(delay: Duration.zero, now: () => DateTime.utc(2026, 12, 25, 9));
 }
 
 Future<void> _pumpForm(WidgetTester t, Widget form, FeedRepository repo) => t.pumpPushed(

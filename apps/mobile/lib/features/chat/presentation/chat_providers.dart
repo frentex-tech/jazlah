@@ -456,6 +456,7 @@ class ChatController extends AsyncNotifier<ChatState> {
       _gap = true;
       return _onLoadedAsync(_resync);
     }
+
     reconnect.addChat(onReconnect);
     final sub = repo.events.listen(_onEvent);
     ref
