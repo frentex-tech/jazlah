@@ -1183,6 +1183,8 @@ describe('Reserved animals (e2e)', () => {
       visitFeeCreditHalalas: 0,
       remainingBeforeFeesHalalas: 0,
     });
+    // A card attempt left open, then the wallet: the card attempt is not the deposit (P5A5-1).
+    await payDeposit(whole.id, 'card').expect(200);
     const byWallet = (await payDeposit(whole.id, 'wallet').expect(200))
       .body as { animal: Animal; payment: unknown };
     expect(byWallet.payment).toBeNull();
@@ -1191,6 +1193,7 @@ describe('Reserved animals (e2e)', () => {
       depositPaidWith: 'wallet',
       depositPayment: null,
     });
+    expect((await mine(whole.id)).depositPayment).toBeNull();
     const wholeDay = await firstDay(whole.id, 'delivery');
     const wholeOrder = (await schedule(whole.id, choice(wholeDay)).expect(201))
       .body as Scheduled;

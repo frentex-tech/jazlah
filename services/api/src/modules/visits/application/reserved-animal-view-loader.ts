@@ -124,7 +124,11 @@ export class ReservedAnimalViewLoader {
           animal.photoMediaId === null || photoUrl === undefined
             ? null
             : { id: animal.photoMediaId, url: photoUrl },
-        depositPayment: deposits.get(animal.id) ?? null,
+        // A wallet deposit has no Payment row: an abandoned card attempt is not it (P5A5-1).
+        depositPayment:
+          animal.depositPaidWith === 'wallet'
+            ? null
+            : (deposits.get(animal.id) ?? null),
         order:
           animal.orderId === null ? null : (orders.get(animal.orderId) ?? null),
         paymentMethods: methods?.[index] ?? null,
