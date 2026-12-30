@@ -77,6 +77,7 @@ type Scheduled = {
 };
 type Occasion = {
   id: string;
+  number: string;
   status: string;
   quotedHalalas: number | null;
   linkedAnimal: { id: string; prepaidHalalas: number } | null;
@@ -1804,6 +1805,28 @@ describe('Reserved animals (e2e)', () => {
     };
     consistent((await requestChange(withoutAnimal.id)).body as Reset);
     consistent((await occasion(withoutAnimal.id)) as Reset);
+    // P5U4-3: the admin pricing form and list read the same lines.
+    consistent(
+      (
+        await http()
+          .get(`/v1/admin/occasions/${withoutAnimal.id}`)
+          .set('Authorization', as(admin))
+          .expect(200)
+      ).body as Reset,
+    );
+    const listed = (
+      (
+        await http()
+          .get('/v1/admin/occasions')
+          .query({
+            status: 'needs_quote',
+            q: (await occasion(withoutAnimal.id)).number,
+          })
+          .set('Authorization', as(admin))
+          .expect(200)
+      ).body as { items: { id: string; carcasses: number }[] }
+    ).items.find((item) => item.id === withoutAnimal.id);
+    expect(listed?.carcasses).toBe(1);
     const again = await requote(withoutAnimal.id);
     expect(again.quotedHalalas).toBe(400_000);
     expect(again.lines.map((line) => line.reservedAnimalId)).toEqual([
