@@ -71,9 +71,9 @@ const g = globalThis as { __occasions?: State };
 // shortcut: the mock's admin is always Ex B's «سارة»; the API names the caller.
 const ADMIN = EX_B.quote!.quotedBy!;
 
-/** OC-1043's animal reserved at a farm visit (animals.md §4.4): 1,500 SAR deposit + 50 SAR visit-fee credit prepaid. */
+/** OC-1049's animal reserved at a farm visit (animals.md §4.4): 1,500 SAR deposit + 50 SAR visit-fee credit prepaid. */
 const LINKED_ANIMAL: NonNullable<AdminOccasion['linkedAnimal']> = {
-  id: '3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b9a', number: 'AN-3101', tagNumber: 'SA-1024',
+  id: '3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b9a', number: 'AN-000001', tagNumber: 'SA-1024',
   product: { id: NEEDS_QUOTE.lines[0]!.productId, nameAr: NEEDS_QUOTE.lines[0]!.name.ar, nameEn: NEEDS_QUOTE.lines[0]!.name.en },
   size: { id: NEEDS_QUOTE.lines[0]!.size.id, nameAr: 'كبير', nameEn: 'Large' },
   agreedPriceHalalas: 185_000, depositHalalas: 150_000, visitFeeCreditHalalas: 5_000, prepaidHalalas: 155_000,
@@ -107,9 +107,16 @@ function seed(): State {
     id: '1d9a63e8-7ca4-40d5-8b6c-8d9eafb0c1d5', number: 'OC-1040', createdAt: '2027-01-03T09:00:00.000Z', updatedAt: '2027-01-06T10:00:00.000Z',
   };
   cancelledA.timeline = [...ADMIN_A.timeline, { kind: 'cancelled', at: '2027-01-06T10:00:00.000Z', actor: { type: 'customer', name: 'منيرة الزهراني' }, note: EX_A_REFUNDED.cancelReason }];
+  // A request from a farm visit: its reserved animal is linked (animals.md §4.4).
+  const withAnimal: AdminOccasion = {
+    ...structuredClone(NEEDS_QUOTE), id: '2b7c9e14-5d3a-4f86-9c21-6e8f0a1b2c3d', number: 'OC-1049', createdAt: '2027-01-04T07:00:00.000Z',
+    customer: { id: crypto.randomUUID(), name: 'بندر الغامدي', phone: '+966500000010' }, linkedAnimal: LINKED_ANIMAL, prepaidHalalas: LINKED_ANIMAL.prepaidHalalas,
+  };
+  withAnimal.timeline[0] = created(withAnimal, 'بندر الغامدي');
   return {
     seeds: [
-      { o: { ...structuredClone(NEEDS_QUOTE), linkedAnimal: LINKED_ANIMAL }, balanceOverdue: false },
+      { o: structuredClone(NEEDS_QUOTE), balanceOverdue: false },
+      { o: withAnimal, balanceOverdue: false },
       { o: structuredClone(ADMIN_A), balanceOverdue: false },
       { o: quoted, balanceOverdue: false },
       { o: expired, balanceOverdue: false },
@@ -180,12 +187,16 @@ export const mockOccasions: OccasionsBackend = {
     if (!o) return notFound;
     if (!adminActions(o.status).includes('quote')) return { ok: false, code: 'QUOTE_NOT_ALLOWED', status: 409, details: { status: o.status, action: 'quote' } };
     const { depositPct, quoteValidityHours } = state().settings;
-    const t = quoteTotals(o.lines, body, depositPct);
+    // The animal's agreed price joins the total as a line outside the carcass price (quantity 0 × carcass + its price).
+    const t = quoteTotals([...o.lines.filter((l) => !l.reservedAnimalId), ...(o.linkedAnimal ? [{ quantity: 0, cookExtraHalalas: o.linkedAnimal.agreedPriceHalalas }] : [])], body, depositPct);
     if (o.linkedAnimal && t.quoted <= o.linkedAnimal.prepaidHalalas)
       return { ok: false, code: 'OCCASION_QUOTE_COVERED_BY_ANIMAL', status: 422, details: { prepaidHalalas: o.linkedAnimal.prepaidHalalas } };
     const now = new Date();
     const expiresAt = new Date(now.getTime() + quoteValidityHours * 3_600_000).toISOString();
-    const lines = o.lines.map((l) => ({ ...l, unitPriceHalalas: body.carcassUnitHalalas, totalHalalas: body.carcassUnitHalalas * l.quantity + l.cookExtraHalalas }));
+    const own = o.lines.filter((l) => !l.reservedAnimalId).map((l) => ({ ...l, unitPriceHalalas: body.carcassUnitHalalas, totalHalalas: body.carcassUnitHalalas * l.quantity + l.cookExtraHalalas }));
+    const a = o.linkedAnimal;
+    // #1081: the linked animal is its own last line, at its agreed price, quantity 1, outside the carcass price.
+    const lines = a ? [...own, { ...own[0]!, id: crypto.randomUUID(), reservedAnimalId: a.id, name: { ar: a.product.nameAr, en: a.product.nameEn }, quantity: 1, cookDish: null, cookExtraHalalas: 0, unitPriceHalalas: a.agreedPriceHalalas, estimateUnitPriceHalalas: a.agreedPriceHalalas, totalHalalas: a.agreedPriceHalalas }] : own;
     const entry = (kind: AdminOccasion['breakdown'][number]['kind'], ar: string, en: string, amountHalalas: number) => ({ kind, label: { ar, en }, amountHalalas });
     Object.assign(o, {
       status: 'quoted',

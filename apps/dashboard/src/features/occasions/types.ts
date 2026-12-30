@@ -51,3 +51,13 @@ export function windowsError(windows: { start: string; end: string }[]): { index
   for (let k = 1; k < sorted.length; k++) if (sorted[k]!.start < sorted[k - 1]!.end) return { index: sorted[k]!.i, error: 'overlap' };
   return null;
 }
+
+/**
+ * #1068: a quote at or under the linked animal's deposit + credit answers 422 OCCASION_QUOTE_COVERED_BY_ANIMAL with
+ * `details.prepaidHalalas`. Undefined for any other error; null when the details lack the amount (the text shows «—»).
+ */
+export function coveredByAnimal(e: { code: string; details?: unknown }): number | null | undefined {
+  if (e.code !== 'OCCASION_QUOTE_COVERED_BY_ANIMAL') return undefined;
+  const p = (e.details as { prepaidHalalas?: unknown } | null | undefined)?.prepaidHalalas;
+  return typeof p === 'number' && Number.isInteger(p) && p >= 0 ? p : null;
+}
