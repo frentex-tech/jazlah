@@ -448,8 +448,9 @@ test('English: the seller applications, the types and the settings in English', 
   expect(await flag(page, true)).toBe(true);
   await page.goto('/en/admin/feed/sellers');
   await expect(page.getByRole('heading', { level: 1, name: 'Seller applications' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Pending review', exact: true })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('tab', { name: 'Approved', exact: true }).click();
+  // The tabs gain their counts once those load (P4U-8): «Approved (3)».
+  await expect(page.getByRole('tab', { name: /^Pending review( \(\d+\))?$/ })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: /^Approved( \(\d+\))?$/ }).click();
   await expect(rowOf(page, 'مزارع النخيل للأعلاف')).toContainText('Approved');
   for (const ar of Object.values(STATUS)) await expect(table(page).getByText(ar, { exact: true })).toHaveCount(0);
 
