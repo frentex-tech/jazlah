@@ -25,7 +25,7 @@ export class PaymentsReservedAnimalPaymentViews implements ReservedAnimalPayment
     @Inject(PAYMENT_REPOSITORY)
     private readonly payments: Pick<
       PaymentRepository,
-      'listOfReservedAnimal' | 'hasPendingRefund'
+      'listOfReservedAnimal' | 'lateRefundOf'
     >,
     @Inject(paymentsConfig.KEY)
     private readonly config: Pick<PaymentsConfig, 'publicBaseUrl'>,
@@ -42,13 +42,19 @@ export class PaymentsReservedAnimalPaymentViews implements ReservedAnimalPayment
     const latest = await Promise.all(
       animalIds.map(async (id) => {
         const attempts = await this.payments.listOfReservedAnimal(id);
-        // The kept deposit, not a late capture refunded or still being refunded (P5A-1, P5A2-3).
-        const captured = attempts.filter((a) => a.status === 'captured');
-        const pending = await Promise.all(
-          captured.map((a) => this.payments.hasPendingRefund(a.id)),
+        // The kept deposit: never an attempt refunded as a late capture, in any status, even
+        // once the kept one is refunded too (P5A-1, P5A2-3, P5A4-2).
+        const refunds = await Promise.all(
+          attempts.map((a) => this.payments.lateRefundOf(a.id)),
+        );
+        const kept = attempts.filter(
+          (_, i) => refunds[i]?.reason !== 'late_capture',
         );
         const attempt =
-          captured.find((_, i) => !pending[i]) ?? captured[0] ?? attempts[0];
+          kept.find((a) => a.status === 'captured') ??
+          kept.find((a) => a.status === 'refunded') ??
+          kept[0] ??
+          attempts[0];
         return attempt === undefined
           ? null
           : ([id, this.toView(attempt)] as const);
