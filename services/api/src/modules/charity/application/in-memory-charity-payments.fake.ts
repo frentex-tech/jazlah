@@ -124,6 +124,7 @@ export class InMemoryCharityPayments implements PaymentRepository {
       paymentId,
       amount: payment.amount,
       status: this.refunds.get(paymentId) === null ? 'pending' : 'refunded',
+      reason: 'late_capture',
       createdAt: payment.createdAt,
     });
   }

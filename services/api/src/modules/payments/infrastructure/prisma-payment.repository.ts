@@ -272,6 +272,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
           paymentId: refund.paymentId,
           amount: Money.of(Number(refund.amountHalalas)),
           status: refund.status,
+          reason: refund.reason,
           createdAt: refund.createdAt,
         };
   }

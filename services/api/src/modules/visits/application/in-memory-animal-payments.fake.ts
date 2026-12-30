@@ -102,6 +102,7 @@ export class InMemoryAnimalPayments implements Used {
       paymentId,
       amount: payment.amount,
       status: refund.providerRef === null ? 'pending' : 'refunded',
+      reason: refund.reason,
       createdAt: payment.createdAt,
     });
   }

@@ -60,7 +60,7 @@ export interface PaymentRepository {
     reason?: 'late_capture' | 'visit_cancel' | 'animal_deposit_refund',
   ): Promise<void>;
   hasPendingRefund(paymentId: string): Promise<boolean>;
-  /** The payment's late-capture auto refund; null for none. */
+  /** The payment's full refund (a late capture's or another, by `reason`); null for none. */
   lateRefundOf(paymentId: string): Promise<PaymentLateRefund | null>;
   completeRefund(paymentId: string, providerRef: string): Promise<void>;
   /** Append an idempotent `refund` ledger entry for a succeeded `order_refunds` card refund (#746). */
