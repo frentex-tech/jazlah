@@ -39,12 +39,13 @@ export class Stub {
   /** The API's `/rt` socket namespace: refuses every handshake (as an API without the gateway would) until a test
    * calls `realtime()`; `handshakes` holds the access token of each admitted one. */
   private rt: Namespace | null = null;
-  private live = false;
+  private live: boolean | 'stall' = false;
   handshakes: string[] = [];
 
-  /** Admits the dashboard relay's sockets on `/rt` for this test. */
-  realtime() {
-    this.live = true;
+  /** Admits the dashboard relay's sockets on `/rt` for this test; `stall` never answers their handshake (a socket that
+   * stays in "connecting" with no error, as QA P5U-1's did). */
+  realtime(mode: 'stall' | true = true) {
+    this.live = mode;
     return this;
   }
 
@@ -97,6 +98,7 @@ export class Stub {
     this.rt = io.of('/rt');
     this.rt.use((socket, next) => {
       if (!this.live) return next(new Error('realtime is off in this test'));
+      if (this.live === 'stall') return;
       this.handshakes.push(String(socket.handshake.auth?.token ?? ''));
       next();
     });
@@ -105,9 +107,11 @@ export class Stub {
   }
 }
 
-export const TOKEN = { admin: 'stub-at-admin', vendor: 'stub-at-vendor', kitchen: 'stub-at-kitchen' } as const;
+// As long as a real JWT: a short token hid QA P5U-1, where the relay's socket frames of 48 bytes or more failed.
+const jwt = (panel: string) => `stub-at-${panel}.${'x'.repeat(240)}`;
+export const TOKEN = { admin: jwt('admin'), vendor: jwt('vendor'), kitchen: jwt('kitchen') } as const;
 
-/** A staff session as the dashboard's sign-in leaves it (cookies only); the stub sees `Bearer stub-at-<panel>`. */
+/** A staff session as the dashboard's sign-in leaves it (cookies only); the stub sees `Bearer stub-at-<panel>.…`. */
 export async function signInAs(context: BrowserContext, panels: (keyof typeof TOKEN)[]) {
   const base = { url: `http://localhost:${process.env.PORT ?? 3003}`, httpOnly: true };
   await context.addCookies([
