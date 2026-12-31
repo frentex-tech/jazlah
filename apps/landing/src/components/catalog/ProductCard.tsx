@@ -89,7 +89,7 @@ export function ProductCard({
               </span>
               {/* What the price buys. A dish says how many it serves instead. */}
               {!!product.minPriceWeightGrams && product.orderType !== "cooked" && (
-                <span data-testid="card-weight">/ {weight(product.minPriceWeightGrams, t)} {t.approx}</span>
+                <span className="w-full" data-testid="card-weight">{weight(product.minPriceWeightGrams, t)} {t.approx}</span>
               )}
             </p>
           )}
