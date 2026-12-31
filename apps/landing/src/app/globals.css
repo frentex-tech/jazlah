@@ -38,15 +38,18 @@
 @layer components {
   .header-nav-link { @apply inline-flex min-h-touch min-w-0 items-center gap-s8 whitespace-nowrap rounded-control px-s16 text-ink-2 motion-safe:transition-colors motion-safe:duration-base hover:bg-primary-soft hover:text-primary; }
   .header-nav-link[aria-current="page"] { @apply bg-primary-soft font-bold text-primary; }
-  .header-nav-link[data-on="true"], .help-menu[open] > summary { @apply bg-primary-soft text-primary; }
-  .help-menu > summary::-webkit-details-marker { display: none; }
-  .help-caret { transition: transform var(--jz-transitionDuration-base) var(--jz-transitionTimingFunction-standard); }
-  .help-menu[open] .help-caret { transform: rotate(180deg); }
-  .help-panel { @apply absolute end-0 top-full z-10 mt-s8 grid min-w-s256 rounded-card border border-border bg-surface p-s8 shadow-pop; }
+  .header-nav-link[data-on="true"], .nav-menu[open] > summary { @apply bg-primary-soft text-primary; }
+  .nav-menu > summary::-webkit-details-marker { display: none; }
+  .nav-caret { transition: transform var(--jz-transitionDuration-base) var(--jz-transitionTimingFunction-standard); }
+  .nav-menu[open] .nav-caret { transform: rotate(180deg); }
+  .nav-panel { @apply absolute start-0 top-full z-10 mt-s8 grid min-w-s256 rounded-card border border-border bg-surface p-s8 shadow-pop; }
   .header-icon { @apply relative inline-grid size-touch shrink-0 place-items-center rounded-control text-ink motion-safe:transition-colors motion-safe:duration-base hover:bg-primary-soft hover:text-primary; }
   .header-count { @apply absolute end-0 top-0 grid h-s20 min-w-s20 place-items-center rounded-pill bg-primary px-s4 text-web-xs font-bold leading-none tabular-nums text-white empty:hidden; }
+  .help-menu > .nav-panel { @apply end-0 start-auto; }
   .wrap {
-    @apply mx-auto w-full max-w-store px-s16 md:px-s24 lg:px-s32;
+    @apply mx-auto w-full px-s16 md:px-s24 lg:px-s32;
+    /* Past a laptop's width the page grows with the screen instead of leaving wide empty sides. */
+    max-width: max(var(--jz-maxWidth-store), min(84vw, 110rem));
   }
   :lang(en):is(h1,h2,h3,.display) { letter-spacing: -0.025em; }
   .display {
@@ -366,7 +369,8 @@
 
 /* ── Header ───────────────────────────────────────────────────── */
 @layer components {
-  .site-header { top: calc(var(--jz-spacing-strip) * -1); }
+  /* Its own colour: at a browser zoom like 80% a hairline can open between its rows, and the white page showed through. */
+  .site-header { @apply bg-primary-deep; top: calc(var(--jz-spacing-strip) * -1); }
   .site-bar { @apply bg-primary-deep text-white; }
   .finder { @apply flex min-w-0 items-center rounded-control bg-white ps-s4 text-ink; }
   main .finder { @apply border border-border-strong; }
@@ -380,15 +384,15 @@
   .site-bar .on-light .header-nav-link { @apply px-s16 text-ink-2 hover:bg-primary-soft hover:text-primary; }
   .site-bar .on-light .header-nav-link[aria-current="page"] { @apply bg-primary-soft text-primary; }
   /* The main row: a gold line grows under the page you are on, or are about to open. */
-  .site-nav > .header-nav-link, .site-nav > nav .header-nav-link, .site-nav summary.header-nav-link { @apply relative rounded-control px-0; min-height: var(--jz-spacing-s48); }
-  .site-nav > .header-nav-link::after, .site-nav > nav .header-nav-link::after, .site-nav summary.header-nav-link::after {
+  .site-nav > .header-nav-link, .site-nav > div > .header-nav-link, .site-nav summary.header-nav-link { @apply relative rounded-control px-0; min-height: var(--jz-spacing-s48); }
+  .site-nav > .header-nav-link::after, .site-nav > div > .header-nav-link::after, .site-nav summary.header-nav-link::after {
     content: "";
     @apply absolute inset-x-0 bottom-0 h-hair bg-gold-bright;
     transform: scaleX(0);
     transition: transform var(--jz-transitionDuration-slow) var(--jz-transitionTimingFunction-emphasized);
   }
-  .site-nav > .header-nav-link:hover::after, .site-nav > nav .header-nav-link:hover::after, .site-nav .header-nav-link[aria-current="page"]::after, .site-nav summary.header-nav-link[data-on="true"]::after { transform: none; }
-  .site-nav > .header-nav-link[aria-current="page"], .site-nav > nav .header-nav-link[aria-current="page"], .site-nav summary.header-nav-link[data-on="true"], .site-nav .help-menu[open] > summary { @apply bg-transparent font-medium text-gold-bright; }
+  .site-nav > .header-nav-link:hover::after, .site-nav > div > .header-nav-link:hover::after, .site-nav .header-nav-link[aria-current="page"]::after, .site-nav summary.header-nav-link[data-on="true"]::after { transform: none; }
+  .site-nav > .header-nav-link[aria-current="page"], .site-nav > div > .header-nav-link[aria-current="page"], .site-nav summary.header-nav-link[data-on="true"], .site-nav .nav-menu[open] > summary { @apply bg-transparent font-medium text-gold-bright; }
 }
 
 /* ── Hero banners ─────────────────────────────────────────────── */
@@ -748,9 +752,10 @@
 
 /* ── Conversations ────────────────────────────────────────────── */
 @layer components {
-  .chat-frame { @apply overflow-hidden rounded-card border border-border bg-surface; }
+  .chat-frame { @apply bg-surface; }
+  .chat-page:not(:has(.chat-frame)) { @apply min-h-page px-s16 py-s32; }
   .chat-list { @apply min-h-0 min-w-0 overflow-y-auto; }
-  .chat-list-head { @apply sticky top-0 z-10 flex items-center justify-between gap-s12 border-b border-border bg-surface px-s16 py-s12; }
+  .chat-list-head { @apply sticky top-0 z-10 flex items-center justify-between gap-s12 whitespace-nowrap border-b border-border bg-surface px-s16 py-s8; min-height: var(--jz-spacing-s72); }
   .chat-row { @apply flex min-w-0 items-center gap-s12 border-b border-border px-s16 py-s12 last:border-b-0 hover:bg-surface-muted aria-[current=page]:bg-primary-soft motion-safe:transition-colors motion-safe:duration-base; }
   .chat-count { @apply grid h-s20 min-w-s20 shrink-0 place-items-center rounded-badge bg-primary px-s6 text-web-xs font-bold leading-none tabular-nums text-white; }
   .chat-avatar { @apply relative grid size-s48 shrink-0 place-items-center overflow-hidden rounded-control bg-primary-soft text-web-lg font-bold text-primary; }
@@ -761,46 +766,79 @@
     html:has(.chat-pane) { overflow: hidden; }
     .chat-frame:has(.chat-pane) { border: 0; }
   }
+  /* From a laptop up the conversations fill the window under the header: list, messages, then the listing. */
   @media (width >= 1024px) {
-    .chat-frame { display: grid; grid-template-columns: 22rem minmax(0, 1fr); height: calc(100dvh - 14rem); min-height: 28rem; }
+    body:has(.chat-frame) { display: flex; flex-direction: column; height: 100dvh; min-height: 36rem; }
+    .chat-page:has(.chat-frame) { flex: 1; min-height: 0; }
+    .chat-frame { display: grid; grid-template-columns: clamp(21rem, 26vw, 28rem) minmax(0, 1fr); height: 100%; }
     .chat-list { @apply border-e border-border; }
     .chat-pane { position: static; z-index: auto; min-height: 0; height: auto; }
   }
-  .chat-head { @apply flex shrink-0 items-center gap-s8 border-b border-border px-s8 py-s8; }
+  .chat-about { display: none; }
+  @media (width >= 1536px) {
+    .chat-frame .bubble-text, .chat-composer textarea.field { @apply text-web-lg; }
+    .chat-frame:has(.chat-about) { grid-template-columns: clamp(22rem, 23vw, 28rem) minmax(0, 1fr) clamp(20rem, 20vw, 26rem); }
+    .chat-about { @apply grid min-h-0 content-start gap-s20 overflow-y-auto border-s border-border p-s24; }
+  }
+  .chat-head { @apply flex shrink-0 items-center gap-s8 border-b border-border px-s8 py-s8 lg:px-s24; min-height: var(--jz-spacing-s72); }
   .chat-menu { @apply absolute end-0 top-full z-20 mt-s4 grid w-max min-w-s160 rounded-card border border-border bg-surface p-s4 shadow-pop; }
   .chat-menu-row { @apply flex min-h-touch items-center gap-s12 rounded-control px-s12 text-start font-medium text-ink hover:bg-surface-muted; }
   .chat-menu-row[data-danger] { @apply text-danger; }
 
-  .chat-log { @apply min-h-0 flex-1 overflow-y-auto overscroll-contain bg-surface-muted px-s12 py-s16 md:px-s24; }
+  .chat-log { @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-s12 py-s16 md:px-s24 lg:px-s40; }
   .chat-log:focus-visible { outline-offset: -3px; }
-  .chat-chip { @apply rounded-control bg-surface px-s12 py-s4 text-web-sm font-medium text-ink-2; box-shadow: 0 1px 1px rgb(42 18 21 / 0.08); }
+  .chat-chip { @apply rounded-control border border-border bg-surface px-s12 py-s4 text-web-sm font-medium text-ink-2; }
   .chat-day { @apply sticky top-0 z-10 my-s8 justify-self-center; }
   .chat-unread { @apply my-s12 flex items-center gap-s12 text-web-sm font-bold text-primary; }
   .chat-unread::before, .chat-unread::after { content: ""; @apply h-px flex-1 bg-primary/30; }
-  .bubble { @apply relative mt-s4 flex min-w-0 flex-wrap items-end gap-x-s12 justify-self-start rounded-banner bg-surface px-s12 py-s8 text-ink; max-width: min(85%, 30rem); box-shadow: 0 1px 1px rgb(42 18 21 / 0.08); }
-  .bubble[data-first="true"] { @apply mt-s12; border-start-start-radius: 0; }
-  .bubble[data-mine="true"] { @apply justify-self-end bg-dune; }
-  .bubble[data-mine="true"][data-first="true"] { border-start-start-radius: var(--jz-borderRadius-banner); border-start-end-radius: 0; }
-  .bubble[data-failed="true"] { @apply border border-danger/40 bg-primary-soft; }
+  /* Yours sit on the right in both languages, in the brand colour; theirs on the left. */
+  .bubble { @apply relative mt-s4 flex min-w-0 flex-wrap items-end gap-x-s12 justify-self-start rounded-banner px-s14 py-s10 text-ink; max-width: min(80%, 38rem); background: color-mix(in srgb, var(--jz-colors-ink) 6%, var(--jz-colors-surface)); }
+  .bubble[data-mine="true"] { @apply justify-self-end bg-primary-deep text-white; }
+  .bubble[data-first="true"] { @apply mt-s16; border-end-start-radius: var(--jz-borderRadius-focus); }
+  .bubble[data-mine="true"][data-first="true"] { border-end-start-radius: var(--jz-borderRadius-banner); border-end-end-radius: var(--jz-borderRadius-focus); }
+  :dir(rtl) > .bubble { @apply justify-self-end; }
+  :dir(rtl) > .bubble[data-mine="true"] { @apply justify-self-start; }
+  :dir(rtl) > .bubble[data-first="true"] { border-end-start-radius: var(--jz-borderRadius-banner); border-end-end-radius: var(--jz-borderRadius-focus); }
+  :dir(rtl) > .bubble[data-mine="true"][data-first="true"] { border-end-start-radius: var(--jz-borderRadius-focus); border-end-end-radius: var(--jz-borderRadius-banner); }
+  .bubble[data-failed="true"] { @apply border border-danger/40 bg-primary-soft text-ink; }
   .bubble-text { @apply min-w-0 whitespace-pre-wrap; overflow-wrap: anywhere; }
   .bubble-meta { @apply ms-auto flex shrink-0 items-center gap-s4 text-web-xs leading-none tabular-nums text-ink-2; }
-  .bubble-photo { @apply -mx-s4 mb-s4 block rounded-image object-cover; width: min(16rem, 62vw); aspect-ratio: 4 / 3; }
-  .chat-jump { @apply absolute bottom-s12 end-s12 z-10 grid size-touch place-items-center rounded-control border border-border bg-surface text-primary shadow-pop hover:bg-primary-soft; }
+  .bubble[data-mine="true"] .bubble-meta { @apply text-white/80; }
+  .bubble[data-mine="true"] [data-tick="read"] { @apply text-gold-bright; }
+  .bubble-photo { @apply -mx-s8 -mt-s4 mb-s8 block rounded-image object-cover; width: min(20rem, 66vw); max-width: none; aspect-ratio: 4 / 3; }
+  .modal:has(.photo-large) { width: fit-content; max-width: min(94vw, 64rem); }
+  .photo-large { @apply mx-auto block h-auto w-auto max-w-full rounded-image; max-height: 68dvh; }
+  .bubble:has(.bubble-photo) { --photo: min(20rem, 66vw); width: calc(var(--photo) + var(--jz-spacing-s12)); }
+  .chat-picked { @apply relative block shrink-0 overflow-hidden rounded-card border border-border; width: 9rem; aspect-ratio: 4 / 3; }
+  button.chat-unpick { @apply absolute end-0 top-0 z-10 grid size-touch place-items-center; }
+  .chat-unpick > * { @apply rounded-control bg-primary-night/70 p-s6 text-white; box-sizing: content-box; }
+  /* "button" outweighs the shared button's own "relative". */
+  button.chat-jump { @apply absolute bottom-s12 end-s12 z-10 grid size-touch place-items-center rounded-control border border-border bg-surface text-primary shadow-pop hover:bg-primary-soft; }
   .chat-jump .header-count { top: -0.5rem; inset-inline-end: -0.5rem; }
-  .chat-composer { @apply grid shrink-0 gap-s8 border-t border-border bg-surface p-s8 md:p-s12; }
-  .chat-composer textarea.field { @apply block px-s12 py-s8; min-height: var(--jz-spacing-touch); max-height: 7.5rem; overflow-y: auto; resize: none; }
-  .chat-send { @apply grid size-touch shrink-0 place-items-center rounded-control bg-primary text-white hover:bg-primary-hover active:bg-primary-pressed; }
+  .chat-composer { @apply grid shrink-0 gap-s8 border-t border-border bg-surface p-s8 md:p-s12 lg:px-s24 lg:py-s16; }
+  .chat-composer textarea.field { @apply block px-s16 py-s10; min-height: var(--jz-spacing-s48); max-height: 7.5rem; overflow-y: auto; resize: none; }
+  .chat-send { @apply grid size-s48 shrink-0 place-items-center rounded-control bg-primary text-white hover:bg-primary-hover active:bg-primary-pressed; }
 }
 
 /* ── Feed marketplace ─────────────────────────────────────────── */
 @layer components {
   /* On a phone the help button would sit on the posts' own buttons; the menu has it too. */
   @media (width < 768px) { body:has(.feed-nav) .contact-corner { display: none; } }
-  .feed-nav { @apply -mt-s12 flex min-w-0 gap-s24 overflow-x-auto border-b border-border; scrollbar-width: none; }
+  .feed-nav { @apply -mt-s12 flex min-w-0 gap-s24 overflow-x-auto; scrollbar-width: none; }
   .feed-nav::-webkit-scrollbar { display: none; }
   .feed-tab { @apply relative inline-flex min-h-s48 shrink-0 items-center whitespace-nowrap font-semibold text-ink-2 hover:text-primary; }
   .feed-tab[aria-current="page"] { @apply font-bold text-primary; }
   .feed-tab[aria-current="page"]::after { content: ""; @apply absolute inset-x-0 bottom-0 h-hair bg-primary; }
+  /* A listing: the photo and the description fill one side; the price, the facts and the seller stay beside them. */
+  .post { @apply grid min-w-0 items-start gap-s24; }
+  .post > section { order: 1; }
+  .post .photo-thumb > span { @apply absolute inset-0; }
+  @media (width >= 1024px) {
+    .post { @apply gap-x-s40 gap-y-s32; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; }
+    .post > :first-child { grid-area: 1 / 1; }
+    .post > section { grid-area: 2 / 1; }
+    .post > :last-child { grid-area: 1 / 2 / span 2; }
+  }
   .feed-facts { @apply overflow-hidden rounded-card border border-border; }
   .feed-facts > div { @apply flex items-start justify-between gap-s16 border-b border-border px-s16 py-s12 last:border-b-0; }
   .feed-facts dt { @apply shrink-0 text-web-sm text-ink-2; }

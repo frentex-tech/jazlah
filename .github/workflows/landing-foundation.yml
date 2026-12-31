@@ -44,10 +44,10 @@ jobs:
       - run: pnpm exec tsx --test scripts/session.test.ts scripts/orders-status.test.ts scripts/seo.test.ts scripts/foundation.test.ts scripts/checkout-totals.test.ts scripts/charity-helpers.test.ts scripts/popups.test.ts scripts/adha-helpers.test.ts scripts/occasions-helpers.test.ts scripts/feed-helpers.test.ts scripts/chat-helpers.test.ts
       - run: GALLERY_TEST=1 NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY=fixture pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      # Filled wide product card (#859): 2 baselines updated.
+      # New main menu (#859): 206 baselines updated.
       - uses: actions/checkout@v4
         with:
-          ref: 4c361a70f814d609b5eabc1a73439e9d86ef56b9
+          ref: ff9ea0e1492f22fa7346df0282a2735eb1603a00
           path: apps/landing/tests/reference
           sparse-checkout: /screens/
           sparse-checkout-cone-mode: false

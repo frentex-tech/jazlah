@@ -1,5 +1,4 @@
 import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 import { langOf, pageMetadata } from "@/seo";
 import { chat } from "@/content/chat";
 import { Chat } from "@/features/chat/Chat";
@@ -14,12 +13,11 @@ export default async function Page({ params }: Props) {
   return (
     <>
       <Header lang={lang} path={`chat/`} />
-      <main id="main" className="on-light wrap min-h-page py-s16 md:py-s24">
+      <main id="main" className="chat-page on-light">
         <Suspense>
           <Chat lang={lang} />
         </Suspense>
       </main>
-      <Footer lang={lang} />
     </>
   );
 }

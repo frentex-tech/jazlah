@@ -226,7 +226,7 @@ test("Help menu lists the information pages on desktop", async ({ page }) => {
   ] as const) {
     await page.goto(`/${lang}/faq/`);
     const trigger = page.locator("header .help-menu > summary");
-    const panel = page.locator("header .help-panel");
+    const panel = page.locator("header .help-menu .nav-panel");
     await expect(trigger).toHaveText(label);
     await expect(panel).toBeHidden();
 
@@ -264,7 +264,7 @@ test("Help menu opened while the page is still loading closes normally afterward
   });
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto("/ar/faq/", { waitUntil: "commit" });
-  const panel = page.locator("header .help-panel");
+  const panel = page.locator("header .help-menu .nav-panel");
   await page.locator("header .help-menu > summary").click();
   await expect(panel).toBeVisible();
 
@@ -300,7 +300,9 @@ for (const lang of ["ar", "en"] as const)
       );
     await page.setViewportSize({ width: 1024, height: 700 });
     await page.goto(`/${lang}/`);
-    await expect(bar.locator(`a[href="/${lang}/occasions/"]`)).toBeVisible();
+    const menu = (name: string) => bar.locator(".nav-menu").filter({ has: page.locator("summary", { hasText: name }) });
+    const services = menu(lang === "ar" ? "خدمات جزلة" : "Services");
+    await expect(services).toBeVisible();
     await expect(bar.locator("a[data-category]")).toHaveCount(4);
     for (const width of [1024, 1152, 1280]) {
       await page.setViewportSize({ width, height: 700 });
@@ -311,8 +313,13 @@ for (const lang of ["ar", "en"] as const)
         expect(all[all.length - 1][1]).toBeLessThanOrEqual(width);
       }).toPass({ timeout: 5000 });
     }
-    // A wide screen brings the categories back; every one fits in Arabic.
-    await page.setViewportSize({ width: 1440, height: 800 });
-    if (lang === "ar") await expect(bar.locator("a[data-category]:visible")).toHaveCount(4);
-    else await expect(bar.locator("a[data-category]").first()).toBeVisible();
+    // The categories and the services stay out of the bar until their menu opens, one menu at a time.
+    const categories = menu(lang === "ar" ? "الأقسام" : "Categories");
+    await expect(bar.locator("a[data-category]:visible")).toHaveCount(0);
+    await categories.locator("summary").click();
+    await expect(bar.locator("a[data-category]:visible")).toHaveCount(4);
+    await services.locator("summary").click();
+    await expect(bar.locator("a[data-category]:visible")).toHaveCount(0);
+    await expect(services.locator(`a[href="/${lang}/occasions/"]`)).toBeVisible();
+    await expect(services.locator(`a[href="/${lang}/charity/"]`)).toBeVisible();
   });

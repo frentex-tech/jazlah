@@ -353,7 +353,7 @@ function Browse({ lang, wanted, user }: Viewer) {
           }
         />
       ) : (
-        <div className="grid gap-s16 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-s16 md:grid-cols-2 lg:grid-cols-3 lg:gap-s24 2xl:grid-cols-4">
           {items.map((x) => (
             <Link
               key={x.id}
@@ -361,7 +361,7 @@ function Browse({ lang, wanted, user }: Viewer) {
               href={root + x.id + "/"}
             >
               {"images" in x && (
-                <span className="zoom-media relative block aspect-cover bg-surface-muted">
+                <span className="zoom-media relative block aspect-landscape bg-surface-muted">
                   <StoreCover lazy src={x.images[0]?.url} />
                 </span>
               )}
@@ -493,16 +493,21 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
     (!user ||
       ("canChat" in x && x.canChat) ||
       ("canRespond" in x && x.canRespond));
+  const about = notes && (
+    <section className="min-w-0 break-words">
+      <h2 className="display mb-s8 text-web-xl">{listing ? t.about : t.notes}</h2>
+      <p className="whitespace-pre-wrap text-ink-2">{notes}</p>
+    </section>
+  );
   return (
     <article
       className={
-        "grid min-w-0 items-start gap-s24 " +
-        (listing ? "lg:grid-cols-2 lg:gap-s40" : "mx-auto w-full max-w-article")
+        listing ? "post" : "mx-auto grid w-full min-w-0 max-w-article items-start gap-s24"
       }
     >
       {listing && (
         <div className="min-w-0">
-          <div className="relative aspect-cover overflow-hidden rounded-card bg-surface-muted">
+          <div className="relative aspect-landscape overflow-hidden rounded-card bg-surface-muted">
             <StoreCover src={listing.images[index]?.url} />
           </div>
           {listing.images.length > 1 && (
@@ -522,11 +527,12 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
           )}
         </div>
       )}
+      {listing && about}
       <div className="grid min-w-0 gap-s20 break-words">
         <div className="grid gap-s12">
           <div className="flex flex-wrap items-center justify-between gap-s8">
             <Where lang={lang} item={x} />
-            <Status lang={lang} value={x.status} />
+            {(mine || (x.status !== "active" && x.status !== "open")) && <Status lang={lang} value={x.status} />}
           </div>
           <h1 className="display text-web-3xl">{heading(lang, x)}</h1>
           <Price lang={lang} item={x} />
@@ -617,12 +623,7 @@ function Detail({ lang, id, wanted, user }: Viewer & { id: string }) {
             ))}
           </dl>
         </section>
-        {notes && (
-          <section>
-            <h2 className="field-label">{listing ? t.about : t.notes}</h2>
-            <p className="whitespace-pre-wrap text-ink-2">{notes}</p>
-          </section>
-        )}
+        {!listing && about}
         <div className="flex min-w-0 items-center gap-s12 rounded-card border border-border p-s16">
           <span
             aria-hidden

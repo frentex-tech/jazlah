@@ -112,10 +112,10 @@ for (const lang of ["ar", "en"])
         await expect
           .poll(() =>
             page.locator(".site-nav").evaluate((nav) => {
-              // The collapsed help panel has its own vertical layout.
+              // The collapsed panels have their own vertical layout.
               const boxes = Array.from(
                 nav.querySelectorAll(
-                  ":scope > a, :scope > nav a, :scope > details > summary",
+                  ":scope > a, :scope > div > a, :scope > details > summary, :scope > div > details > summary",
                 ),
               )
                 .filter((x) => getComputedStyle(x).visibility === "visible")

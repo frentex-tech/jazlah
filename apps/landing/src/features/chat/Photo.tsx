@@ -77,7 +77,7 @@ export function Photo({ lang, message }: Lang & { message: Message }) {
         >
           <img
             alt={chat[lang].photo}
-            className="h-auto w-full rounded-image"
+            className="photo-large"
             src={image.url}
             referrerPolicy="no-referrer"
           />

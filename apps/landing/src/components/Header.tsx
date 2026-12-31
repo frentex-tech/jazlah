@@ -38,41 +38,17 @@ import { TabBar } from "./TabBar";
 import { CollectionState } from "./catalog/CollectionState";
 import { SectionHeader } from "./SectionHeader";
 
-/** Marks the categories that wrapped out of the one-line bar, so they are neither half shown nor focusable. */
-function useWholeLinks(count: number) {
-  const bar = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const nav = bar.current;
-    if (!nav || !count) return;
-    const links = [...nav.querySelectorAll<HTMLElement>("[data-category]")];
-    const mark = () => {
-      const top = links[0]?.offsetTop;
-      const room = parseFloat(getComputedStyle(nav).width) - 2 * parseFloat(getComputedStyle(nav).paddingInlineStart);
-      for (const link of links)
-        link.style.visibility = link.offsetTop > top || link.offsetWidth > room + 1 ? "hidden" : "";
-    };
-    // The links too: they change width when the font arrives.
-    const watch = new ResizeObserver(mark);
-    [nav, ...links].forEach((el) => watch.observe(el));
-    return () => watch.disconnect();
-  }, [count]);
-  return bar;
-}
-
 export function CategoriesNav({
   lang,
-  mode = "bar",
+  mode,
 }: {
   lang: Locale;
-  mode?: "tiles" | "drawer" | "bar";
+  mode: "tiles" | "drawer";
 }) {
   const list = usePublicList<Categories>("/categories/");
-  const here = usePathname();
   const items = list.data?.items;
   const t = store[lang],
-    tiles = mode === "tiles",
-    bar = mode === "bar";
-  const row = useWholeLinks(bar ? (items?.length ?? 0) : 0);
+    tiles = mode === "tiles";
   if (!items?.length)
     return !items && tiles ? (
       <div className="wrap pt-section">
@@ -90,30 +66,23 @@ export function CategoriesNav({
       data-category
       key={cat.id}
       href={url(lang, categoryPath(cat, items))}
-      aria-current={bar && here === url(lang, categoryPath(cat, items)) ? "page" : undefined}
       className={
-        bar
-          ? "header-nav-link shrink-0"
-          : "category-tile group relative isolate flex min-w-0 items-end overflow-hidden rounded-card bg-primary-deep text-white " +
-            (tiles ? "h-s160 lg:h-auto" : "h-s88")
+        "category-tile group relative isolate flex min-w-0 items-end overflow-hidden rounded-card bg-primary-deep text-white " +
+        (tiles ? "h-s160 lg:h-auto" : "h-s88")
       }
     >
-      {!bar && (
-        <span className="absolute inset-0 -z-10">
-          <ProductImage
-            alt=""
-            category
-            src={cat.imageUrl}
-            className="motion-safe:transition-transform motion-safe:duration-reveal motion-safe:group-hover:scale-zoom"
-          />
-        </span>
-      )}
+      <span className="absolute inset-0 -z-10">
+        <ProductImage
+          alt=""
+          category
+          src={cat.imageUrl}
+          className="motion-safe:transition-transform motion-safe:duration-reveal motion-safe:group-hover:scale-zoom"
+        />
+      </span>
       <bdi
         className={
-          bar
-            ? undefined
-            : "w-full break-words bg-gradient-to-t from-primary-night to-transparent px-s14 pb-s12 pt-s40 font-bold leading-heading " +
-              (tiles ? "font-display text-web-lg md:p-s20 md:pt-s64 md:text-web-2xl" : "text-web-sm")
+          "w-full break-words bg-gradient-to-t from-primary-night to-transparent px-s14 pb-s12 pt-s40 font-bold leading-heading " +
+          (tiles ? "font-display text-web-lg md:p-s20 md:pt-s64 md:text-web-2xl" : "text-web-sm")
         }
       >
         {text(cat.name, lang)}
@@ -124,17 +93,16 @@ export function CategoriesNav({
   const content = (
     <nav
       aria-label={tiles ? t.categories : t.browse}
-      ref={row}
-      className={bar ? "-m-s8 flex h-s64 min-w-0 flex-1 flex-wrap gap-x-s28 gap-y-s16 overflow-hidden p-s8" : "min-w-0"}
+      className="min-w-0"
     >
       <div
-        className={bar ? "contents" : grid}
+        className={grid}
         data-rows={shown > 4 ? 2 : 1}
         style={tiles ? ({ "--columns": shown > 4 ? Math.ceil(shown / 2) : shown } as object) : undefined}
       >
         {links.slice(0, limit)}
       </div>
-      {!bar && items.length > limit && (
+      {items.length > limit && (
         <details>
           <summary className="flex min-h-touch cursor-pointer items-center font-semibold text-primary">
             {t.viewAll} ({items.length})
@@ -206,9 +174,9 @@ function useInfoLinks(lang: Locale) {
   return links;
 }
 
-/** Those pages on desktop: opens on click or Enter, closes on Escape, a click outside, or tabbing out. */
-function HelpMenu({ lang, path }: { lang: Locale; path?: PagePath }) {
-  const links = useInfoLinks(lang);
+type NavItem = { href: string; label: string; on: boolean; category?: boolean };
+/** A group of links on desktop: opens on click or Enter, closes on Escape, a click outside, or tabbing out. */
+function NavMenu({ label, links, className = "" }: { label: string; links: NavItem[]; className?: string }) {
   const box = useRef<HTMLDetailsElement>(null);
   // The browser owns the open state: a visitor can open the menu before React is ready to hear about it.
   useEffect(() => {
@@ -232,24 +200,51 @@ function HelpMenu({ lang, path }: { lang: Locale; path?: PagePath }) {
     };
   }, []);
   return (
-    <details ref={box} className="help-menu relative shrink-0">
-      <summary className="header-nav-link cursor-pointer list-none" data-on={links.some((l) => l.path === path)}>
-        {landing[lang].help}
-        <CaretDownIcon aria-hidden size={14} weight="bold" className="help-caret" />
+    <details ref={box} className={"nav-menu relative shrink-0 " + className}>
+      <summary className="header-nav-link cursor-pointer list-none" data-on={links.some((l) => l.on)}>
+        {label}
+        <CaretDownIcon aria-hidden size={14} weight="bold" className="nav-caret" />
       </summary>
-      <nav aria-label={landing[lang].help} className="help-panel on-light">
+      <nav aria-label={label} className="nav-panel on-light">
         {links.map((l) => (
           <Link
-            key={l.path}
+            key={l.href}
+            data-category={l.category || undefined}
             className="header-nav-link w-full"
-            aria-current={l.path === path ? "page" : undefined}
-            href={url(lang, l.path)}
+            aria-current={l.on ? "page" : undefined}
+            href={l.href}
           >
             {l.label}
           </Link>
         ))}
       </nav>
     </details>
+  );
+}
+function HelpMenu({ lang, path }: { lang: Locale; path?: PagePath }) {
+  const links = useInfoLinks(lang);
+  return (
+    <NavMenu
+      className="help-menu"
+      label={landing[lang].help}
+      links={links.map((l) => ({ href: url(lang, l.path), label: l.label, on: l.path === path }))}
+    />
+  );
+}
+/** The place is kept while the list loads, so the bar never jumps. */
+function CategoriesMenu({ lang }: { lang: Locale }) {
+  const here = usePathname();
+  const list = usePublicList<Categories>("/categories/");
+  const items = list.data?.items ?? [];
+  if (!list.isPending && !items.length) return null;
+  return (
+    <NavMenu
+      label={landing[lang].categories}
+      links={items.map((cat) => {
+        const href = url(lang, categoryPath(cat, items));
+        return { href, label: text(cat.name, lang), on: here === href, category: true };
+      })}
+    />
   );
 }
 
@@ -319,6 +314,14 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
   );
 }
 
+function NavLink({ href, label, on }: NavItem) {
+  return (
+    <Link className="header-nav-link shrink-0" aria-current={on ? "page" : undefined} href={href}>
+      {label}
+    </Link>
+  );
+}
+
 export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
   const t = common[lang],
     s = store[lang],
@@ -330,6 +333,17 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
   const occasionsOn = useFeature("occasions") === true;
   const feedOn = useFeature("feed");
   const [drawer, setDrawer] = useState(false);
+  const bar: NavItem[] = [
+    { href: url(lang), label: t.home, on: path === "" },
+    { href: url(lang, "products/"), label: t.nav.products, on: here === url(lang, "products/") },
+  ];
+  const shops: NavItem[] = [{ href: url(lang, "stores/"), label: t.nav.stores, on: !!path?.startsWith("stores/") }];
+  if (kitchensOn) shops.push({ href: url(lang, "dishes/"), label: t.nav.dishes, on: path === "dishes/" });
+  if (feedOn) shops.push({ href: url(lang, "feed/"), label: feed[lang].title, on: !!path?.startsWith("feed/") });
+  const services: NavItem[] = [];
+  if (occasionsOn) services.push({ href: url(lang, "occasions/"), label: t.nav.occasions, on: !!path?.startsWith("occasions/") });
+  if (adhaOpen) services.push({ href: url(lang, "adha/"), label: t.nav.adha, on: path === "adha/" });
+  if (charityOn) services.push({ href: url(lang, "charity/"), label: t.nav.charity, on: !!path?.startsWith("charity/") });
   return (
     <>
     <header className="site-header sticky z-30 text-ink">
@@ -391,74 +405,23 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
           </div>
         </div>
       </div>
-      <div className={"site-nav wrap hidden items-center text-web-base font-medium lg:flex " + (feedOn ? "gap-s12 xl:gap-s24" : "gap-s28")}>
-        <Link className="header-nav-link shrink-0" aria-current={path === "" ? "page" : undefined} href={url(lang)}>
-          {t.home}
-        </Link>
-        <Link
-          className="header-nav-link shrink-0"
-          aria-current={here === url(lang, "products/") ? "page" : undefined}
-          href={url(lang, "products/")}
-        >
-          {t.nav.products}
-        </Link>
-        {feedOn && (
-          <Link className="header-nav-link shrink-0" aria-current={path?.startsWith("feed/") ? "page" : undefined} href={url(lang, "feed/")}>
-            {feed[lang].title}
-          </Link>
+      <div className="site-nav wrap hidden items-center gap-s16 text-web-base font-medium lg:flex xl:gap-s28">
+        {bar.map((l) => (
+          <NavLink key={l.href} {...l} />
+        ))}
+        <CategoriesMenu lang={lang} />
+        {shops.map((l) => (
+          <NavLink key={l.href} {...l} />
+        ))}
+        {services.length > 1 ? (
+          <NavMenu label={landing[lang].services} links={services} />
+        ) : (
+          services.map((l) => <NavLink key={l.href} {...l} />)
         )}
-        <CategoriesNav lang={lang} />
-        <Link
-          className="header-nav-link shrink-0"
-          aria-current={path?.startsWith("stores/") ? "page" : undefined}
-          href={url(lang, "stores/")}
-        >
-          {t.nav.stores}
-        </Link>
-        {kitchensOn && (
-          <Link
-            className="header-nav-link shrink-0"
-            aria-current={path === "dishes/" ? "page" : undefined}
-            href={url(lang, "dishes/")}
-          >
-            {t.nav.dishes}
-          </Link>
-        )}
-        {adhaOpen && (
-          <Link
-            className="header-nav-link shrink-0"
-            aria-current={path === "adha/" ? "page" : undefined}
-            href={url(lang, "adha/")}
-          >
-            {t.nav.adha}
-          </Link>
-        )}
-        {charityOn && (
-          <Link
-            className="header-nav-link shrink-0"
-            aria-current={path?.startsWith("charity/") ? "page" : undefined}
-            href={url(lang, "charity/")}
-          >
-            {t.nav.charity}
-          </Link>
-        )}
-        {occasionsOn && (
-          <Link
-            className="header-nav-link shrink-0"
-            aria-current={path?.startsWith("occasions/") ? "page" : undefined}
-            href={url(lang, "occasions/")}
-          >
-            {t.nav.occasions}
-          </Link>
-        )}
-        <Link
-          className="header-nav-link shrink-0"
-          aria-current={path === "orders/" ? "page" : undefined}
-          href={url(lang, "orders/")}
-        >
-          {s.orders}
-        </Link>
-        <HelpMenu lang={lang} path={path} />
+        <div className="ms-auto flex shrink-0 items-center gap-s16 xl:gap-s28">
+          <NavLink href={url(lang, "orders/")} label={s.orders} on={path === "orders/"} />
+          <HelpMenu lang={lang} path={path} />
+        </div>
       </div>
       </div>
       {drawer && <Menu lang={lang} close={() => setDrawer(false)} />}
