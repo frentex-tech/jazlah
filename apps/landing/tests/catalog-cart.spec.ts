@@ -408,6 +408,17 @@ for (const lang of ["ar", "en"] as const) {
           animations: "disabled",
         });
       }
+      if (width === 1440) {
+        // The price bar stays in view beside the choices, never on top of one.
+        for (const top of [0, 400, 800]) {
+          await page.evaluate((y) => window.scrollTo(0, y), top);
+          const bar = (await page.locator("[data-sticky-bar]").boundingBox())!;
+          const choices = (await page.locator(".product-choices").boundingBox())!;
+          expect(bar.x >= choices.x + choices.width || bar.x + bar.width <= choices.x).toBe(true);
+          await expect(page.locator("[data-sticky-bar]")).toBeInViewport();
+        }
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
       const addBtn = page.getByRole("button", { name: lang === "ar" ? "أضف للسلة" : "Add to cart" }).first();
       await addBtn.click();
       const checkCart = async (link: ReturnType<Page["locator"]>) => {

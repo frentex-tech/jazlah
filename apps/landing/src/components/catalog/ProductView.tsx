@@ -252,7 +252,7 @@ export function ProductView({
         <div className="mt-s16 grid items-start gap-s28 md:mt-s24 md:gap-s40 product-columns lg:gap-s64">
           <ProductGallery key={product.id} lang={lang} name={name} images={product.images} available={available} />
 
-          <div className="space-y-s24">
+          <div className="product-choices space-y-s24">
             <div>
               <h1 className="display text-web-4xl text-ink md:text-web-5xl">{name}</h1>
               <div className="mt-s12 flex flex-wrap items-center gap-s12 text-ink-2">
@@ -569,53 +569,52 @@ export function ProductView({
               <p className="mt-s8 text-web-xs text-ink-2">{t.vatIncluded}</p>
 
             </section>
+          </div>
 
-            {/* 7. The total and the way to buy: at the bottom of the screen while the choices scroll */}
-            <div data-sticky-bar className="buy-bar">
-              <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-s12 md:block">
-                <div>
-                  <p className="text-web-xs text-ink-2">{showFromPrice ? t.from : t.total}</p>
-                  <p className="display text-web-xl text-ink md:text-web-3xl" data-testid="product-display-price">
-                    {displayPriceHalalas > 0 ? <PriceTag halalas={displayPriceHalalas} lang={lang} /> : t.unavailable}
-                  </p>
-                </div>
-                {missingReason && (
-                  <p role="status" className="text-web-xs text-ink-2 md:text-web-sm">
-                    {missingReason}
-                  </p>
-                )}
-                {addError && (
-                  <p role="alert" className="text-web-sm text-danger">
-                    {addError}
-                  </p>
-                )}
+          {/* 7. The total and the way to buy: always in view, on a wide screen under the photo so it never covers a choice */}
+          <div data-sticky-bar className="buy-bar">
+            <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-s12 md:block">
+              <div>
+                <p className="text-web-xs text-ink-2">{showFromPrice ? t.from : t.total}</p>
+                <p className="display text-web-xl text-ink md:text-web-3xl" data-testid="product-display-price">
+                  {displayPriceHalalas > 0 ? <PriceTag halalas={displayPriceHalalas} lang={lang} /> : t.unavailable}
+                </p>
               </div>
-              {available && (
-                <div className="flex items-center justify-between gap-s8 md:gap-s16">
-                  <QuantityStepper
-                    labelHidden
-                    hiddenReason="The stepper sits beside the total"
-                    label={t.quantity}
-                    value={selection.quantity}
-                    min={1}
-                    max={MAX_QUANTITY}
-                    minus={t.decrease}
-                    plus={t.increase}
-                    onChange={(q) => setSelection(withQuantity(selection, q))}
-                  />
-                  <Button
-                    type="button"
-                    loading={adding}
-                    disabled={!available || !!adhaBlockedReason}
-                    onClick={() => void submitAdd(false)}
-                    className={`${BUTTON} flex-1 whitespace-nowrap px-s20 py-s10 lg:px-s40 lg:text-web-lg`}
-                  >
-                    {t.addToCart}
-                  </Button>
-                </div>
+              {missingReason && (
+                <p role="status" className="text-web-xs text-ink-2 md:text-web-sm">
+                  {missingReason}
+                </p>
+              )}
+              {addError && (
+                <p role="alert" className="text-web-sm text-danger">
+                  {addError}
+                </p>
               )}
             </div>
-
+            {available && (
+              <div className="flex items-center justify-between gap-s8 md:gap-s16">
+                <QuantityStepper
+                  labelHidden
+                  hiddenReason="The stepper sits beside the total"
+                  label={t.quantity}
+                  value={selection.quantity}
+                  min={1}
+                  max={MAX_QUANTITY}
+                  minus={t.decrease}
+                  plus={t.increase}
+                  onChange={(q) => setSelection(withQuantity(selection, q))}
+                />
+                <Button
+                  type="button"
+                  loading={adding}
+                  disabled={!available || !!adhaBlockedReason}
+                  onClick={() => void submitAdd(false)}
+                  className={`${BUTTON} flex-1 whitespace-nowrap px-s20 py-s10 lg:px-s40 lg:text-web-lg`}
+                >
+                  {t.addToCart}
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 

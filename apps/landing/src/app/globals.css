@@ -522,14 +522,17 @@
   .photo-thumb:hover::after { @apply border-primary; }
   .photo-thumb[aria-current="true"]::after { @apply border-primary; border-width: 3px; }
   @media (width >= 768px) {
-    .product-photo { @apply sticky top-anchor-lg; }
-    .photo-frame { min-height: 20rem; max-height: calc(100dvh - var(--jz-spacing-anchor-lg) - var(--jz-spacing-s32)); }
-    .product-photo[data-many] .photo-frame { max-height: calc(100dvh - var(--jz-spacing-anchor-lg) - var(--jz-spacing-s160)); }
+    /* The photo and the price bar share the first column: one holds to the top of the screen, the other to its bottom. */
+    .product-photo, .product-columns > .buy-bar { grid-area: 1 / 1; }
+    .product-choices { grid-area: 1 / 2; }
+    .product-photo { @apply sticky top-anchor-lg; --bar-room: calc(var(--jz-spacing-s160) + var(--jz-spacing-s28)); margin-bottom: var(--jz-spacing-s160); }
+    .photo-frame { min-height: 16rem; max-height: calc(100dvh - var(--jz-spacing-anchor-lg) - var(--bar-room)); }
+    .product-photo[data-many] .photo-frame { max-height: calc(100dvh - var(--jz-spacing-anchor-lg) - var(--bar-room) - var(--jz-spacing-s112)); }
   }
   @media (width >= 1024px) {
     /* The small photos stand beside the large one, from its top. */
     .product-photo[data-many] { @apply grid items-start gap-s16; grid-template-columns: 5.5rem minmax(0, 1fr); }
-    .product-photo[data-many] .photo-frame { @apply order-2; max-height: calc(100dvh - var(--jz-spacing-anchor-lg) - var(--jz-spacing-s32)); }
+    .product-photo[data-many] .photo-frame { @apply order-2; max-height: calc(100dvh - var(--jz-spacing-anchor-lg) - var(--bar-room)); }
     .photo-thumbs { @apply mt-0 grid-cols-1; }
   }
   @media (width >= 768px) { .product-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -544,7 +547,7 @@
   html:has(.buy-bar) { scroll-padding-bottom: var(--jz-spacing-s160); }
   .buy-bar { @apply fixed inset-x-0 bottom-0 z-20 grid gap-s8 border-t border-border bg-surface p-s12 shadow-bar; }
   @media (width >= 768px) {
-    .buy-bar { @apply sticky inset-x-auto bottom-s16 flex flex-wrap items-center gap-s16 rounded-card border p-s16 shadow-pop; }
+    .buy-bar { @apply sticky inset-x-auto bottom-s16 self-end flex flex-wrap items-center gap-s16 rounded-card border p-s16 shadow-pop; }
     /* In a narrow column the total takes its own row, so the stepper never covers it. */
     .buy-bar > * { flex: 1 1 max-content; }
   }
