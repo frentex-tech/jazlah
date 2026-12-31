@@ -40,6 +40,7 @@ export const CACHED_PRODUCT_CARD_PAGE = z.object({
       ratingAvg: z.number().nullable().optional(),
       ratingCount: z.number().nullable().optional(),
       pointsToEarn: z.number().nullable().optional(),
+      minPriceWeightGrams: z.number().nullable().optional(),
       ...cooking,
     }),
   ),

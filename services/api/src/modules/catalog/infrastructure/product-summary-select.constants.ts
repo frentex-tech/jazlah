@@ -13,6 +13,11 @@ export const PRODUCT_SUMMARY_SELECT = {
   minPriceHalalas: true,
   createdAt: true,
   images: { where: { position: 0 }, select: { mediaId: true } },
+  sizes: {
+    orderBy: [{ priceHalalas: 'asc' }, { position: 'asc' }],
+    take: 1,
+    select: { approxWeightGrams: true },
+  },
   cuttings: {
     orderBy: { extraPriceHalalas: 'asc' },
     take: 1,

@@ -268,6 +268,23 @@ async function waitForVisualReady(page: Page, scrollTop = true) {
   await settle(page);
 }
 
+test("a card says what weight its price buys, and nothing when the weight is not known", async ({ page }) => {
+  await page.route("**/bff/catalog/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const card = {
+      id: SAMPLE_PRODUCT.id, vendor: VENDOR_A, name: SAMPLE_PRODUCT.name, categoryId: CAT_SHEEP.id, meatTypeId: null, status: "published",
+      isAvailable: true, minPriceHalalas: 9000, minPriceWeightGrams: 1000, coverUrl: null, createdAt: "2026-12-17T08:00:00Z",
+    };
+    const items = path.endsWith("/products/") ? [card, { ...card, id: UNAVAILABLE_PRODUCT.id, minPriceWeightGrams: null }] : [];
+    return route.fulfill({ json: { items, nextCursor: null } });
+  });
+  await page.goto("/en/products/");
+  const cards = page.locator("main a.product-link");
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first().getByTestId("card-weight")).toHaveText(/1\s*kg/);
+  await expect(cards.last().getByTestId("card-weight")).toHaveCount(0);
+});
+
 for (const lang of ["ar", "en"] as const) {
   for (const width of [375, 1440]) {
     test(`phase5 catalog, product configurator, and cart (${lang} ${width})`, async ({ page }) => {

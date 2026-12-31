@@ -114,6 +114,15 @@ export class ProductCardResponseDto {
   pointsToEarn?: number | null;
 
   @ApiPropertyOptional({
+    type: 'integer',
+    nullable: true,
+    example: 12000,
+    description:
+      'The approximate weight in grams of the size `minPriceHalalas` belongs to (the cheapest one), to show beside the price; null while the product has no size (a draft). Always sent by the API; optional in the schema only so clients built before it still compile.',
+  })
+  minPriceWeightGrams?: number | null;
+
+  @ApiPropertyOptional({
     enum: PRODUCT_ORDER_TYPES,
     example: 'ready_meat',
     description:

@@ -20,6 +20,7 @@ export function toProductCardResponse(
     ratingAvg: card.rating?.avg ?? null,
     ratingCount: card.rating?.count ?? null,
     pointsToEarn: card.pointsToEarn,
+    minPriceWeightGrams: summary.minPriceWeightGrams,
     ...toProductDishResponse(summary),
     servesPeople: summary.dish?.servesPeople ?? null,
     cookReadyDate: card.cookReadiness?.date ?? null,

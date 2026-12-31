@@ -460,6 +460,7 @@ export class InMemoryProductRepository implements ProductRepository {
       isAvailable: row.isAvailable,
       name: row.content.name,
       minPrice: row.minPrice,
+      minPriceWeightGrams: this.cheapestWeightOf(row.sizes),
       cheapestCuttingExtra: Money.min(
         row.content.cuttings.map((cutting) => cutting.extraPrice),
       ),
@@ -487,6 +488,13 @@ export class InMemoryProductRepository implements ProductRepository {
   /** The lowest stored size price, null for none (the repository's aggregate). */
   private minPriceOf(sizes: readonly ProductSize[]): Money | null {
     return Money.min(sizes.map((size) => size.price));
+  }
+
+  /** The weight of the first of the cheapest sizes, null for none (the summary select). */
+  private cheapestWeightOf(sizes: readonly ProductSize[]): number | null {
+    const min = this.minPriceOf(sizes);
+    const cheapest = sizes.find((size) => size.price.halalas === min?.halalas);
+    return cheapest?.approxWeightGrams ?? null;
   }
 
   /** The product's cook options with their dishes, by dish name (unknown dishes left out). */

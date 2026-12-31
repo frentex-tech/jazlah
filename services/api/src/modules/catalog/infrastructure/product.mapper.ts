@@ -108,6 +108,7 @@ export function toProductSummary(row: ProductSummaryRow): ProductSummary {
     isAvailable: row.isAvailable,
     name: { ar: row.nameAr, en: row.nameEn },
     minPrice: moneyOrNull(row.minPriceHalalas),
+    minPriceWeightGrams: row.sizes[0]?.approxWeightGrams ?? null,
     cheapestCuttingExtra: moneyOrNull(
       row.cuttings[0]?.extraPriceHalalas ?? null,
     ),

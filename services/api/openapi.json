@@ -61601,6 +61601,12 @@
             "example": 950,
             "description": "The loyalty points the cheapest order of one unit earns under today’s earn rule (LOY-API-1): `minPriceHalalas` plus the cheapest cutting style’s extra when the product offers cutting styles (one is required; packaging is optional), at `pointsPerRiyal` × the amount in halalas ÷ 100, rounded down once (57.60 SAR at 3 points per riyal earns 172), as earned once delivered or collected. Null while `features.loyalty` is off (hide it), and always in the admin and vendor product lists. A guide: an order earns on what it actually costs after discounts."
           },
+          "minPriceWeightGrams": {
+            "type": "integer",
+            "nullable": true,
+            "example": 12000,
+            "description": "The approximate weight in grams of the size `minPriceHalalas` belongs to (the cheapest one), to show beside the price; null while the product has no size (a draft). Always sent by the API; optional in the schema only so clients built before it still compile."
+          },
           "orderType": {
             "type": "string",
             "enum": [

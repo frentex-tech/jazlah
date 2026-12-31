@@ -29,6 +29,11 @@ describe('ListPublicProductsUseCase', () => {
       ar: 'ملحمة النخبة',
       en: 'Al Nokhba',
     });
+    // What the 950.00 buys: its own size's weight.
+    const size = live.product.sizes[0];
+    expect(result.items[0]?.summary.minPriceWeightGrams).toBe(
+      size.approxWeightGrams,
+    );
     // The cheapest order: 950.00 size + 15.00 required cutting (QA6 H-1).
     expect(result.items[0]?.pointsToEarn).toBe(965);
 
