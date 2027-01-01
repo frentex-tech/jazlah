@@ -2530,7 +2530,7 @@
       },
       "escalate": {
         "title": "Escalate the complaint?",
-        "body": "It becomes urgent and moves to the top of the queue.",
+        "body": "It becomes urgent and is marked “Urgent” in the queue.",
         "confirm": "Escalate"
       }
     },
