@@ -67,7 +67,8 @@ export const mockCampaigns: CampaignsBackend = {
     const at = sendTimeOf(scheduledAt ?? now);
     const targeted = reach(r.data.segment);
     // Now and outside the quiet hours: sent at once (the API sends in the background; the mock settles immediately).
-    Object.assign(r.data, at === now ? { status: 'sent', sentAt: now, stats: stats(targeted, targeted) } : { status: 'scheduled', scheduledAt: at, stats: stats(targeted) });
+    // Scheduled: `targeted` stays 0 until sending starts, as the API answers (#1129).
+    Object.assign(r.data, at === now ? { status: 'sent', sentAt: now, stats: stats(targeted, targeted) } : { status: 'scheduled', scheduledAt: at, stats: stats() });
     return ok(r.data);
   },
   async cancel(token, _l, id) {
