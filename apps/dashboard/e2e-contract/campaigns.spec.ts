@@ -45,6 +45,15 @@ test('a new campaign: CreateCampaignDto with only its segment field, the live co
   expect(api.callsTo('post', '/v1/admin/campaigns/audience-preview').at(-1)?.body).toEqual({ segment: { kind: 'ordered_within_days', days: 90 } });
 
   await page.getByRole('button', { name: 'إرسال الحملة' }).click();
+  // Sending now asks first (#1133): «رجوع» calls nothing at all, «إرسال الآن» saves and sends.
+  const ask = page.getByRole('dialog', { name: 'إرسال الحملة الآن؟' });
+  await expect(ask).toContainText('ستصل الحملة فورًا إلى 512 عميلًا');
+  await ask.getByRole('button', { name: 'رجوع' }).click();
+  await expect(ask).toBeHidden();
+  expect(api.callsTo('post', '/v1/admin/campaigns')).toHaveLength(0);
+  expect(api.callsTo('post', `/v1/admin/campaigns/${ID}/send`)).toHaveLength(0);
+  await page.getByRole('button', { name: 'إرسال الحملة' }).click();
+  await ask.getByRole('button', { name: 'إرسال الآن' }).click();
   await expect(page.getByRole('status').getByText(/إلى 512 عميلًا$/).last()).toBeVisible();
   expect(api.callsTo('post', '/v1/admin/campaigns').at(-1)?.body).toEqual({
     titleAr: 'عروض نهاية الأسبوع', titleEn: 'Weekend offers', bodyAr: 'خصم 10% هذا الأسبوع.', bodyEn: '10% off this week.',
