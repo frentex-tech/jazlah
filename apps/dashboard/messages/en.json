@@ -3455,6 +3455,7 @@
     "send": "Send campaign",
     "schedule": "Schedule campaign",
     "saved": "Draft saved",
+    "savedNoTime": "Draft saved. A draft does not keep its send time: it stays in the form; press \"Schedule campaign\" to set it.",
     "scheduledToast": "Campaign scheduled to {count, plural, one {{count} customer} other {{count} customers}}",
     "sentToast": "Campaign sent to {count, plural, one {{count} customer} other {{count} customers}}",
     "scheduledToastPlain": "Campaign scheduled.",

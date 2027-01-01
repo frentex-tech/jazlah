@@ -3455,6 +3455,7 @@
     "send": "إرسال الحملة",
     "schedule": "جدولة الحملة",
     "saved": "حُفظت المسودة",
+    "savedNoTime": "حُفظت المسودة. المسودة لا تحفظ موعد الإرسال: يبقى في النموذج، واضغط «جدولة الحملة» لتثبيته.",
     "scheduledToast": "تمت جدولة الحملة إلى {count, plural, zero {لا أحد من العملاء} one {عميل واحد} two {عميلَين} few {{count} عملاء} many {{count} عميلًا} other {{count} عميل}}",
     "sentToast": "أُرسلت الحملة إلى {count, plural, zero {لا أحد من العملاء} one {عميل واحد} two {عميلَين} few {{count} عملاء} many {{count} عميلًا} other {{count} عميل}}",
     "scheduledToastPlain": "تمت جدولة الحملة.",
