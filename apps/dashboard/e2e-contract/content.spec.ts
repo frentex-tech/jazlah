@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
-import { adminMe, banner, BANNER_ID, clientSettings, cmsPage, popup, POPUP_ID, vendor, VENDOR_ID } from './fixtures';
+import { adminMe, banner, BANNER_ID, clientSettings, cmsPage, popup, POPUP_ID, riyadh, vendor, VENDOR_ID } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
-import { pick } from '../e2e/pickers';
+import { pick, pickDate } from '../e2e/pickers';
 
 // CMS-DSH-1 (#163) on the real build: GET /v1/admin/cms/banners, PATCH/DELETE …/banners/{id}, GET/PATCH/DELETE …/popups,
 // POST …/popups, GET …/pages, PUT …/pages/{slug}. Behind features.content. A new banner needs real uploads: e2e/content.spec.ts.
@@ -63,11 +63,12 @@ test('pop-ups: create sends CreatePopupDto; a link that does not fit its kind la
   await dialog.getByLabel('النص بالإنجليزية').fill('Eid sacrifices');
   await pick(dialog.getByRole('combobox', { name: 'تظهر لـ' }), 'new');
   await pick(dialog.getByRole('combobox', { name: 'يفتح عند الضغط' }), 'feed');
+  await pickDate(dialog.getByLabel('ينتهي في', { exact: true }), riyadh(30)); // no time picked: until 23:59 of that day (#1139)
   await dialog.getByRole('button', { name: 'إضافة النافذة' }).click();
   await expect(dialog.getByText('هذا الرابط غير صالح لنوعه.')).toBeVisible();
   expect(api.callsTo('post', '/v1/admin/cms/popups')[0]!.body).toEqual({
     titleAr: 'عروض العيد', titleEn: 'Eid offers', bodyAr: 'ذبائح العيد', bodyEn: 'Eid sacrifices', imageId: null, link: { kind: 'feed' },
-    frequency: 'once', audience: 'new', startsAt: null, endsAt: null, isActive: true,
+    frequency: 'once', audience: 'new', startsAt: null, endsAt: new Date(`${riyadh(30)}T23:59:00+03:00`).toISOString(), isActive: true,
   });
 });
 

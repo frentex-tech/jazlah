@@ -8,7 +8,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { useFormErrors } from '@/components/ui/use-form-errors';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { DateTimeInput } from '@/components/ui/date-picker';
+import { DateTimeInput, END_OF_DAY } from '@/components/ui/date-picker';
 import { FormField, InputField } from '@/components/ui/form-field';
 import { FormSection } from '@/components/ui/form-section';
 import { Select } from '@/components/ui/select';
@@ -265,7 +265,7 @@ export function CouponPage({ id }: { id?: string }) {
               {({ id, describedBy, invalid }) => <DateTimeInput id={id} aria-describedby={describedBy} invalid={invalid} timeLabel={tp('time', { label: t('form.startsAt') })} value={d.startsAt} onChange={(v) => edit('startsAt', v)} />}
             </FormField>
             <FormField label={t('form.endsAt')} hint={t('form.riyadh')} error={err('endsAt')}>
-              {({ id, describedBy, invalid }) => <DateTimeInput id={id} aria-describedby={describedBy} invalid={invalid} timeLabel={tp('time', { label: t('form.endsAt') })} value={d.endsAt} onChange={(v) => edit('endsAt', v)} />}
+              {({ id, describedBy, invalid }) => <DateTimeInput id={id} aria-describedby={describedBy} invalid={invalid} timeLabel={tp('time', { label: t('form.endsAt') })} defaultTime={END_OF_DAY} value={d.endsAt} onChange={(v) => edit('endsAt', v)} />}
             </FormField>
             {text('usageLimit', t('form.usageLimit'), t('form.unlimitedHint'), { inputMode: 'numeric' })}
             {text('perUserLimit', t('form.perUserLimit'), t('form.unlimitedHint'), { inputMode: 'numeric' })}
