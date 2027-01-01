@@ -87,6 +87,15 @@ test('a draft is saved, sent, and another draft deleted', async ({ page, context
   await expect(page.getByLabel('عنوان الإشعار (عربي)')).toHaveValue('مسودة للإرسال');
   await expect(page.getByText('سيصل إلى 1,284 عميلًا وافقوا على الإشعارات التسويقية.')).toBeVisible(); // the estimate the toast names
   await page.getByRole('button', { name: 'إرسال الحملة' }).click();
+  // Sending now asks first (#1133): «رجوع» leaves it a draft, «إرسال الآن» sends.
+  const ask = page.getByRole('dialog', { name: 'إرسال الحملة الآن؟' });
+  await expect(ask).toContainText('ستصل الحملة فورًا إلى 1,284 عميلًا، ولا يمكن التراجع بعد الإرسال.');
+  await ask.getByRole('button', { name: 'رجوع' }).click();
+  await expect(ask).toBeHidden();
+  await expect(page.getByRole('button', { name: 'حفظ كمسودة' })).toBeVisible(); // still the composer: nothing sent
+  await page.getByRole('button', { name: 'إرسال الحملة' }).click();
+  await ask.getByRole('button', { name: 'إرسال الآن' }).click();
+  await expect(ask).toBeHidden();
   // Sent at once, or held until 09:00 when the run falls in the quiet hours (23:00–09:00 Riyadh).
   await expect(page.getByRole('status').getByText(/^(أُرسلت الحملة|تمت جدولة الحملة) إلى 1284 عميلًا$/).last()).toBeVisible();
   // Sent: the audience taken; held until 09:00: 0 until sending starts (#1129).

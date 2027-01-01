@@ -46,7 +46,7 @@ export function CampaignPage({ id, at }: { id?: string; at?: string }) {
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const { formRef, errors, setErrors, reportErrors } = useFormErrors<FieldErrors>({});
   const [busy, setBusy] = useState<'save' | 'send' | 'cancel' | 'delete' | null>(null);
-  const [confirm, setConfirm] = useState<'cancel' | 'delete' | null>(null);
+  const [confirm, setConfirm] = useState<'cancel' | 'delete' | 'send' | null>(null);
   const [count, setCount] = useState<number | null>(null);
   // Read on load only: a save that updates the address must not re-read the draft (a skeleton, typing lost).
   const kept = useRef(at);
@@ -116,7 +116,7 @@ export function CampaignPage({ id, at }: { id?: string; at?: string }) {
   }
 
   /** Saves the draft (new: POST, else PATCH), then sends it when asked. */
-  async function submit(send: boolean) {
+  async function submit(send: boolean, confirmed = false) {
     if (send && count === 0) return; // nobody to reach (QA U-9): the button is off and the warning says why
     const body = fromDraft(draft);
     const parsed = CampaignSchema.safeParse(body);
@@ -126,6 +126,8 @@ export function CampaignPage({ id, at }: { id?: string; at?: string }) {
       reportErrors({ ...(parsed.success ? {} : zodErrors(parsed.error)), ...(scheduleBad && { scheduledAt: 'inFuture' }) });
       return toast('error', t('invalid'));
     }
+    // Sending now pushes to the whole audience at once: it asks first. A schedule can still be cancelled, so it does not.
+    if (send && !scheduled.scheduledAt && !confirmed) return setConfirm('send');
     setBusy(send ? 'send' : 'save');
     try {
       let saved = await panelFetch<Campaign>('admin', c ? `${BASE}/${c.id}` : BASE, { method: c ? 'PATCH' : 'POST', body: JSON.stringify(parsed.data) });
@@ -149,6 +151,7 @@ export function CampaignPage({ id, at }: { id?: string; at?: string }) {
       failed(e);
     } finally {
       setBusy(null);
+      if (confirmed) setConfirm(null);
     }
   }
 
@@ -308,6 +311,7 @@ export function CampaignPage({ id, at }: { id?: string; at?: string }) {
           <Notice tone="info" icon={Info} text={t('rules')} />
         </aside>
       </div>
+      <ConfirmDialog open={confirm === 'send'} onOpenChange={(o) => !o && setConfirm(null)} title={t('sendTitle')} body={count ? t('sendBody', { count, n: reach }) : t('sendBodyPlain')} confirmLabel={t('sendNow')} cancelLabel={t('back')} loading={busy === 'send'} onConfirm={() => void submit(true, true)} />
       <ConfirmDialog open={confirm === 'delete'} onOpenChange={(o) => !o && setConfirm(null)} title={t('deleteTitle')} body={t('deleteBody', { title })} confirmLabel={t('delete')} cancelLabel={t('keep')} destructive loading={busy === 'delete'} onConfirm={() => void act('delete')} />
     </>
   );
