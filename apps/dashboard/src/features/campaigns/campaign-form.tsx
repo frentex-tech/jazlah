@@ -127,7 +127,10 @@ export function CampaignPage({ id }: { id?: string }) {
     try {
       let saved = await panelFetch<Campaign>('admin', c ? `${BASE}/${c.id}` : BASE, { method: c ? 'PATCH' : 'POST', body: JSON.stringify(parsed.data) });
       if (send) saved = await panelFetch<Campaign>('admin', `${BASE}/${saved.id}/send`, { method: 'POST', body: JSON.stringify(scheduled) });
-      toast('success', !send ? t('saved') : saved.status === 'scheduled' ? t('scheduledToast', { count: saved.stats.targeted }) : t('sentToast', { count: saved.stats.targeted }));
+      // `targeted` stays 0 until sending starts (the API takes the audience then): until it does, the estimate shown.
+      const reached = saved.stats.targeted || count;
+      const done = saved.status === 'scheduled' ? 'scheduled' : 'sent';
+      toast('success', !send ? t('saved') : reached ? t(`${done}Toast`, { count: reached }) : t(`${done}ToastPlain`));
       if (c) {
         setState(saved);
         setDraft(toDraft(saved));

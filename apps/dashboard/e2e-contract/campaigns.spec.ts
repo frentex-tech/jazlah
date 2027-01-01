@@ -31,7 +31,8 @@ test('the list reads the page and shows the counts of a sent campaign', async ({
 
 test('a new campaign: CreateCampaignDto with only its segment field, the live count, then send now', async ({ page, api }) => {
   api.on('post', '/v1/admin/campaigns', 201, ({ body }) => campaign({ ...body, link: body.link ?? null, segment: { kind: body.segment.kind, days: body.segment.days ?? null, tier: null, city: null } }));
-  api.on('post', '/v1/admin/campaigns/{id}/send', 200, ({ body }) => campaign({ status: 'scheduled', scheduledAt: body.scheduledAt ?? null, stats: { targeted: 512, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } } }));
+  // As the API answers: `targeted` is 0 until sending starts (#1129), so the toast names the form's estimate.
+  api.on('post', '/v1/admin/campaigns/{id}/send', 200, ({ body }) => campaign({ status: 'scheduled', scheduledAt: body.scheduledAt ?? null }));
   api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ status: 'scheduled', scheduledAt: '2027-01-05T07:00:00.000Z', stats: { targeted: 512, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } } }));
   await page.goto('/admin/marketing/campaigns/new');
   await page.getByLabel('عنوان الإشعار (عربي)').fill('عروض نهاية الأسبوع');

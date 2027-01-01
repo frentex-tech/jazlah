@@ -3457,6 +3457,8 @@
     "saved": "حُفظت المسودة",
     "scheduledToast": "تمت جدولة الحملة إلى {count, plural, zero {لا أحد من العملاء} one {عميل واحد} two {عميلَين} few {{count} عملاء} many {{count} عميلًا} other {{count} عميل}}",
     "sentToast": "أُرسلت الحملة إلى {count, plural, zero {لا أحد من العملاء} one {عميل واحد} two {عميلَين} few {{count} عملاء} many {{count} عميلًا} other {{count} عميل}}",
+    "scheduledToastPlain": "تمت جدولة الحملة.",
+    "sentToastPlain": "أُرسلت الحملة.",
     "cancel": "إلغاء الجدولة",
     "cancelTitle": "إلغاء جدولة الحملة؟",
     "cancelBody": "لن تُرسل حملة «{title}»، ولا يمكن التراجع عن ذلك.",

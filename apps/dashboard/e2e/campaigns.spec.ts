@@ -64,7 +64,7 @@ test('compose with a live count, schedule, then cancel the schedule', async ({ p
   await toast(page, 'تمت جدولة الحملة إلى 480 عميلًا');
   await expect(page).toHaveURL(/\/admin\/marketing\/campaigns\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('main')).toContainText('مجدولة');
-  await expect(page.getByRole('region', { name: 'المستهدفون' })).toContainText('480');
+  await expect(page.getByRole('region', { name: 'المستهدفون' })).toContainText(/المستهدفون0$/); // taken when sending starts (#1129)
 
   await page.getByRole('button', { name: 'إلغاء الجدولة' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'إلغاء الجدولة' }).click();
@@ -85,10 +85,12 @@ test('a draft is saved, sent, and another draft deleted', async ({ page, context
   await toast(page, 'حُفظت المسودة');
   await expect(page).toHaveURL(/\/admin\/marketing\/campaigns\/[0-9a-f-]{36}$/);
   await expect(page.getByLabel('عنوان الإشعار (عربي)')).toHaveValue('مسودة للإرسال');
+  await expect(page.getByText('سيصل إلى 1,284 عميلًا وافقوا على الإشعارات التسويقية.')).toBeVisible(); // the estimate the toast names
   await page.getByRole('button', { name: 'إرسال الحملة' }).click();
   // Sent at once, or held until 09:00 when the run falls in the quiet hours (23:00–09:00 Riyadh).
   await expect(page.getByRole('status').getByText(/^(أُرسلت الحملة|تمت جدولة الحملة) إلى 1284 عميلًا$/).last()).toBeVisible();
-  await expect(page.getByRole('region', { name: 'المستهدفون' })).toContainText('1,284');
+  // Sent: the audience taken; held until 09:00: 0 until sending starts (#1129).
+  await expect(page.getByRole('region', { name: 'المستهدفون' })).toContainText(/المستهدفون(1,284|0)$/);
 
   await page.goto('/admin/marketing/campaigns/new');
   await compose(page, 'مسودة للحذف');

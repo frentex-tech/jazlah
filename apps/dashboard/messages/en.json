@@ -3457,6 +3457,8 @@
     "saved": "Draft saved",
     "scheduledToast": "Campaign scheduled to {count, plural, one {{count} customer} other {{count} customers}}",
     "sentToast": "Campaign sent to {count, plural, one {{count} customer} other {{count} customers}}",
+    "scheduledToastPlain": "Campaign scheduled.",
+    "sentToastPlain": "Campaign sent.",
     "cancel": "Cancel schedule",
     "cancelTitle": "Cancel this campaign?",
     "cancelBody": "“{title}” will not be sent. This can't be undone.",
