@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { DateTimeInput } from '@/components/ui/date-picker';
+import { DateTimeInput, END_OF_DAY } from '@/components/ui/date-picker';
 import { FileUpload, type UploadTicket } from '@/components/ui/file-upload';
 import { FormField, InputField } from '@/components/ui/form-field';
 import { Select } from '@/components/ui/select';
@@ -152,7 +152,7 @@ export function WindowFields({ startsAt, endsAt, onChange, error }: { startsAt: 
         {({ id, describedBy }) => <DateTimeInput id={id} aria-describedby={describedBy} timeLabel={tp('time', { label: t('startsAt') })} value={startsAt} onChange={(v) => onChange('startsAt', v)} />}
       </FormField>
       <FormField label={t('endsAt')} hint={t('endsHint')} error={error}>
-        {({ id, describedBy, invalid }) => <DateTimeInput id={id} aria-describedby={describedBy} invalid={invalid} timeLabel={tp('time', { label: t('endsAt') })} value={endsAt} onChange={(v) => onChange('endsAt', v)} />}
+        {({ id, describedBy, invalid }) => <DateTimeInput id={id} aria-describedby={describedBy} invalid={invalid} timeLabel={tp('time', { label: t('endsAt') })} defaultTime={END_OF_DAY} value={endsAt} onChange={(v) => onChange('endsAt', v)} />}
       </FormField>
     </div>
   );
