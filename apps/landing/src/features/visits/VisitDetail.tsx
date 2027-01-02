@@ -12,14 +12,13 @@ import {
   Skeleton,
   TextField,
 } from "@jazlah/ui";
-import { formatHalalas } from "@jazlah/ui/format";
+import { formatNumber } from "@jazlah/ui/format";
 import {
-  CalendarBlankIcon,
   ClockIcon,
   CreditCardIcon,
   MapPinIcon,
   PhoneIcon,
-  UsersIcon,
+  UserIcon,
   WalletIcon,
   WarningCircleIcon,
 } from "@jazlah/icons";
@@ -294,7 +293,7 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
         ? t.detail.cancelPendingPayment
         : cancelFreeNow
           ? t.detail.cancelFreePaid(
-              formatHalalas(targetForCancel.feeHalalas, lang),
+              `${formatNumber(targetForCancel.feeHalalas / 100)} ${lang === "ar" ? "ر.س" : "SAR"}`,
             )
           : t.detail.cancelNoRefundPaid;
 
@@ -342,34 +341,34 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
           <dl className="grid grid-cols-1 gap-s12 border-y border-border py-s16 text-web-sm sm:grid-cols-2">
             <div>
               <dt className="text-ink-2">{t.detail.farmLabel}</dt>
-              <dd className="mt-s2 font-semibold text-ink">
+              <dd className="mt-s4 font-semibold text-ink">
                 <bdi>{vendorName}</bdi>
               </dd>
             </div>
             <div>
               <dt className="text-ink-2">{t.detail.dayLabel}</dt>
-              <dd className="mt-s2 inline-flex items-center gap-s6 font-semibold text-ink">
-                <CalendarBlankIcon aria-hidden size={16} className="text-primary" />
+              <dd className="mt-s4 inline-flex items-center gap-s6 font-semibold text-ink">
+                <ClockIcon aria-hidden size={16} className="text-primary" />
                 {formatDay(lang, booking.date)}
               </dd>
             </div>
             <div>
               <dt className="text-ink-2">{t.detail.timeLabel}</dt>
-              <dd className="mt-s2 inline-flex items-center gap-s6 font-semibold text-ink">
+              <dd className="mt-s4 inline-flex items-center gap-s6 font-semibold text-ink">
                 <ClockIcon aria-hidden size={16} className="text-primary" />
                 {formatWindow(lang, { start: booking.start, end: booking.end })}
               </dd>
             </div>
             <div>
               <dt className="text-ink-2">{t.detail.visitorsLabel}</dt>
-              <dd className="mt-s2 inline-flex items-center gap-s6 font-semibold text-ink">
-                <UsersIcon aria-hidden size={16} className="text-primary" />
+              <dd className="mt-s4 inline-flex items-center gap-s6 font-semibold text-ink">
+                <UserIcon aria-hidden size={16} className="text-primary" />
                 {t.booking.visitorsCount(booking.visitors)}
               </dd>
             </div>
             <div>
               <dt className="text-ink-2">{t.detail.feeLabel}</dt>
-              <dd className="mt-s2 font-semibold text-ink">
+              <dd className="mt-s4 font-semibold text-ink">
                 {booking.feeHalalas > 0 ? (
                   <PriceTag lang={lang} halalas={booking.feeHalalas} />
                 ) : (
@@ -380,7 +379,7 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
             {booking.paidWith && (
               <div>
                 <dt className="text-ink-2">{t.detail.paidWithLabel}</dt>
-                <dd className="mt-s2 font-semibold text-ink">
+                <dd className="mt-s4 font-semibold text-ink">
                   {paymentMethodLabel(lang, booking.paidWith)}
                 </dd>
               </div>
@@ -428,7 +427,7 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
                 <MapPinIcon
                   aria-hidden
                   size={18}
-                  className="mt-s2 shrink-0 text-primary"
+                  className="mt-s4 shrink-0 text-primary"
                 />
                 <span>
                   <bdi>{booking.farm.address}</bdi>
@@ -477,7 +476,7 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
               {booking.cancelledBy && (
                 <div>
                   <dt className="text-ink-2">{t.detail.cancelledByLabel}</dt>
-                  <dd className="mt-s2 font-semibold text-ink">
+                  <dd className="mt-s4 font-semibold text-ink">
                     {booking.cancelledBy === "vendor"
                       ? t.detail.cancelledByVendor
                       : t.detail.cancelledByCustomer}
@@ -489,7 +488,7 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
                   <dt className="text-ink-2">
                     {t.detail.cancelReasonDetailLabel}
                   </dt>
-                  <dd className="mt-s2 break-words font-semibold text-ink">
+                  <dd className="mt-s4 break-words font-semibold text-ink">
                     <bdi>{booking.cancelReason}</bdi>
                   </dd>
                 </div>
@@ -497,7 +496,7 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
               {booking.refundHalalas !== null && (
                 <div>
                   <dt className="text-ink-2">{t.detail.refundAmountLabel}</dt>
-                  <dd className="mt-s2 font-semibold text-ink">
+                  <dd className="mt-s4 font-semibold text-ink">
                     {booking.refundHalalas > 0 ? (
                       <PriceTag lang={lang} halalas={booking.refundHalalas} />
                     ) : (
@@ -509,7 +508,7 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
               {booking.refundStatus && (
                 <div>
                   <dt className="text-ink-2">{t.detail.refundStatusLabel}</dt>
-                  <dd className="mt-s2 font-semibold text-ink">
+                  <dd className="mt-s4 font-semibold text-ink">
                     {booking.refundStatus === "pending"
                       ? t.detail.refundPending
                       : t.detail.refundRefunded}
@@ -524,12 +523,13 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
       {/* SITE-5 adds reserved animals («المواشي المحجوزة») here. */}
 
       {/* Pay dialog */}
+      {payOpen && (
       <Dialog
-        open={payOpen}
-        onClose={() => {
+        label={t.detail.payDialogTitle}
+        close={t.detail.cancelKeep}
+        onDismiss={() => {
           if (!payPending && !payRedirecting) setPayOpen(false);
         }}
-        title={t.detail.payDialogTitle}
       >
         <div className="space-y-s16">
           <div
@@ -631,14 +631,16 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
           </div>
         </div>
       </Dialog>
+      )}
 
       {/* Cancel dialog */}
+      {cancelOpen && (
       <Dialog
-        open={cancelOpen}
-        onClose={() => {
+        label={t.detail.cancelDialogTitle}
+        close={t.detail.cancelKeep}
+        onDismiss={() => {
           if (!cancelPending) setCancelOpen(false);
         }}
-        title={t.detail.cancelDialogTitle}
       >
         <div className="space-y-s16">
           {cancelChecking ? (
@@ -682,6 +684,7 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
           </div>
         </div>
       </Dialog>
+      )}
     </div>
   );
 }

@@ -13,13 +13,12 @@ import {
   Skeleton,
 } from "@jazlah/ui";
 import {
-  CalendarBlankIcon,
   ClockIcon,
   CreditCardIcon,
   MapPinIcon,
   MinusIcon,
   PlusIcon,
-  UsersIcon,
+  UserIcon,
   WalletIcon,
   WarningCircleIcon,
 } from "@jazlah/icons";
@@ -367,7 +366,7 @@ function VisitBookingContent({
                     <MapPinIcon
                       aria-hidden
                       size={16}
-                      className="mt-s2 shrink-0 text-primary"
+                      className="mt-s4 shrink-0 text-primary"
                     />
                     <span>
                       {city && <bdi>{city}</bdi>}
@@ -403,7 +402,7 @@ function VisitBookingContent({
       {days.length === 0 ? (
         <Card>
           <EmptyState
-            icon={<CalendarBlankIcon size={40} />}
+            icon={<ClockIcon size={40} />}
             title={t.booking.noDaysTitle}
             description={t.booking.noDaysBody}
             action={
@@ -593,7 +592,7 @@ function VisitBookingContent({
                     data-testid="visit-visitors-count"
                     className="inline-flex min-w-s88 items-center justify-center gap-s6 font-semibold text-ink"
                   >
-                    <UsersIcon
+                    <UserIcon
                       aria-hidden
                       size={18}
                       className="text-primary"
@@ -677,7 +676,7 @@ function VisitBookingContent({
                         disabled={!walletCoversFee || busy}
                         onClick={() => setPaymentMethod("wallet")}
                         className={
-                          "flex min-h-touch flex-col items-start justify-center gap-s2 rounded-card border p-s14 text-start " +
+                          "flex min-h-touch flex-col items-start justify-center gap-s4 rounded-card border p-s14 text-start " +
                           (paymentMethod === "wallet"
                             ? "border-primary bg-primary/5 text-ink"
                             : !walletCoversFee

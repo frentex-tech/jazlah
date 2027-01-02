@@ -76,13 +76,13 @@ test("formatCountdown returns mm:ss or null when expired", () => {
 });
 
 test("visitErrorMessage maps visit error codes and extracts bookingId", () => {
-  const slotFull = new BffError("SLOT_FULL", 409, undefined, undefined, {
+  const slotFull = new BffError("SLOT_FULL", 409, null, [], {
     remaining: 2,
   } as never);
   assert.match(visitErrorMessage("en", slotFull), /2 seats/);
   assert.match(visitErrorMessage("ar", slotFull), /مقعدان/);
 
-  const already = new BffError("VISIT_ALREADY_BOOKED", 409, undefined, undefined, {
+  const already = new BffError("VISIT_ALREADY_BOOKED", 409, null, [], {
     bookingId: "0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c21",
   } as never);
   assert.equal(
@@ -90,7 +90,7 @@ test("visitErrorMessage maps visit error codes and extracts bookingId", () => {
     "0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c21",
   );
 
-  const rateLimited = new BffError("RATE_LIMITED", 429, undefined, "30");
+  const rateLimited = new BffError("RATE_LIMITED", 429, "30");
   assert.match(visitErrorMessage("en", rateLimited), /30 seconds/);
 });
 

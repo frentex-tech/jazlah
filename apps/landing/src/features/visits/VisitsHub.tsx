@@ -229,7 +229,7 @@ function FarmCard({ lang, vendor }: { lang: Locale; vendor: VisitVendor }) {
             <MapPinIcon
               aria-hidden
               size={16}
-              className="mt-s2 shrink-0 text-primary"
+              className="mt-s4 shrink-0 text-primary"
             />
             <span className="min-w-0 break-words">
               {city && <bdi>{city}</bdi>}

@@ -3,8 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Dialog, Link, Skeleton } from "@jazlah/ui";
 import {
   BellIcon,
-  CalendarBlankIcon,
   ChatCircleTextIcon,
+  ClockIcon,
   CoinsIcon,
   HandHeartIcon,
   MapPinIcon,
@@ -124,7 +124,7 @@ export function AccountShell({
     {
       path: "visits/my/",
       label: visitsCopy[lang].nav.myVisits,
-      icon: <CalendarBlankIcon size={20} />,
+      icon: <ClockIcon size={20} />,
       flag: "visits",
       matchPrefix: "visits/",
     },

@@ -13,9 +13,8 @@ import {
   Skeleton,
 } from "@jazlah/ui";
 import {
-  CalendarBlankIcon,
   ClockIcon,
-  UsersIcon,
+  UserIcon,
   WarningCircleIcon,
 } from "@jazlah/icons";
 import { text } from "@/catalog";
@@ -56,17 +55,16 @@ function MyVisitsContent({ lang }: { lang: Locale }) {
     initialPageParam: null as string | null,
     retry: false,
     refetchOnWindowFocus: false,
-    queryFn: ({ pageParam, signal }) =>
-      request("/v1/customer/visits", "get", {
+    queryFn: ({ pageParam, signal }) => {
+      const params = new URLSearchParams({ when: tab, limit: "20" });
+      if (typeof pageParam === "string" && pageParam) {
+        params.set("cursor", pageParam);
+      }
+      return request("/v1/customer/visits", "get", {
         signal,
-        query: {
-          when: tab,
-          limit: 20,
-          ...(typeof pageParam === "string" && pageParam
-            ? { cursor: pageParam }
-            : {}),
-        },
-      }),
+        query: params,
+      });
+    },
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
 
@@ -146,7 +144,7 @@ function MyVisitsContent({ lang }: { lang: Locale }) {
       ) : items.length === 0 ? (
         <Card>
           <EmptyState
-            icon={<CalendarBlankIcon size={40} />}
+            icon={<ClockIcon size={40} />}
             title={
               tab === "upcoming" ? t.my.emptyUpcomingTitle : t.my.emptyPastTitle
             }
@@ -222,7 +220,7 @@ function VisitRow({ lang, booking }: { lang: Locale; booking: VisitBooking }) {
           </h2>
           <div className="flex flex-wrap items-center gap-x-s16 gap-y-s6 text-web-sm text-ink-2">
             <span className="inline-flex items-center gap-s6">
-              <CalendarBlankIcon aria-hidden size={16} className="text-primary" />
+              <ClockIcon aria-hidden size={16} className="text-primary" />
               {formatDay(lang, booking.date)}
             </span>
             <span className="inline-flex items-center gap-s6">
@@ -230,7 +228,7 @@ function VisitRow({ lang, booking }: { lang: Locale; booking: VisitBooking }) {
               {formatWindow(lang, { start: booking.start, end: booking.end })}
             </span>
             <span className="inline-flex items-center gap-s6">
-              <UsersIcon aria-hidden size={16} className="text-primary" />
+              <UserIcon aria-hidden size={16} className="text-primary" />
               {t.booking.visitorsCount(booking.visitors)}
             </span>
           </div>
