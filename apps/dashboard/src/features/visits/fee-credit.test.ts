@@ -9,6 +9,7 @@ assert.equal(feeCreditOf({ ...b, status: 'cancelled' }), 'none'); // refunded: n
 assert.equal(feeCreditOf({ ...b, status: 'no_show' }), 'none');
 assert.equal(feeCreditOf(b), 'later');
 assert.equal(feeCreditOf({ ...b, status: 'checked_in', feeCreditHalalas: 5000, animals: [] }), 'now');
-assert.equal(feeCreditOf({ ...b, status: 'checked_in', feeCreditHalalas: 5000, animals: [animal] }), 'used'); // the API still sends 5000
+assert.equal(feeCreditOf({ ...b, status: 'checked_in', animals: [animal] }), 'used');
+assert.equal(feeCreditOf({ ...b, status: 'checked_in', feeCreditHalalas: 5000, animals: [animal] }), 'now'); // that animal took none (deposit = price)
 assert.equal(feeCreditOf({ ...b, status: 'completed', animals: [] }), 'ended'); // lapsed after 7 days
 console.log('fee-credit ok');
