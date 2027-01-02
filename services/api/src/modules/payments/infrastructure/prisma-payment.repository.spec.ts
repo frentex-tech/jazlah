@@ -181,3 +181,102 @@ describe('PrismaPaymentRepository refund order (#122)', () => {
     },
   );
 });
+
+describe('PrismaPaymentRepository.listPendingLateRefunds', () => {
+  it('queries pending refunds of order and charity payments only, oldest first, excluding visit/animal and backoff ids', async () => {
+    const createdBefore = new Date('2026-12-29T11:59:00Z');
+    const findMany = jest.fn().mockResolvedValue([
+      {
+        payment: {
+          id: 'aaaaaaaa-0000-4000-8000-000000000000',
+          orderId: 'o-1',
+          charityContributionId: null,
+          visitBookingId: null,
+          reservedAnimalId: null,
+          occasionPart: null,
+          provider: 'geidea',
+          webLocale: null,
+          method: 'card',
+          amountHalalas: 5_000n,
+          status: 'captured',
+          providerRef: 'aaaaaaaa-0000-4000-8000-000000000000',
+          redirectUrl: null,
+          createdAt: new Date('2026-12-29T11:00:00Z'),
+        },
+      },
+    ]);
+    const db = { client: { refund: { findMany } } } as unknown as DbContext;
+
+    const listed = await new PrismaPaymentRepository(db).listPendingLateRefunds(
+      createdBefore,
+      25,
+      ['bbbbbbbb-0000-4000-8000-000000000000'],
+    );
+
+    expect(findMany).toHaveBeenCalledWith({
+      where: {
+        status: 'pending',
+        createdAt: { lte: createdBefore },
+        paymentId: { notIn: ['bbbbbbbb-0000-4000-8000-000000000000'] },
+        payment: {
+          OR: [
+            { orderId: { not: null } },
+            { charityContributionId: { not: null } },
+          ],
+          visitBookingId: null,
+          reservedAnimalId: null,
+        },
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take: 25,
+      include: { payment: true },
+    });
+    expect(listed).toHaveLength(1);
+    expect(listed[0].id).toBe('aaaaaaaa-0000-4000-8000-000000000000');
+  });
+});
+
+describe('PrismaPaymentRepository.listRecentlyCancelledOrderPayments', () => {
+  it('queries cancelled order payments with a providerRef within the recent window, oldest updated first', async () => {
+    const updatedSince = new Date('2026-12-29T11:30:00Z');
+    const findMany = jest.fn().mockResolvedValue([
+      {
+        id: 'cccccccc-0000-4000-8000-000000000000',
+        orderId: 'o-2',
+        charityContributionId: null,
+        visitBookingId: null,
+        reservedAnimalId: null,
+        occasionPart: null,
+        provider: 'geidea',
+        webLocale: null,
+        method: 'card',
+        amountHalalas: 8_000n,
+        status: 'cancelled',
+        providerRef: 'cccccccc-0000-4000-8000-000000000000',
+        redirectUrl: null,
+        createdAt: new Date('2026-12-29T11:25:00Z'),
+      },
+    ]);
+    const db = { client: { payment: { findMany } } } as unknown as DbContext;
+
+    const listed = await new PrismaPaymentRepository(
+      db,
+    ).listRecentlyCancelledOrderPayments(updatedSince, 20, [
+      'dddddddd-0000-4000-8000-000000000000',
+    ]);
+
+    expect(findMany).toHaveBeenCalledWith({
+      where: {
+        orderId: { not: null },
+        status: 'cancelled',
+        providerRef: { not: null },
+        updatedAt: { gte: updatedSince },
+        id: { notIn: ['dddddddd-0000-4000-8000-000000000000'] },
+      },
+      orderBy: [{ updatedAt: 'asc' }, { id: 'asc' }],
+      take: 20,
+    });
+    expect(listed).toHaveLength(1);
+    expect(listed[0].id).toBe('cccccccc-0000-4000-8000-000000000000');
+  });
+});

@@ -97,7 +97,7 @@ export class ApplyPaymentStatusUseCase {
           'Late payment capture',
         );
       }
-      await this.refund(attempt, status.providerRef);
+      await this.completeLateRefund(attempt, status.providerRef);
     }
   }
 
@@ -210,7 +210,8 @@ export class ApplyPaymentStatusUseCase {
     };
   }
 
-  private async refund(
+  /** Completes a pending late-capture refund for an order payment outside any DB transaction. */
+  async completeLateRefund(
     attempt: PaymentAttempt,
     providerRef: string,
   ): Promise<void> {

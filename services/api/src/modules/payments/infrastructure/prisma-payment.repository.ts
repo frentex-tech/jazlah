@@ -10,11 +10,14 @@ import type { PaymentLateRefund } from '../domain/payment-late-refund.type';
 import type { PaymentOccasionPart } from '../domain/payment-occasion-part.type';
 import type { PaymentOrderEvent } from '../domain/payment-order-event.type';
 import { canMovePayment } from '../domain/payment-status-transition';
+import type { PaymentRecoveryRepository } from '../domain/ports/payment-recovery-repository.port';
 import type { PaymentRepository } from '../domain/ports/payment-repository.port';
 import { toPaymentAttempt } from './payment.mapper';
 
 @Injectable()
-export class PrismaPaymentRepository implements PaymentRepository {
+export class PrismaPaymentRepository
+  implements PaymentRepository, PaymentRecoveryRepository
+{
   constructor(private readonly db: DbContext) {}
 
   async create(
@@ -259,6 +262,59 @@ export class PrismaPaymentRepository implements PaymentRepository {
       }),
     );
     return refund?.status === 'pending';
+  }
+
+  async listPendingLateRefunds(
+    createdBefore: Date,
+    limit: number,
+    excludePaymentIds?: readonly string[],
+  ): Promise<PaymentAttempt[]> {
+    const rows = await this.query(() =>
+      this.db.client.refund.findMany({
+        where: {
+          status: 'pending',
+          createdAt: { lte: createdBefore },
+          ...(excludePaymentIds && excludePaymentIds.length > 0
+            ? { paymentId: { notIn: [...excludePaymentIds] } }
+            : {}),
+          payment: {
+            OR: [
+              { orderId: { not: null } },
+              { charityContributionId: { not: null } },
+            ],
+            visitBookingId: null,
+            reservedAnimalId: null,
+          },
+        },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        take: limit,
+        include: { payment: true },
+      }),
+    );
+    return rows.map((row) => toPaymentAttempt(row.payment));
+  }
+
+  async listRecentlyCancelledOrderPayments(
+    updatedSince: Date,
+    limit: number,
+    excludePaymentIds?: readonly string[],
+  ): Promise<PaymentAttempt[]> {
+    const rows = await this.query(() =>
+      this.db.client.payment.findMany({
+        where: {
+          orderId: { not: null },
+          status: 'cancelled',
+          providerRef: { not: null },
+          updatedAt: { gte: updatedSince },
+          ...(excludePaymentIds && excludePaymentIds.length > 0
+            ? { id: { notIn: [...excludePaymentIds] } }
+            : {}),
+        },
+        orderBy: [{ updatedAt: 'asc' }, { id: 'asc' }],
+        take: limit,
+      }),
+    );
+    return rows.map(toPaymentAttempt);
   }
 
   async lateRefundOf(paymentId: string): Promise<PaymentLateRefund | null> {

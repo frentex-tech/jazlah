@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PaymentIntegrationModule } from '@integrations/payments';
+import { PAYMENT_RECOVERY_REPOSITORY } from './domain/ports/payment-recovery-repository.port';
 import { PAYMENT_REPOSITORY } from './domain/ports/payment-repository.port';
 import { PrismaPaymentRepository } from './infrastructure/prisma-payment.repository';
 
@@ -9,8 +10,17 @@ import { PrismaPaymentRepository } from './infrastructure/prisma-payment.reposit
 @Module({
   imports: [PaymentIntegrationModule],
   providers: [
-    { provide: PAYMENT_REPOSITORY, useClass: PrismaPaymentRepository },
+    PrismaPaymentRepository,
+    { provide: PAYMENT_REPOSITORY, useExisting: PrismaPaymentRepository },
+    {
+      provide: PAYMENT_RECOVERY_REPOSITORY,
+      useExisting: PrismaPaymentRepository,
+    },
   ],
-  exports: [PAYMENT_REPOSITORY, PaymentIntegrationModule],
+  exports: [
+    PAYMENT_REPOSITORY,
+    PAYMENT_RECOVERY_REPOSITORY,
+    PaymentIntegrationModule,
+  ],
 })
 export class PaymentsModule {}
