@@ -9,6 +9,7 @@ import {
 } from '@modules/payments';
 import { FeatureFlagsService } from '@modules/settings';
 import { GetWalletUseCase } from '@modules/wallet';
+import { animalDepositReturnUrl } from '../application/animal-deposit-return-url';
 import type { ReservedAnimalPaymentViews } from '../domain/ports/reserved-animal-payment-views.port';
 import type { ReservedAnimalPayment } from '../domain/reserved-animal-payment.type';
 import type { ReservedAnimalPaymentMethods } from '../domain/reserved-animal-payment-methods.type';
@@ -107,10 +108,11 @@ export class PaymentsReservedAnimalPaymentViews implements ReservedAnimalPayment
           ? {
               type: 'redirect',
               redirectUrl: attempt.redirectUrl,
-              returnUrl: new URL(
-                `/v1/webhooks/payments/${attempt.provider}/return/animal/${attempt.reservedAnimalId}`,
+              returnUrl: animalDepositReturnUrl(
+                attempt,
+                attempt.reservedAnimalId,
                 base,
-              ).href,
+              ),
             }
           : null,
       createdAt: attempt.createdAt,

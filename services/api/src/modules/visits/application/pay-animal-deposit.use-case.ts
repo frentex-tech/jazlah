@@ -31,6 +31,7 @@ import {
 import { ReservedAnimalStateMachine } from '../domain/reserved-animal.state-machine';
 import type { AnimalDepositPaymentResult } from './animal-deposit-payment-result.type';
 import type { AnimalDepositPaymentView } from './animal-deposit-payment-view.type';
+import { animalDepositReturnUrl } from './animal-deposit-return-url';
 import { cancelOpenAnimalDepositPayments } from './cancel-open-animal-deposit-payments';
 import type { PayAnimalDepositCommand } from './pay-animal-deposit-command.type';
 
@@ -143,11 +144,14 @@ export class PayAnimalDepositUseCase {
             await this.notices.depositPaid(paid);
             return { animalId: animal.id, paymentId: null };
           }
+          const webLocale =
+            command.channel === 'web' ? (command.locale ?? 'ar') : undefined;
           const payment = await this.payments.create(
             {
               orderId: null,
               reservedAnimalId: animal.id,
               ...online,
+              ...(webLocale === undefined ? {} : { webLocale }),
               amount: animal.deposit,
               createdAt: now,
             },
@@ -221,10 +225,7 @@ export class PayAnimalDepositUseCase {
       animalId === undefined
     )
       return null;
-    const returnUrl = new URL(
-      `/v1/webhooks/payments/${payment.provider}/return/animal/${animalId}`,
-      base,
-    ).href;
+    const returnUrl = animalDepositReturnUrl(payment, animalId, base);
     const intent =
       payment.redirectUrl === null
         ? await this.openIntent(payment, lang, returnUrl, base)

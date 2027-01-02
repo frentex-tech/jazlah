@@ -51,6 +51,28 @@ describe('PaymentsReservedAnimalPaymentViews', () => {
     expect(map.get('animal-2')?.nextAction).toBeNull();
   });
 
+  it('uses the localized web return URL when the attempt has webLocale', async () => {
+    const { payments, views } = setup();
+    const attempt = await payments.create({
+      orderId: null,
+      reservedAnimalId: 'animal-web',
+      provider: 'fake',
+      method: 'mada',
+      webLocale: 'en',
+      amount: Money.of(50_000),
+      createdAt: new Date('2026-12-28T09:00:00.000Z'),
+    });
+    await payments.storeIntent(attempt.id, 'ref-web', 'https://pay.test/web');
+
+    const map = await views.latestDepositsOf(['animal-web']);
+    expect(map.get('animal-web')?.nextAction).toEqual({
+      type: 'redirect',
+      redirectUrl: 'https://pay.test/web',
+      returnUrl:
+        'https://api.test/v1/webhooks/payments/fake/return/animal/animal-web/web/en',
+    });
+  });
+
   it('shows the kept deposit, not a later attempt refunded as a late capture (P5A-1)', async () => {
     const { payments, views, pay } = setup();
     const kept = await pay('animal-1');

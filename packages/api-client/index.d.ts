@@ -7643,6 +7643,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/webhooks/payments/{provider}/return/animal/{animalId}/web/{locale}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Return the browser to the reserved animal result
+         * @description Redirects to the configured localized reserved animal result page. The customer checks the animal through the authenticated API. Provider return fields are ignored.
+         */
+        get: operations["webhooksGetAnimalDepositReturn"];
+        put?: never;
+        /**
+         * Return the browser to the reserved animal result
+         * @description Redirects to the configured localized reserved animal result page. The customer checks the animal through the authenticated API. Provider return fields are ignored.
+         */
+        post: operations["webhooksPostAnimalDepositReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/visits/settings": {
         parameters: {
             query?: never;
@@ -63199,6 +63223,132 @@ export interface operations {
             };
             /** @description Error. code: ANIMAL_STATUS_CONFLICT, TRANSACTION_CONFLICT. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    webhooksGetAnimalDepositReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Hosted payment provider. */
+                provider: string;
+                /** @description The reserved animal, for the authenticated lookup. */
+                animalId: string;
+                /** @description Storefront language. Falls back to Arabic. */
+                locale: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Continue to the storefront for the authenticated reserved animal lookup. */
+            303: {
+                headers: {
+                    /** @description Localized reserved animal result URL. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: RATE_LIMITED. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: INTERNAL_ERROR. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Error. code: SERVICE_UNAVAILABLE. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    webhooksPostAnimalDepositReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Hosted payment provider. */
+                provider: string;
+                /** @description The reserved animal, for the authenticated lookup. */
+                animalId: string;
+                /** @description Storefront language. Falls back to Arabic. */
+                locale: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Continue to the storefront for the authenticated reserved animal lookup. */
+            303: {
+                headers: {
+                    /** @description Localized reserved animal result URL. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error. code: VALIDATION_FAILED. */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
