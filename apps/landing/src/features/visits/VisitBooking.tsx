@@ -33,6 +33,7 @@ import {
   dayParts,
   formatDay,
   formatWindow,
+  isNotFound,
   isUuid,
 } from "@/features/checkout/helpers";
 import { useMe } from "@/features/customer/session";
@@ -160,6 +161,28 @@ function VisitBookingContent({
   );
   const submitLockRef = useRef(false);
 
+  // The remembered booking may be paid, expired or another account's by now: only the server says it still waits.
+  const pendingQuery = useQuery<VisitBookingDto>({
+    queryKey: ["visits", "detail", pendingBookingId],
+    enabled: signedIn && !!pendingBookingId,
+    retry: false,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+    queryFn: ({ signal }) =>
+      request("/v1/customer/visits/{id}", "get", {
+        id: pendingBookingId!,
+        signal,
+      }),
+  });
+  const awaitsPayment = pendingQuery.data?.status === "pending_payment";
+  const pendingOver =
+    (!!pendingQuery.data && !awaitsPayment) || isNotFound(pendingQuery.error);
+  useEffect(() => {
+    if (!pendingOver) return;
+    clearPendingVisitBooking(vendorId);
+    setPendingBookingId(null);
+  }, [pendingOver, vendorId]);
+
   // Always refresh slots when the tab becomes visible so seats stay fresh.
   useEffect(() => {
     if (!validId) return;
@@ -183,11 +206,12 @@ function VisitBookingContent({
       if (pending) {
         setPendingBookingId(pending);
       }
+      void queryClient.invalidateQueries({ queryKey: ["visits"] });
       void slotsQuery.refetch();
     };
     window.addEventListener("pageshow", onPageShow);
     return () => window.removeEventListener("pageshow", onPageShow);
-  }, [validId, vendorId, slotsQuery]);
+  }, [validId, vendorId, slotsQuery, queryClient]);
 
   const slotsData = slotsQuery.data;
   const maxVisitors = slotsData?.maxVisitorsPerBooking ?? 10;
@@ -411,7 +435,7 @@ function VisitBookingContent({
         </Link>
       </nav>
 
-      {pendingBookingId && (
+      {pendingBookingId && awaitsPayment && (
         <Card>
           <div
             role="status"
@@ -525,6 +549,7 @@ function VisitBookingContent({
                       return (
                         <RadioCard
                           key={day.date}
+                          tile
                           name="visit-day"
                           value={day.date}
                           label={parts.weekday}

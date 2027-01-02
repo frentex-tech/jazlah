@@ -380,6 +380,17 @@ test("card booking sends one request on double click with channel web and locale
     return route.continue();
   });
 
+  let waiting = true;
+  await page.route(`**/bff/visits/${BOOKING_ID}**`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(
+        makeBooking({ status: waiting ? "pending_payment" : "booked" }),
+      ),
+    }),
+  );
+
   await page.goto(`/en/visits/${VENDOR_PAID}/`);
   await page.getByRole("radio", { name: /9:00/ }).click();
   await page.getByRole("radio", { name: /Credit card/ }).click();
@@ -410,6 +421,13 @@ test("card booking sends one request on double click with channel web and locale
   await expect(
     page.getByText(visitsCopy.en.booking.pendingBookingNotice),
   ).toBeVisible();
+
+  // Once it is paid, the farm's page stops asking for a payment
+  waiting = false;
+  await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
+  await expect(
+    page.getByText(visitsCopy.en.booking.pendingBookingNotice),
+  ).toHaveCount(0);
 });
 
 test("SLOT_FULL refreshes times and keeps choices; VISIT_ALREADY_BOOKED links to booking", async ({
@@ -534,6 +552,15 @@ test("cancel dialog handles before-24h, fresh read failure, and refundStatus pen
 }) => {
   await mockCommon(page, { visitsEnabled: true, signedIn: true });
   let detailCalls = 0;
+  let cancelled = false;
+  const cancelledBooking = makeBooking({
+    status: "cancelled",
+    cancelledBy: "customer",
+    cancelReason: "Change of plans",
+    refundHalalas: 5000,
+    refundStatus: "pending",
+    allowedActions: [],
+  });
   await page.route(`**/bff/visits/${BOOKING_ID}**`, (route) => {
     detailCalls += 1;
     if (detailCalls === 2) {
@@ -546,31 +573,17 @@ test("cancel dialog handles before-24h, fresh read failure, and refundStatus pen
     return route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(
-        makeBooking({
-          status: "booked",
-          freeCancelUntil: "2099-01-09T06:00:00.000Z",
-          allowedActions: ["cancel"],
-        }),
-      ),
+      body: JSON.stringify(cancelled ? cancelledBooking : makeBooking()),
     });
   });
-  await page.route(`**/bff/visits/${BOOKING_ID}/cancel**`, (route) =>
-    route.fulfill({
+  await page.route(`**/bff/visits/${BOOKING_ID}/cancel**`, (route) => {
+    cancelled = true;
+    return route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(
-        makeBooking({
-          status: "cancelled",
-          cancelledBy: "customer",
-          cancelReason: "Change of plans",
-          refundHalalas: 5000,
-          refundStatus: "pending",
-          allowedActions: [],
-        }),
-      ),
-    }),
-  );
+      body: JSON.stringify(cancelledBooking),
+    });
+  });
 
   await page.goto(`/en/visits/my/${BOOKING_ID}/`);
   await expect(
@@ -602,6 +615,52 @@ test("cancel dialog handles before-24h, fresh read failure, and refundStatus pen
   await expect(
     page.getByRole("button", { name: visitsCopy.en.detail.cancelAction }),
   ).toHaveCount(0);
+});
+
+test("the free cancel time passing while the dialog is open asks again before sending", async ({
+  page,
+}) => {
+  await mockCommon(page, { visitsEnabled: true, signedIn: true });
+  const freeCancelUntil = new Date(Date.now() + 15_000).toISOString();
+  let sent = 0;
+  await page.route(`**/bff/visits/${BOOKING_ID}**`, (route) => {
+    if (route.request().method() === "POST") sent += 1;
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(
+        sent
+          ? makeBooking({
+              status: "cancelled",
+              cancelledBy: "customer",
+              refundHalalas: 0,
+              allowedActions: [],
+            })
+          : makeBooking({ freeCancelUntil }),
+      ),
+    });
+  });
+  const confirm = page.getByRole("button", {
+    name: visitsCopy.en.detail.cancelConfirm,
+  });
+
+  await page.goto(`/en/visits/my/${BOOKING_ID}/`);
+  await page
+    .getByRole("button", { name: visitsCopy.en.detail.cancelAction })
+    .click();
+  await expect(page.getByText(/full fee/i)).toBeVisible();
+  await page.waitForTimeout(
+    Math.max(0, Date.parse(freeCancelUntil) - Date.now()) + 100,
+  );
+  await confirm.click();
+  await expect(
+    page.getByText(visitsCopy.en.detail.cancelWindowChanged),
+  ).toBeVisible();
+  expect(sent).toBe(0);
+
+  await confirm.click();
+  await expect(page.getByText(visitsCopy.en.detail.refundNone)).toBeVisible();
+  expect(sent).toBe(1);
 });
 
 test("375px and 1280px viewports have no sideways scroll and separate day name from date", async ({
