@@ -35,7 +35,7 @@ function seed(): AdminVisit[] {
       payment: { ...BOOKING.payment!, id: crypto.randomUUID(), status: 'initiated', createdAt: '2027-01-02T11:00:00.000Z', nextAction: { type: 'redirect', redirectUrl: 'https://pay.example/hosted', returnUrl: 'https://api.example/v1/webhooks/payments/geidea/return/visit/x' } },
     }),
     b(2, '2027-01-05', '09:00', '12:00', {
-      status: 'checked_in', customer: { id: crypto.randomUUID(), name: 'فهد الدوسري', phone: '+966501234502' }, visitors: 5, paidWith: 'mada', feeCreditHalalas: 5000,
+      status: 'checked_in', customer: { id: crypto.randomUUID(), name: 'فهد الدوسري', phone: '+966501234502' }, visitors: 5, paidWith: 'mada', feeCreditHalalas: 0, // AN-3101 took it
       payment: { ...BOOKING.payment!, method: 'mada' }, checkedInAt: '2027-01-05T06:20:00.000Z',
       animals: [
         { id: '5d1e2f3a-4b5c-4d6e-8f70-8192a3b4c5d1', number: 'AN-3101', status: 'deposit_paid', tagNumber: 'SA-1024', agreedPriceHalalas: 185000 },
