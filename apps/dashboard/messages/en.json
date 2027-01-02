@@ -2530,7 +2530,7 @@
       },
       "escalate": {
         "title": "Escalate the complaint?",
-        "body": "It becomes urgent and moves to the top of the queue.",
+        "body": "It becomes urgent and is marked “Urgent” in the queue.",
         "confirm": "Escalate"
       }
     },
@@ -3455,8 +3455,11 @@
     "send": "Send campaign",
     "schedule": "Schedule campaign",
     "saved": "Draft saved",
+    "savedNoTime": "Draft saved. A draft does not keep its send time: it stays in the form; press \"Schedule campaign\" to set it.",
     "scheduledToast": "Campaign scheduled to {count, plural, one {{count} customer} other {{count} customers}}",
     "sentToast": "Campaign sent to {count, plural, one {{count} customer} other {{count} customers}}",
+    "scheduledToastPlain": "Campaign scheduled.",
+    "sentToastPlain": "Campaign sent.",
     "cancel": "Cancel schedule",
     "cancelTitle": "Cancel this campaign?",
     "cancelBody": "“{title}” will not be sent. This can't be undone.",
@@ -3465,6 +3468,11 @@
     "delete": "Delete draft",
     "deleteTitle": "Delete this draft?",
     "deleteBody": "The draft “{title}” will be deleted for good.",
+    "sendTitle": "Send the campaign now?",
+    "sendBody": "It will reach {count, plural, one {# customer} other {{n} customers}} right away, and can’t be undone once sent.",
+    "sendBodyPlain": "It will reach the whole audience right away, and can’t be undone once sent.",
+    "sendNow": "Send now",
+    "back": "Back",
     "deleted": "Draft deleted",
     "sentAt": "Sent at",
     "scheduledAt": "Send time",

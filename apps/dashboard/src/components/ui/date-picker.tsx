@@ -176,6 +176,9 @@ export function DatePicker({ id, value, onChange, min, placeholder, field, inval
 }
 
 /** 'YYYY-MM-DDTHH:mm' (the old datetime-local text): a DatePicker for the day and a time field beside it. */
+/** The default time of an end date picked without one: the whole day counts (a start keeps 00:00). */
+export const END_OF_DAY = '23:59';
+
 export function DateTimeInput({ id, value, onChange, invalid, timeLabel, defaultTime = '00:00', ...rest }: Omit<Props, 'onChange' | 'field' | 'min'> & { onChange: (v: string) => void; timeLabel: string; defaultTime?: string }) {
   const [date = '', time = ''] = value.split('T');
   const join = (d: string, tm: string) => onChange(d || tm ? `${d}T${tm}` : '');

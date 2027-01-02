@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { adminMe, clientSettings, coupon, COUPON_ID, vendor } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
-import { pick, fillDateTime } from '../e2e/pickers';
+import { pick, pickDate, fillDateTime } from '../e2e/pickers';
 
 // CRT-DSH-1 (#63) on the real build: GET/POST /v1/admin/coupons, GET/PATCH …/{id}, GET …/{id}/usage.
 
@@ -88,12 +88,19 @@ test('VALIDATION_FAILED fixedHasNoCap lands on the max discount field of a fixed
   await pick(page.getByLabel('نوع الخصم'), 'fixed');
   await expect(page.getByLabel('أقصى خصم (ر.س)')).toHaveCount(0); // no cap on a fixed coupon
   await page.getByLabel('قيمة الخصم (ر.س)').fill('30');
-  await fillDateTime(page, 'ينتهي في', `${riyadh(30)}T23:59`);
+  // Dates picked without a time (#1139): a start from 00:00, an end until 23:59 of its day, Riyadh.
+  await pickDate(page.getByLabel('يبدأ في', { exact: true }), riyadh(2));
+  await pickDate(page.getByLabel('ينتهي في', { exact: true }), riyadh(30));
+  await expect(page.getByLabel('الوقت: يبدأ في')).toHaveValue('00:00');
+  await expect(page.getByLabel('الوقت: ينتهي في')).toHaveValue('23:59');
   await page.getByRole('button', { name: 'إنشاء الكوبون' }).click();
   await toast(page, 'راجع الحقول المظللة');
   await expect(page.getByLabel('أقصى خصم (ر.س)')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByText('الكوبون الثابت لا يقبل حدًا أقصى للخصم')).toBeVisible();
-  expect(api.callsTo('post', '/v1/admin/coupons')[0]!.body).toMatchObject({ type: 'fixed', maxDiscountHalalas: null });
+  expect(api.callsTo('post', '/v1/admin/coupons')[0]!.body).toMatchObject({
+    type: 'fixed', maxDiscountHalalas: null,
+    startsAt: new Date(`${riyadh(2)}T00:00:00+03:00`).toISOString(), endsAt: new Date(`${riyadh(30)}T23:59:00+03:00`).toISOString(),
+  });
 });
 
 test('marketing-only staff get the stores and categories, and a saved suspended store is named (QA G-5)', async ({ page, api }) => {

@@ -2,7 +2,7 @@
 
 import { Info } from '@phosphor-icons/react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/components/shell/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -33,9 +33,10 @@ const card = 'flex w-full flex-col gap-s16 rounded-md border border-line bg-pape
 /**
  * NOT-DSH-1: «حملة جديدة» (135:62747, filled 135:62854, scheduled 214:30055 and its states), and one campaign. A draft is
  * composed (AR/EN, audience with its live count, an optional deep link, a schedule) then saved or sent; a sent or
- * scheduled campaign shows its counts, and a scheduled one can be cancelled.
+ * scheduled campaign shows its counts, and a scheduled one can be cancelled. `at`: a draft's chosen send time from the
+ * address, which the API does not keep on a draft (see submit, #1131).
  */
-export function CampaignPage({ id }: { id?: string }) {
+export function CampaignPage({ id, at }: { id?: string; at?: string }) {
   const t = useTranslations('campaigns');
   const ts = useTranslations('state');
   const locale = useLocale();
@@ -45,8 +46,10 @@ export function CampaignPage({ id }: { id?: string }) {
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const { formRef, errors, setErrors, reportErrors } = useFormErrors<FieldErrors>({});
   const [busy, setBusy] = useState<'save' | 'send' | 'cancel' | 'delete' | null>(null);
-  const [confirm, setConfirm] = useState<'cancel' | 'delete' | null>(null);
+  const [confirm, setConfirm] = useState<'cancel' | 'delete' | 'send' | null>(null);
   const [count, setCount] = useState<number | null>(null);
+  // Read on load only: a save that updates the address must not re-read the draft (a skeleton, typing lost).
+  const kept = useRef(at);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -54,7 +57,7 @@ export function CampaignPage({ id }: { id?: string }) {
     try {
       const c = await panelFetch<Campaign>('admin', `${BASE}/${id}`);
       setState(c);
-      setDraft(toDraft(c));
+      setDraft({ ...toDraft(c), ...(c.status === 'draft' && kept.current && { scheduledAt: kept.current }) });
       setErrors({});
     } catch (e) {
       setState(e instanceof ApiError && e.code === 'NOT_FOUND' ? 'missing' : failedState(e));
@@ -113,7 +116,7 @@ export function CampaignPage({ id }: { id?: string }) {
   }
 
   /** Saves the draft (new: POST, else PATCH), then sends it when asked. */
-  async function submit(send: boolean) {
+  async function submit(send: boolean, confirmed = false) {
     if (send && count === 0) return; // nobody to reach (QA U-9): the button is off and the warning says why
     const body = fromDraft(draft);
     const parsed = CampaignSchema.safeParse(body);
@@ -123,19 +126,32 @@ export function CampaignPage({ id }: { id?: string }) {
       reportErrors({ ...(parsed.success ? {} : zodErrors(parsed.error)), ...(scheduleBad && { scheduledAt: 'inFuture' }) });
       return toast('error', t('invalid'));
     }
+    // Sending now pushes to the whole audience at once: it asks first. A schedule can still be cancelled, so it does not.
+    if (send && !scheduled.scheduledAt && !confirmed) return setConfirm('send');
     setBusy(send ? 'send' : 'save');
     try {
       let saved = await panelFetch<Campaign>('admin', c ? `${BASE}/${c.id}` : BASE, { method: c ? 'PATCH' : 'POST', body: JSON.stringify(parsed.data) });
       if (send) saved = await panelFetch<Campaign>('admin', `${BASE}/${saved.id}/send`, { method: 'POST', body: JSON.stringify(scheduled) });
-      toast('success', !send ? t('saved') : saved.status === 'scheduled' ? t('scheduledToast', { count: saved.stats.targeted }) : t('sentToast', { count: saved.stats.targeted }));
+      // `targeted` stays 0 until sending starts (the API takes the audience then): until it does, the estimate shown.
+      const reached = saved.stats.targeted || count;
+      const done = saved.status === 'scheduled' ? 'scheduled' : 'sent';
+      // The API keeps no send time on a draft (only send takes one): the chosen time stays in the form, so the button
+      // still schedules instead of sending at once (#1131), and the toast says the draft itself does not hold it.
+      const keep = !send && draft.scheduledAt ? draft.scheduledAt : '';
+      const url = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(keep) ? keep : ''; // a half-filled time stays in the form only
+      toast('success', !send ? t(keep ? 'savedNoTime' : 'saved') : reached ? t(`${done}Toast`, { count: reached }) : t(`${done}ToastPlain`));
       if (c) {
         setState(saved);
-        setDraft(toDraft(saved));
-      } else router.replace(`${LIST}/${saved.id}`);
+        setDraft({ ...toDraft(saved), ...(keep && { scheduledAt: keep }) });
+        // The address carries the kept time too, so a reload does not drop it (nor bring back a cleared one).
+        if (!send && url !== (kept.current ?? '')) router.replace(`${LIST}/${saved.id}${url ? `?${new URLSearchParams({ at: url })}` : ''}`);
+        kept.current = url;
+      } else router.replace(`${LIST}/${saved.id}${url ? `?${new URLSearchParams({ at: url })}` : ''}`);
     } catch (e) {
       failed(e);
     } finally {
       setBusy(null);
+      if (confirmed) setConfirm(null);
     }
   }
 
@@ -295,6 +311,7 @@ export function CampaignPage({ id }: { id?: string }) {
           <Notice tone="info" icon={Info} text={t('rules')} />
         </aside>
       </div>
+      <ConfirmDialog open={confirm === 'send'} onOpenChange={(o) => !o && setConfirm(null)} title={t('sendTitle')} body={count ? t('sendBody', { count, n: reach }) : t('sendBodyPlain')} confirmLabel={t('sendNow')} cancelLabel={t('back')} loading={busy === 'send'} onConfirm={() => void submit(true, true)} />
       <ConfirmDialog open={confirm === 'delete'} onOpenChange={(o) => !o && setConfirm(null)} title={t('deleteTitle')} body={t('deleteBody', { title })} confirmLabel={t('delete')} cancelLabel={t('keep')} destructive loading={busy === 'delete'} onConfirm={() => void act('delete')} />
     </>
   );

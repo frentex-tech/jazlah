@@ -85,6 +85,8 @@ test('a complaint is escalated, assigned and rejected', async ({ page, context }
   await page.goto('/admin/complaints');
   await follow(page, page.getByRole('link', { name: '#C-3019' }), /\/admin\/complaints\/[^/]+$/);
   await page.getByRole('button', { name: 'تصعيد' }).click();
+  // The queue is newest first (the list contract), so the dialog promises the badge, not a place at the top (#1137).
+  await expect(page.getByRole('dialog')).toContainText('تصبح الشكوى عاجلة وتظهر بعلامة «عاجلة» في الطابور.');
   await page.getByRole('dialog').getByRole('button', { name: 'تصعيد' }).click();
   await toast(page, 'أصبحت الشكوى عاجلة');
   await expect(page.getByRole('button', { name: 'تصعيد' })).toHaveCount(0);

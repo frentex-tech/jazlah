@@ -64,7 +64,7 @@ test('compose with a live count, schedule, then cancel the schedule', async ({ p
   await toast(page, 'تمت جدولة الحملة إلى 480 عميلًا');
   await expect(page).toHaveURL(/\/admin\/marketing\/campaigns\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('main')).toContainText('مجدولة');
-  await expect(page.getByRole('region', { name: 'المستهدفون' })).toContainText('480');
+  await expect(page.getByRole('region', { name: 'المستهدفون' })).toContainText(/المستهدفون0$/); // taken when sending starts (#1129)
 
   await page.getByRole('button', { name: 'إلغاء الجدولة' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'إلغاء الجدولة' }).click();
@@ -85,10 +85,21 @@ test('a draft is saved, sent, and another draft deleted', async ({ page, context
   await toast(page, 'حُفظت المسودة');
   await expect(page).toHaveURL(/\/admin\/marketing\/campaigns\/[0-9a-f-]{36}$/);
   await expect(page.getByLabel('عنوان الإشعار (عربي)')).toHaveValue('مسودة للإرسال');
+  await expect(page.getByText('سيصل إلى 1,284 عميلًا وافقوا على الإشعارات التسويقية.')).toBeVisible(); // the estimate the toast names
   await page.getByRole('button', { name: 'إرسال الحملة' }).click();
+  // Sending now asks first (#1133): «رجوع» leaves it a draft, «إرسال الآن» sends.
+  const ask = page.getByRole('dialog', { name: 'إرسال الحملة الآن؟' });
+  await expect(ask).toContainText('ستصل الحملة فورًا إلى 1,284 عميلًا، ولا يمكن التراجع بعد الإرسال.');
+  await ask.getByRole('button', { name: 'رجوع' }).click();
+  await expect(ask).toBeHidden();
+  await expect(page.getByRole('button', { name: 'حفظ كمسودة' })).toBeVisible(); // still the composer: nothing sent
+  await page.getByRole('button', { name: 'إرسال الحملة' }).click();
+  await ask.getByRole('button', { name: 'إرسال الآن' }).click();
+  await expect(ask).toBeHidden();
   // Sent at once, or held until 09:00 when the run falls in the quiet hours (23:00–09:00 Riyadh).
   await expect(page.getByRole('status').getByText(/^(أُرسلت الحملة|تمت جدولة الحملة) إلى 1284 عميلًا$/).last()).toBeVisible();
-  await expect(page.getByRole('region', { name: 'المستهدفون' })).toContainText('1,284');
+  // Sent: the audience taken; held until 09:00: 0 until sending starts (#1129).
+  await expect(page.getByRole('region', { name: 'المستهدفون' })).toContainText(/المستهدفون(1,284|0)$/);
 
   await page.goto('/admin/marketing/campaigns/new');
   await compose(page, 'مسودة للحذف');
@@ -99,4 +110,36 @@ test('a draft is saved, sent, and another draft deleted', async ({ page, context
   await toast(page, 'حُذفت المسودة');
   await expect(page.getByRole('heading', { level: 1, name: 'الحملات' })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'مسودة للحذف' })).toHaveCount(0);
+});
+
+test('«حفظ كمسودة» keeps the chosen send time: the button still schedules, after a reload and a second save too (#1131)', async ({ page, context }) => {
+  await signInAs(context, ['admin']);
+  expect(await flag(page, true)).toBe(true);
+  await page.goto('/admin/marketing/campaigns/new');
+  await compose(page, 'مسودة بموعد');
+  await pickDate(page.getByLabel('موعد الإرسال'), tomorrow());
+  await page.getByLabel('الوقت').fill('10:00');
+  await page.getByRole('button', { name: 'حفظ كمسودة' }).click();
+  // The API keeps no time on a draft: the toast says so, and the form keeps it.
+  await toast(page, 'حُفظت المسودة. المسودة لا تحفظ موعد الإرسال: يبقى في النموذج، واضغط «جدولة الحملة» لتثبيته.');
+  await expect(page).toHaveURL(/\/admin\/marketing\/campaigns\/[0-9a-f-]{36}\?at=/);
+  const kept = async () => {
+    await expect(page.getByLabel('عنوان الإشعار (عربي)')).toHaveValue('مسودة بموعد');
+    await expect(page.getByLabel('الوقت')).toHaveValue('10:00');
+    await expect(page.getByRole('button', { name: 'جدولة الحملة' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'إرسال الحملة' })).toHaveCount(0);
+  };
+  await kept();
+  await page.reload();
+  await kept();
+  await page.getByLabel('عنوان الإشعار (عربي)').fill('مسودة بموعد ٢');
+  await page.getByRole('button', { name: 'حفظ كمسودة' }).click(); // an existing draft: PATCH, the time still kept
+  await toast(page, 'حُفظت المسودة. المسودة لا تحفظ موعد الإرسال: يبقى في النموذج، واضغط «جدولة الحملة» لتثبيته.');
+  await expect(page.getByLabel('الوقت')).toHaveValue('10:00');
+
+  await expect(page.getByText('سيصل إلى 1,284 عميلًا وافقوا على الإشعارات التسويقية.')).toBeVisible(); // the estimate the toast names
+  await page.getByRole('button', { name: 'جدولة الحملة' }).click();
+  await toast(page, 'تمت جدولة الحملة إلى 1284 عميلًا');
+  await expect(page.getByRole('main')).toContainText('مجدولة'); // scheduled at the kept time, not sent at once
+  await expect(page.getByRole('main')).toContainText('10:00 ص');
 });
