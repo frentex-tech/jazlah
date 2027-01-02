@@ -94,6 +94,15 @@ export const routes = {
   "/v1/customer/visits/{id}": ["get"],
   "/v1/customer/visits/{id}/pay": ["post"],
   "/v1/customer/visits/{id}/cancel": ["post"],
+  "/v1/customer/animals": ["get"],
+  "/v1/customer/animals/{id}": ["get"],
+  "/v1/customer/animals/{id}/pay-deposit": ["post"],
+  "/v1/customer/animals/{id}/cancel": ["post"],
+  "/v1/customer/animals/{id}/days": ["get"],
+  "/v1/customer/animals/{id}/options": ["get"],
+  "/v1/customer/animals/{id}/quote": ["post"],
+  "/v1/customer/animals/{id}/schedule": ["post"],
+  "/v1/customer/animals/{id}/link-occasion": ["post"],
 } as const satisfies { [P in keyof Contract]?: readonly Contract[P][] };
 export const localPath = (path: keyof typeof routes) =>
   path.replace("/{messageId}", "/single").replace(/^\/v1\/(public|customer)/, "/bff");

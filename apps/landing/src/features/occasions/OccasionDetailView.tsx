@@ -124,6 +124,7 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
   const request = useBff();
   const client = useQueryClient();
   const walletOn = useFeature("wallet") === true;
+  const visitsOn = useFeature("visits") === true;
 
   const searchParams = useSearchParams();
   const fromPayment = searchParams.get("fromPayment") === "1";
@@ -765,6 +766,63 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
         </div>
 
         <aside className="grid gap-s16 lg:sticky lg:top-anchor-lg lg:col-span-4">
+          {occasion.linkedAnimal && (
+            <Card>
+              <div className="grid gap-s10 text-web-sm">
+                <h2 className="display text-web-lg text-ink">
+                  {d.linkedAnimal.heading}
+                </h2>
+                <p className="font-semibold text-ink">
+                  <bdi>
+                    {occasion.linkedAnimal.number} ·{" "}
+                    {lang === "ar"
+                      ? occasion.linkedAnimal.product.nameAr
+                      : occasion.linkedAnimal.product.nameEn}{" "}
+                    ·{" "}
+                    {lang === "ar"
+                      ? occasion.linkedAnimal.size.nameAr
+                      : occasion.linkedAnimal.size.nameEn}
+                  </bdi>
+                </p>
+                <dl className="grid gap-s6">
+                  <div className="flex items-center justify-between gap-s8">
+                    <dt className="text-ink-2">{d.linkedAnimal.tagLabel}</dt>
+                    <dd className="font-semibold text-ink">
+                      <bdi>{occasion.linkedAnimal.tagNumber}</bdi>
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-s8">
+                    <dt className="text-ink-2">{d.linkedAnimal.agreedPrice}</dt>
+                    <dd className="font-semibold text-ink">
+                      <PriceTag
+                        lang={lang}
+                        halalas={occasion.linkedAnimal.agreedPriceHalalas}
+                      />
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-s8">
+                    <dt className="text-ink-2">{d.linkedAnimal.prepaid}</dt>
+                    <dd className="font-semibold text-success">
+                      <PriceTag
+                        lang={lang}
+                        halalas={occasion.linkedAnimal.prepaidHalalas}
+                      />
+                    </dd>
+                  </div>
+                </dl>
+                {visitsOn && (
+                  <div className="pt-s4">
+                    <Link
+                      href={url(lang, `animals/${occasion.linkedAnimal.id}/`)}
+                      className="text-web-sm font-semibold text-primary hover:underline"
+                    >
+                      {d.linkedAnimal.viewAnimal}
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </Card>
+          )}
           <Card>
             <div className="grid gap-s12 text-web-sm">
               <h2 className="display text-web-xl text-ink">{d.breakdownSection}</h2>
@@ -794,17 +852,63 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
                     <PriceTag lang={lang} halalas={occasion.paidHalalas} />
                   </div>
                 )}
-                {occasion.depositPct !== null && occasion.depositHalalas !== null && (
-                  <div className="flex items-center justify-between gap-s8 text-ink-2">
-                    <span>{d.deposit(occasion.depositPct)}</span>
-                    <PriceTag lang={lang} halalas={occasion.depositHalalas} />
-                  </div>
-                )}
-                {occasion.balanceHalalas !== null && occasion.balanceHalalas > 0 && (
-                  <div className="flex items-center justify-between gap-s8 text-ink-2">
-                    <span>{d.balance}</span>
-                    <PriceTag lang={lang} halalas={occasion.balanceHalalas} />
-                  </div>
+                {occasion.linkedAnimal ? (
+                  <>
+                    <div className="flex items-center justify-between gap-s8 text-success">
+                      <span>{d.prepaidFromAnimal}</span>
+                      <span>
+                        -
+                        <PriceTag
+                          lang={lang}
+                          halalas={
+                            occasion.prepaidHalalas ??
+                            occasion.linkedAnimal.prepaidHalalas
+                          }
+                        />
+                      </span>
+                    </div>
+                    {(occasion.depositDueHalalas ?? 0) > 0 && (
+                      <div className="flex items-center justify-between gap-s8 text-ink-2">
+                        <span>{d.depositDue}</span>
+                        <PriceTag
+                          lang={lang}
+                          halalas={occasion.depositDueHalalas ?? 0}
+                        />
+                      </div>
+                    )}
+                    {(occasion.balanceDueHalalas ?? 0) > 0 && (
+                      <div className="flex items-center justify-between gap-s8 text-ink-2">
+                        <span>{d.balanceDue}</span>
+                        <PriceTag
+                          lang={lang}
+                          halalas={occasion.balanceDueHalalas ?? 0}
+                        />
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {occasion.depositPct !== null &&
+                      occasion.depositHalalas !== null && (
+                        <div className="flex items-center justify-between gap-s8 text-ink-2">
+                          <span>{d.deposit(occasion.depositPct)}</span>
+                          <PriceTag
+                            lang={lang}
+                            halalas={occasion.depositHalalas}
+                          />
+                        </div>
+                      )}
+                    {occasion.balanceHalalas !== null &&
+                      occasion.balanceHalalas > 0 && (
+                        <div className="flex items-center justify-between gap-s8 text-ink-2">
+                          <span>{d.balance}</span>
+                          <PriceTag
+                            lang={lang}
+                            halalas={occasion.balanceHalalas}
+                          />
+                        </div>
+                      )}
+                  </>
                 )}
                 {occasion.balanceDueAt && (
                   <p className="text-web-xs text-ink-2">
@@ -1020,7 +1124,14 @@ function OccasionDetailInner({ lang, id }: { lang: Locale; id: string }) {
               </p>
             )}
             <p className="text-web-sm text-ink-2">
-              {d.dialogs.codBody(sar(occasion.balanceHalalas ?? 0, lang))}
+              {d.dialogs.codBody(
+                sar(
+                  occasion.linkedAnimal
+                    ? (occasion.balanceDueHalalas ?? 0)
+                    : (occasion.balanceHalalas ?? 0),
+                  lang,
+                ),
+              )}
             </p>
           </div>
         </Dialog>

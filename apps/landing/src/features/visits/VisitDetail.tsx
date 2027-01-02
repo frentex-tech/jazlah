@@ -25,7 +25,9 @@ import {
 import { text } from "@/catalog";
 import { useBff } from "@/client";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
+import { animalsCopy } from "@/content/animals";
 import { visitsCopy } from "@/content/visits";
+import { animalStatusLabel, animalStatusTone } from "@/features/animals/helpers";
 import {
   attempt,
   formatDay,
@@ -611,7 +613,50 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
         </Card>
       )}
 
-      {/* SITE-5 adds reserved animals («المواشي المحجوزة») here. */}
+      {/* Reserved animals registered from this visit */}
+      {booking.animals && booking.animals.length > 0 && (
+        <Card>
+          <div className="space-y-s14">
+            <h3 className="display text-web-lg text-ink">
+              {animalsCopy[lang].bookingSection.heading}
+            </h3>
+            <ul className="divide-y divide-border">
+              {booking.animals.map((animal) => (
+                <li
+                  key={animal.id}
+                  className="flex flex-wrap items-center justify-between gap-s12 py-s12 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0 space-y-s4">
+                    <div className="flex flex-wrap items-center gap-s8">
+                      <span className="text-web-sm font-semibold text-ink">
+                        {animal.number}
+                      </span>
+                      <Badge tone={animalStatusTone(animal.status)}>
+                        {animalStatusLabel(lang, animal.status)}
+                      </Badge>
+                    </div>
+                    <p className="text-web-xs text-ink-2">
+                      {animalsCopy[lang].bookingSection.tagPrefix}:{" "}
+                      <bdi className="font-medium text-ink">{animal.tagNumber}</bdi>
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-s12">
+                    <span className="text-web-sm font-semibold text-ink">
+                      <PriceTag lang={lang} halalas={animal.agreedPriceHalalas} />
+                    </span>
+                    <Link
+                      href={url(lang, `animals/${animal.id}/`)}
+                      className={BUTTON_QUIET}
+                    >
+                      {animalsCopy[lang].bookingSection.viewAnimal}
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Card>
+      )}
 
       {/* Pay dialog */}
       {payOpen && (

@@ -45,5 +45,8 @@ export function notificationTargetHref(
   if (data.route === "visit") {
     return features.visits ? url(lang, `visits/my/${id}/`) : null;
   }
+  if (data.route === "animal") {
+    return features.visits ? url(lang, `animals/${id}/`) : null;
+  }
   return null;
 }
