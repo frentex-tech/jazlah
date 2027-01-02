@@ -161,7 +161,7 @@ async function mockCommon(
   const visitsEnabled = opts.visitsEnabled ?? true;
   const signedIn = opts.signedIn ?? false;
 
-  await page.route("**/bff/settings/client/**", (route) =>
+  await page.route("**/bff/settings/client**", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -182,7 +182,7 @@ async function mockCommon(
     }),
   );
 
-  await page.route("**/bff/session/**", (route) =>
+  await page.route("**/bff/session**", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -190,7 +190,7 @@ async function mockCommon(
     }),
   );
 
-  await page.route("**/bff/me/**", (route) =>
+  await page.route("**/bff/me**", (route) =>
     signedIn
       ? route.fulfill({
           status: 200,
@@ -209,7 +209,7 @@ async function mockCommon(
         }),
   );
 
-  await page.route("**/bff/wallet/**", (route) =>
+  await page.route("**/bff/wallet**", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -311,8 +311,8 @@ test("guest chooses day, time, visitors, goes to login, and returns with same ch
   await expect(page).toHaveURL(/\/en\/login\/\?next=/);
 
   // Return as signed-in customer: choices are preserved
-  await page.unroute("**/bff/me/**");
-  await page.route("**/bff/me/**", (route) =>
+  await page.unroute("**/bff/me**");
+  await page.route("**/bff/me**", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -491,7 +491,7 @@ test("result page handles pending -> error -> booked, and expired", async ({
 }) => {
   await mockCommon(page, { visitsEnabled: true, signedIn: true });
   let calls = 0;
-  await page.route(`**/bff/visits/${BOOKING_ID}/`, (route) => {
+  await page.route(`**/bff/visits/${BOOKING_ID}**`, (route) => {
     calls += 1;
     if (calls === 1) {
       return route.fulfill({
@@ -534,7 +534,7 @@ test("cancel dialog handles before-24h, fresh read failure, and refundStatus pen
 }) => {
   await mockCommon(page, { visitsEnabled: true, signedIn: true });
   let detailCalls = 0;
-  await page.route(`**/bff/visits/${BOOKING_ID}/`, (route) => {
+  await page.route(`**/bff/visits/${BOOKING_ID}**`, (route) => {
     detailCalls += 1;
     if (detailCalls === 2) {
       return route.fulfill({
@@ -555,7 +555,7 @@ test("cancel dialog handles before-24h, fresh read failure, and refundStatus pen
       ),
     });
   });
-  await page.route(`**/bff/visits/${BOOKING_ID}/cancel/`, (route) =>
+  await page.route(`**/bff/visits/${BOOKING_ID}/cancel**`, (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
