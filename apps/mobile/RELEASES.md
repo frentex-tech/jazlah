@@ -7,6 +7,7 @@
 | 1.0.0 (4) | `67799505` (#478) | first App Store release |
 | 1.1.0 (5) | `957c48f0` | v1.1 Parts 1–3; App Store live 2026-12-25 |
 | 1.2.0 (6) | `2b9a216b` | feed marketplace and in-app chat (Part 4), 1.1 client fixes (#940, #948, #960, #963) |
+| 1.3.0 (7) | `9c0f5ceae` | farm visits and reserved animals (Part 5); submitted for review 2026-12-31 |
 
 ## Build (signed IPA, no upload)
 
@@ -25,6 +26,17 @@ xcodebuild -exportArchive -archivePath <out>/jazla6.xcarchive -exportOptionsPlis
 `ExportOptions.plist`: `method` `app-store-connect`, `teamID` `VW3HC92P7F`, `signingStyle` `automatic`, `manageAppVersionAndBuildNumber` false. Use `destination` `export` to keep the IPA local; `upload` sends it to App Store Connect during the export, so use it only once the upload is approved.
 
 Feed and chat are switched on from the server (`features.feed`, `features.chat`) after 1.2.0 is in the store; with them off the build hides both.
+
+## 1.3.0 (7): What's New
+
+### ar-SA
+
+```
+• «زيارات المزارع»: احجز زيارة لمزرعة التاجر في اليوم والموعد اللي يناسبك، وادفع رسوم الزيارة أونلاين إن وُجدت، وتابعها من «زياراتي».
+• «مواشيّ»: الحيوان اللي تختاره في الزيارة ينحجز لك؛ ادفع العربون، ثم حدّد يوم الذبح والتقطيع والتغليف وادفع الباقي.
+• اربط حيوانك بطلب المناسبة، ويُخصم المدفوع منها.
+• تحسينات وإصلاحات في الدفع والطلبات والنصوص.
+```
 
 ## 1.2.0 (6): What's New
 

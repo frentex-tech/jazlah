@@ -1,7 +1,7 @@
 import type { Schemas } from '../src/api/client';
 import { clientSettings } from './fixtures';
 import { error, expect, signInAs, test } from './stub';
-import { pick } from '../e2e/pickers';
+import { pick, pickDate } from '../e2e/pickers';
 
 // NOT-DSH-1 (#106) on the real build: GET/POST /v1/admin/campaigns, GET/PATCH/DELETE …/{id}, POST …/{id}/send and
 // …/{id}/cancel, POST …/audience-preview. Behind features.campaigns.
@@ -31,7 +31,8 @@ test('the list reads the page and shows the counts of a sent campaign', async ({
 
 test('a new campaign: CreateCampaignDto with only its segment field, the live count, then send now', async ({ page, api }) => {
   api.on('post', '/v1/admin/campaigns', 201, ({ body }) => campaign({ ...body, link: body.link ?? null, segment: { kind: body.segment.kind, days: body.segment.days ?? null, tier: null, city: null } }));
-  api.on('post', '/v1/admin/campaigns/{id}/send', 200, ({ body }) => campaign({ status: 'scheduled', scheduledAt: body.scheduledAt ?? null, stats: { targeted: 512, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } } }));
+  // As the API answers: `targeted` is 0 until sending starts (#1129), so the toast names the form's estimate.
+  api.on('post', '/v1/admin/campaigns/{id}/send', 200, ({ body }) => campaign({ status: 'scheduled', scheduledAt: body.scheduledAt ?? null }));
   api.on('get', '/v1/admin/campaigns/{id}', 200, campaign({ status: 'scheduled', scheduledAt: '2027-01-05T07:00:00.000Z', stats: { targeted: 512, sent: 0, failed: 0, readCount: 0, skipped: { dailyCap: 0, noConsent: 0, unreachable: 0 } } }));
   await page.goto('/admin/marketing/campaigns/new');
   await page.getByLabel('عنوان الإشعار (عربي)').fill('عروض نهاية الأسبوع');
@@ -44,6 +45,15 @@ test('a new campaign: CreateCampaignDto with only its segment field, the live co
   expect(api.callsTo('post', '/v1/admin/campaigns/audience-preview').at(-1)?.body).toEqual({ segment: { kind: 'ordered_within_days', days: 90 } });
 
   await page.getByRole('button', { name: 'إرسال الحملة' }).click();
+  // Sending now asks first (#1133): «رجوع» calls nothing at all, «إرسال الآن» saves and sends.
+  const ask = page.getByRole('dialog', { name: 'إرسال الحملة الآن؟' });
+  await expect(ask).toContainText('ستصل الحملة فورًا إلى 512 عميلًا');
+  await ask.getByRole('button', { name: 'رجوع' }).click();
+  await expect(ask).toBeHidden();
+  expect(api.callsTo('post', '/v1/admin/campaigns')).toHaveLength(0);
+  expect(api.callsTo('post', `/v1/admin/campaigns/${ID}/send`)).toHaveLength(0);
+  await page.getByRole('button', { name: 'إرسال الحملة' }).click();
+  await ask.getByRole('button', { name: 'إرسال الآن' }).click();
   await expect(page.getByRole('status').getByText(/إلى 512 عميلًا$/).last()).toBeVisible();
   expect(api.callsTo('post', '/v1/admin/campaigns').at(-1)?.body).toEqual({
     titleAr: 'عروض نهاية الأسبوع', titleEn: 'Weekend offers', bodyAr: 'خصم 10% هذا الأسبوع.', bodyEn: '10% off this week.',
@@ -112,4 +122,28 @@ test('a scheduled campaign is cancelled; CAMPAIGN_NOT_CANCELLABLE reloads it', a
   await page.getByRole('button', { name: 'إلغاء الجدولة' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'إلغاء الجدولة' }).click();
   await expect(page.getByRole('main')).toContainText('ملغاة');
+});
+
+test('a draft saved with a send time keeps it, and its send carries scheduledAt (#1131)', async ({ page, api }) => {
+  api.on('post', '/v1/admin/campaigns', 201, ({ body }) => campaign({ ...body, link: body.link ?? null, segment: { kind: body.segment.kind, days: null, tier: null, city: null } }));
+  api.on('get', '/v1/admin/campaigns/{id}', 200, campaign()); // a draft: the API holds no time for it
+  api.on('patch', '/v1/admin/campaigns/{id}', 200, ({ body }) => campaign({ ...body, link: body.link ?? null, segment: { kind: 'all', days: null, tier: null, city: null } })); // the send saves first
+  api.on('post', '/v1/admin/campaigns/{id}/send', 200, ({ body }) => campaign({ status: 'scheduled', scheduledAt: body.scheduledAt ?? null }));
+  await page.goto('/admin/marketing/campaigns/new');
+  await page.getByLabel('عنوان الإشعار (عربي)').fill('عروض نهاية الأسبوع');
+  await page.getByLabel('عنوان الإشعار (إنجليزي)').fill('Weekend offers');
+  await page.getByLabel('نص الرسالة (عربي)').fill('خصم 10% هذا الأسبوع.');
+  await page.getByLabel('نص الرسالة (إنجليزي)').fill('10% off this week.');
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date(Date.now() + 86_400_000)); // tomorrow
+  await pickDate(page.getByLabel('موعد الإرسال'), day);
+  await page.getByLabel('الوقت').fill('10:00');
+  await page.getByRole('button', { name: 'حفظ كمسودة' }).click();
+  await expect(page).toHaveURL(new RegExp(`/admin/marketing/campaigns/${ID}\\?at=`));
+  expect(api.callsTo('post', '/v1/admin/campaigns').at(-1)?.body).not.toHaveProperty('scheduledAt'); // CreateCampaignDto has none
+
+  await expect(page.getByLabel('الوقت')).toHaveValue('10:00'); // kept over the save
+  await expect(page.getByText('1,284 عميلًا', { exact: true })).toBeVisible(); // the estimate, before sending
+  await page.getByRole('button', { name: 'جدولة الحملة' }).click();
+  await expect(page.getByRole('status').getByText('تمت جدولة الحملة إلى 1284 عميلًا').last()).toBeVisible();
+  expect(api.callsTo('post', `/v1/admin/campaigns/${ID}/send`).at(-1)?.body).toEqual({ scheduledAt: `${day}T07:00:00.000Z` }); // 10:00 Riyadh
 });
