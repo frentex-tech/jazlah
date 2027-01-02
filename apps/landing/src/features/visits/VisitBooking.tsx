@@ -3,23 +3,23 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Badge,
   Button,
   Card,
   EmptyState,
   ErrorState,
   Link,
   PriceTag,
+  RadioCard,
+  RadioGroup,
   Skeleton,
 } from "@jazlah/ui";
+import { sar as formatMoney } from "@jazlah/ui/format";
 import {
   ClockIcon,
-  CreditCardIcon,
   MapPinIcon,
   MinusIcon,
   PlusIcon,
   UserIcon,
-  WalletIcon,
   WarningCircleIcon,
 } from "@jazlah/icons";
 import { NotFoundError, catalog, text } from "@/catalog";
@@ -44,10 +44,15 @@ import { url, type Locale } from "@/site";
 import {
   canFitVisitors,
   classifyVisitDay,
+  clearPendingVisitBooking,
   clearVisitDraft,
   existingBookingIdFromError,
   findVisitVendorById,
+  isSlotLessThan24hAway,
+  readPendingVisitBooking,
   readVisitDraft,
+  riyadhSlotRange,
+  savePendingVisitBooking,
   saveVisitDraft,
   shouldShowRemainingSeats,
   visitErrorMessage,
@@ -56,6 +61,8 @@ import {
   type VisitPaymentChoice,
   type VisitVendor,
 } from "./helpers";
+
+const INITIAL_DAYS_SHOWN = 14;
 
 export function VisitBooking({
   lang,
@@ -83,9 +90,12 @@ function VisitBookingContent({
   const request = useBff();
   const queryClient = useQueryClient();
   const me = useMe();
+  const authLoading = me.isPending;
   const signedIn = !!me.data;
   const walletEnabled = useFeature("wallet") === true;
   const validId = isUuid(vendorId);
+
+  const slotRange = useMemo(() => riyadhSlotRange(31), []);
 
   const vendorQuery = useQuery<VisitVendor | null>({
     queryKey: ["public", "visit-vendor", vendorId],
@@ -97,17 +107,22 @@ function VisitBookingContent({
   });
 
   const slotsQuery = useQuery<PublicVisitSlots>({
-    queryKey: ["public", "visit-slots", vendorId],
+    queryKey: ["public", "visit-slots", vendorId, slotRange.from, slotRange.to],
     enabled: validId,
     retry: false,
     staleTime: 0,
     gcTime: 0,
     refetchOnWindowFocus: false,
-    queryFn: ({ signal }) =>
-      catalog<PublicVisitSlots>(
-        `/vendors/${encodeURIComponent(vendorId)}/visit-slots/`,
+    queryFn: ({ signal }) => {
+      const qs = new URLSearchParams({
+        from: slotRange.from,
+        to: slotRange.to,
+      });
+      return catalog<PublicVisitSlots>(
+        `/vendors/${encodeURIComponent(vendorId)}/visit-slots/?${qs.toString()}`,
         signal,
-      ),
+      );
+    },
   });
 
   const walletQuery = useQuery({
@@ -117,6 +132,33 @@ function VisitBookingContent({
     staleTime: 30_000,
     queryFn: ({ signal }) => request("/v1/customer/wallet", "get", { signal }),
   });
+
+  const draft = useMemo(
+    () => (validId ? readVisitDraft(vendorId) : null),
+    [validId, vendorId],
+  );
+
+  const [selectedDate, setSelectedDate] = useState<string>(draft?.date ?? "");
+  const [selectedStart, setSelectedStart] = useState<string>(
+    draft?.start ?? "",
+  );
+  const [visitors, setVisitors] = useState<number>(draft?.visitors ?? 1);
+  const [showAllDays, setShowAllDays] = useState(false);
+  const [paymentMethod, setPaymentMethod] =
+    useState<VisitPaymentChoice>("mada");
+  const [submitting, setSubmitting] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
+  const [submitError, setSubmitError] = useState<string>("");
+  const [existingBookingId, setExistingBookingId] = useState<string | null>(
+    null,
+  );
+  const [fallbackBookingId, setFallbackBookingId] = useState<string | null>(
+    null,
+  );
+  const [pendingBookingId, setPendingBookingId] = useState<string | null>(() =>
+    validId ? readPendingVisitBooking(vendorId) : null,
+  );
+  const submitLockRef = useRef(false);
 
   // Always refresh slots when the tab becomes visible so seats stay fresh.
   useEffect(() => {
@@ -130,28 +172,22 @@ function VisitBookingContent({
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [validId, slotsQuery]);
 
-  const draft = useMemo(
-    () => (validId ? readVisitDraft(vendorId) : null),
-    [validId, vendorId],
-  );
-
-  const [selectedDate, setSelectedDate] = useState<string>(draft?.date ?? "");
-  const [selectedStart, setSelectedStart] = useState<string>(
-    draft?.start ?? "",
-  );
-  const [visitors, setVisitors] = useState<number>(draft?.visitors ?? 1);
-  const [paymentMethod, setPaymentMethod] =
-    useState<VisitPaymentChoice>("mada");
-  const [submitting, setSubmitting] = useState(false);
-  const [redirecting, setRedirecting] = useState(false);
-  const [submitError, setSubmitError] = useState<string>("");
-  const [existingBookingId, setExistingBookingId] = useState<string | null>(
-    null,
-  );
-  const [fallbackBookingId, setFallbackBookingId] = useState<string | null>(
-    null,
-  );
-  const submitLockRef = useRef(false);
+  // Unlock on browser Back from payment page (pageshow / bfcache) and refresh slots.
+  useEffect(() => {
+    if (!validId) return;
+    const onPageShow = () => {
+      submitLockRef.current = false;
+      setSubmitting(false);
+      setRedirecting(false);
+      const pending = readPendingVisitBooking(vendorId);
+      if (pending) {
+        setPendingBookingId(pending);
+      }
+      void slotsQuery.refetch();
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [validId, vendorId, slotsQuery]);
 
   const slotsData = slotsQuery.data;
   const maxVisitors = slotsData?.maxVisitorsPerBooking ?? 10;
@@ -173,18 +209,34 @@ function VisitBookingContent({
     }
   }, [slotsData, visitors]);
 
-  // Auto-select first open day if none selected yet.
+  // Validate saved/selected day against offered days; drop stale drafts and pick the first open day.
   useEffect(() => {
-    if (!slotsData || selectedDate) return;
-    const firstOpen = slotsData.days.find(
-      (d) => classifyVisitDay(d) === "open",
-    );
+    if (!slotsData) return;
+    const days = slotsData.days;
+    const matched = selectedDate
+      ? days.find((d) => d.date === selectedDate)
+      : undefined;
+    const matchedOpen = matched && classifyVisitDay(matched) === "open";
+    if (matchedOpen) {
+      const idx = days.findIndex((d) => d.date === selectedDate);
+      if (idx >= INITIAL_DAYS_SHOWN) {
+        setShowAllDays(true);
+      }
+      return;
+    }
+    if (selectedDate && !matchedOpen) {
+      clearVisitDraft(vendorId);
+      setSelectedStart("");
+    }
+    const firstOpen = days.find((d) => classifyVisitDay(d) === "open");
     if (firstOpen) {
       setSelectedDate(firstOpen.date);
-    } else if (slotsData.days[0]) {
-      setSelectedDate(slotsData.days[0].date);
+    } else if (days[0]) {
+      setSelectedDate(days[0].date);
+    } else {
+      setSelectedDate("");
     }
-  }, [slotsData, selectedDate]);
+  }, [slotsData, selectedDate, vendorId]);
 
   // If wallet is selected but no longer covers the fee, fall back to mada.
   useEffect(() => {
@@ -252,14 +304,20 @@ function VisitBookingContent({
 
   const vendor = vendorQuery.data;
   const days = slotsData?.days ?? [];
+  const visibleDays = showAllDays ? days : days.slice(0, INITIAL_DAYS_SHOWN);
   const activeDay = days.find((d) => d.date === selectedDate) ?? null;
   const activeDayState = activeDay ? classifyVisitDay(activeDay) : null;
   const activeSlot =
     activeDay?.slots.find((s) => s.start === selectedStart) ?? null;
   const slotFits = activeSlot ? canFitVisitors(activeSlot, visitors) : false;
+  const shortNoticeNoRefund =
+    isPaid &&
+    !!activeDay &&
+    !!activeSlot &&
+    isSlotLessThan24hAway(activeDay.date, activeSlot.start);
 
   async function handleConfirm() {
-    if (!activeDay || !activeSlot || !slotFits) return;
+    if (!activeDay || !activeSlot || !slotFits || authLoading) return;
 
     if (!signedIn) {
       saveVisitDraft({
@@ -307,6 +365,8 @@ function VisitBookingContent({
       void queryClient.invalidateQueries({ queryKey: ["points"] });
 
       if (booking.status === "pending_payment") {
+        savePendingVisitBooking(vendorId, booking.id);
+        setPendingBookingId(booking.id);
         const redirectUrl = booking.payment?.nextAction?.redirectUrl;
         if (redirectUrl) {
           setRedirecting(true);
@@ -320,6 +380,8 @@ function VisitBookingContent({
         return;
       }
 
+      clearPendingVisitBooking(vendorId);
+      setPendingBookingId(null);
       setRedirecting(true);
       router.push(url(lang, `visits/my/${booking.id}/`));
     } catch (error) {
@@ -349,12 +411,31 @@ function VisitBookingContent({
         </Link>
       </nav>
 
+      {pendingBookingId && (
+        <Card>
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-s12"
+          >
+            <p className="text-web-sm font-medium text-ink">
+              {t.booking.pendingBookingNotice}
+            </p>
+            <Link
+              href={url(lang, `visits/my/${pendingBookingId}/`)}
+              className={BUTTON}
+            >
+              {t.booking.openBooking}
+            </Link>
+          </div>
+        </Card>
+      )}
+
       {vendor && (
         <section className="overflow-hidden rounded-card border border-border bg-white">
           <div className="relative h-s160 w-full overflow-hidden bg-surface">
             <StoreCover src={vendor.coverImageUrl} />
           </div>
-          <div className="flex flex-wrap items-start justify-between gap-s16 p-s20">
+          <div className="flex flex-col gap-s16 p-s20 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-s14">
               <StoreLogo src={vendor.logoUrl} />
               <div className="min-w-0 space-y-s6">
@@ -378,7 +459,7 @@ function VisitBookingContent({
               </div>
             </div>
 
-            <div className="space-y-s4 text-end">
+            <div className="space-y-s4 text-start sm:text-end">
               <p className="text-web-xs text-ink-2">
                 {t.booking.feePerVisitLabel}
               </p>
@@ -421,63 +502,61 @@ function VisitBookingContent({
                 <h2 className="display text-web-xl text-ink">
                   {t.booking.dayHeading}
                 </h2>
-                <div
-                  role="radiogroup"
-                  aria-label={t.booking.dayHeading}
-                  className="grid grid-cols-2 gap-s10 sm:grid-cols-3 md:grid-cols-4"
+                <RadioGroup
+                  label={t.booking.dayHeading}
+                  labelHidden
+                  hiddenReason="The day heading names the group"
+                  disabled={busy}
                 >
-                  {days.map((day) => {
-                    const state = classifyVisitDay(day);
-                    const parts = dayParts(lang, day.date);
-                    const selected = day.date === selectedDate;
-                    const disabled = state !== "open";
-                    const badgeLabel =
-                      state === "closed"
-                        ? t.booking.dayClosed
-                        : state === "full"
-                          ? t.booking.dayFull
-                          : state === "no_slots"
-                            ? t.booking.dayNoSlots
-                            : null;
-                    return (
-                      <Button
-                        key={day.date}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        disabled={disabled}
-                        onClick={() => {
-                          setSelectedDate(day.date);
-                          setSelectedStart("");
-                          setSubmitError("");
-                          setExistingBookingId(null);
-                        }}
-                        className={
-                          "flex min-h-touch flex-col items-start justify-between gap-s4 rounded-card border p-s12 text-start " +
-                          (selected
-                            ? "border-primary bg-primary/5 text-ink"
-                            : disabled
-                              ? "border-border bg-surface text-ink-2 opacity-70"
-                              : "border-border bg-white text-ink hover:border-primary/60")
-                        }
-                      >
-                        <span className="text-web-xs font-medium text-ink-2">
-                          {parts.weekday}
-                        </span>
-                        <span className="text-web-sm font-semibold text-ink">
-                          {parts.date}
-                        </span>
-                        {badgeLabel && (
-                          <Badge
-                            tone={state === "full" ? "warning" : "neutral"}
-                          >
-                            {badgeLabel}
-                          </Badge>
-                        )}
-                      </Button>
-                    );
-                  })}
-                </div>
+                  <div className="grid grid-cols-2 gap-s10 sm:grid-cols-3 md:grid-cols-4">
+                    {visibleDays.map((day) => {
+                      const state = classifyVisitDay(day);
+                      const parts = dayParts(lang, day.date);
+                      const selected = day.date === selectedDate;
+                      const disabled = state !== "open";
+                      const badgeLabel =
+                        state === "closed"
+                          ? t.booking.dayClosed
+                          : state === "full"
+                            ? t.booking.dayFull
+                            : state === "no_slots"
+                              ? t.booking.dayNoSlots
+                              : null;
+                      return (
+                        <RadioCard
+                          key={day.date}
+                          name="visit-day"
+                          value={day.date}
+                          label={parts.weekday}
+                          detail={
+                            badgeLabel
+                              ? `${parts.date} · ${badgeLabel}`
+                              : parts.date
+                          }
+                          checked={selected}
+                          disabled={disabled || busy}
+                          onChange={() => {
+                            setSelectedDate(day.date);
+                            setSelectedStart("");
+                            setSubmitError("");
+                            setExistingBookingId(null);
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                </RadioGroup>
+                {days.length > INITIAL_DAYS_SHOWN && (
+                  <div>
+                    <Button
+                      type="button"
+                      className={BUTTON_QUIET}
+                      onClick={() => setShowAllDays((v) => !v)}
+                    >
+                      {showAllDays ? t.booking.fewerDays : t.booking.moreDays}
+                    </Button>
+                  </div>
+                )}
               </div>
             </Card>
 
@@ -500,69 +579,50 @@ function VisitBookingContent({
                     {t.booking.dayFullNotice}
                   </p>
                 ) : (
-                  <div
-                    role="radiogroup"
-                    aria-label={t.booking.slotHeading}
-                    className="grid grid-cols-1 gap-s10 sm:grid-cols-2"
+                  <RadioGroup
+                    label={t.booking.slotHeading}
+                    labelHidden
+                    hiddenReason="The time heading names the group"
+                    disabled={busy}
                   >
-                    {activeDay.slots.map((slot) => {
-                      const isFull = !slot.available || slot.remaining <= 0;
-                      const fits = canFitVisitors(slot, visitors);
-                      const selected = slot.start === selectedStart;
-                      const showSeats = shouldShowRemainingSeats(
-                        slot,
-                        visitors,
-                      );
-                      return (
-                        <Button
-                          key={slot.start}
-                          type="button"
-                          role="radio"
-                          aria-checked={selected}
-                          disabled={isFull || !fits}
-                          onClick={() => {
-                            setSelectedStart(slot.start);
-                            setSubmitError("");
-                            setExistingBookingId(null);
-                          }}
-                          className={
-                            "flex min-h-touch items-center justify-between gap-s12 rounded-card border p-s14 text-start " +
-                            (selected
-                              ? "border-primary bg-primary/5 text-ink"
-                              : isFull || !fits
-                                ? "border-border bg-surface text-ink-2 opacity-70"
-                                : "border-border bg-white text-ink hover:border-primary/60")
-                          }
-                        >
-                          <span className="inline-flex items-center gap-s8 font-semibold">
-                            <ClockIcon
-                              aria-hidden
-                              size={18}
-                              className="shrink-0 text-primary"
-                            />
-                            {formatWindow(lang, {
+                    <div className="grid grid-cols-1 gap-s10 sm:grid-cols-2">
+                      {activeDay.slots.map((slot) => {
+                        const isFull = !slot.available || slot.remaining <= 0;
+                        const fits = canFitVisitors(slot, visitors);
+                        const selected = slot.start === selectedStart;
+                        const showSeats = shouldShowRemainingSeats(
+                          slot,
+                          visitors,
+                        );
+                        const detail = isFull
+                          ? t.booking.slotFull
+                          : showSeats
+                            ? fits
+                              ? t.booking.seatsLeft(slot.remaining)
+                              : t.booking.seatsNotEnough(slot.remaining)
+                            : undefined;
+                        return (
+                          <RadioCard
+                            key={slot.start}
+                            name="visit-slot"
+                            value={slot.start}
+                            label={formatWindow(lang, {
                               start: slot.start,
                               end: slot.end,
                             })}
-                          </span>
-                          {isFull ? (
-                            <Badge tone="danger">{t.booking.slotFull}</Badge>
-                          ) : showSeats ? (
-                            <span
-                              className={
-                                "text-web-xs font-medium " +
-                                (fits ? "text-ink-2" : "text-danger")
-                              }
-                            >
-                              {fits
-                                ? t.booking.seatsLeft(slot.remaining)
-                                : t.booking.seatsNotEnough(slot.remaining)}
-                            </span>
-                          ) : null}
-                        </Button>
-                      );
-                    })}
-                  </div>
+                            detail={detail}
+                            checked={selected}
+                            disabled={isFull || !fits || busy}
+                            onChange={() => {
+                              setSelectedStart(slot.start);
+                              setSubmitError("");
+                              setExistingBookingId(null);
+                            }}
+                          />
+                        );
+                      })}
+                    </div>
+                  </RadioGroup>
                 )}
               </div>
             </Card>
@@ -621,89 +681,46 @@ function VisitBookingContent({
                   <h2 className="display text-web-xl text-ink">
                     {t.booking.paymentHeading}
                   </h2>
-                  <div
-                    role="radiogroup"
-                    aria-label={t.booking.paymentHeading}
-                    className="grid grid-cols-1 gap-s10 sm:grid-cols-3"
+                  <RadioGroup
+                    label={t.booking.paymentHeading}
+                    labelHidden
+                    hiddenReason="The payment heading names the group"
+                    disabled={busy}
                   >
-                    <Button
-                      type="button"
-                      role="radio"
-                      aria-checked={paymentMethod === "mada"}
-                      disabled={busy}
-                      onClick={() => setPaymentMethod("mada")}
-                      className={
-                        "flex min-h-touch items-center gap-s10 rounded-card border p-s14 font-semibold " +
-                        (paymentMethod === "mada"
-                          ? "border-primary bg-primary/5 text-ink"
-                          : "border-border bg-white text-ink")
-                      }
-                    >
-                      <CreditCardIcon
-                        aria-hidden
-                        size={20}
-                        className="shrink-0 text-primary"
+                    <div className="grid grid-cols-1 gap-s10 sm:grid-cols-3">
+                      <RadioCard
+                        name="visit-payment"
+                        value="mada"
+                        label={t.booking.paymentMada}
+                        checked={paymentMethod === "mada"}
+                        disabled={busy}
+                        onChange={() => setPaymentMethod("mada")}
                       />
-                      {t.booking.paymentMada}
-                    </Button>
-
-                    <Button
-                      type="button"
-                      role="radio"
-                      aria-checked={paymentMethod === "card"}
-                      disabled={busy}
-                      onClick={() => setPaymentMethod("card")}
-                      className={
-                        "flex min-h-touch items-center gap-s10 rounded-card border p-s14 font-semibold " +
-                        (paymentMethod === "card"
-                          ? "border-primary bg-primary/5 text-ink"
-                          : "border-border bg-white text-ink")
-                      }
-                    >
-                      <CreditCardIcon
-                        aria-hidden
-                        size={20}
-                        className="shrink-0 text-primary"
+                      <RadioCard
+                        name="visit-payment"
+                        value="card"
+                        label={t.booking.paymentCard}
+                        checked={paymentMethod === "card"}
+                        disabled={busy}
+                        onChange={() => setPaymentMethod("card")}
                       />
-                      {t.booking.paymentCard}
-                    </Button>
-
-                    {signedIn && walletEnabled && (
-                      <Button
-                        type="button"
-                        role="radio"
-                        aria-checked={paymentMethod === "wallet"}
-                        disabled={!walletCoversFee || busy}
-                        onClick={() => setPaymentMethod("wallet")}
-                        className={
-                          "flex min-h-touch flex-col items-start justify-center gap-s4 rounded-card border p-s14 text-start " +
-                          (paymentMethod === "wallet"
-                            ? "border-primary bg-primary/5 text-ink"
-                            : !walletCoversFee
-                              ? "border-border bg-surface text-ink-2 opacity-70"
-                              : "border-border bg-white text-ink")
-                        }
-                      >
-                        <span className="inline-flex items-center gap-s8 font-semibold">
-                          <WalletIcon
-                            aria-hidden
-                            size={20}
-                            className="shrink-0 text-primary"
-                          />
-                          {t.booking.paymentWallet}
-                        </span>
-                        {walletQuery.data && (
-                          <span className="text-web-xs text-ink-2">
-                            {t.booking.walletBalance}:{" "}
-                            <PriceTag
-                              lang={lang}
-                              halalas={walletQuery.data.balanceHalalas}
-                            />
-                          </span>
-                        )}
-                      </Button>
-                    )}
-                  </div>
+                      {signedIn && walletEnabled && (
+                        <RadioCard
+                          name="visit-payment"
+                          value="wallet"
+                          label={t.booking.paymentWallet}
+                          detail={
+                            walletQuery.data
+                              ? `${t.booking.walletBalance}: ${formatMoney(walletQuery.data.balanceHalalas, lang)}`
+                              : undefined
+                          }
+                          checked={paymentMethod === "wallet"}
+                          disabled={!walletCoversFee || busy}
+                          onChange={() => setPaymentMethod("wallet")}
+                        />
+                      )}
+                    </div>
+                  </RadioGroup>
                   {signedIn &&
                     walletEnabled &&
                     walletQuery.data &&
@@ -773,10 +790,16 @@ function VisitBookingContent({
                     {t.booking.policyHeading}
                   </p>
                   {isPaid ? (
-                    <>
-                      <p>{t.booking.policyFreeCancel}</p>
-                      <p>{t.booking.policyNoRefund}</p>
-                    </>
+                    shortNoticeNoRefund ? (
+                      <p className="font-medium text-danger">
+                        {t.booking.policyShortNoticeNoRefund}
+                      </p>
+                    ) : (
+                      <>
+                        <p>{t.booking.policyFreeCancel}</p>
+                        <p>{t.booking.policyNoRefund}</p>
+                      </>
+                    )
                   ) : (
                     <p>{t.booking.policyFreeVisit}</p>
                   )}
@@ -810,20 +833,24 @@ function VisitBookingContent({
                 <Button
                   type="button"
                   className={`${BUTTON} w-full justify-center`}
-                  disabled={!activeDay || !activeSlot || !slotFits || busy}
+                  disabled={
+                    !activeDay || !activeSlot || !slotFits || busy || authLoading
+                  }
                   onClick={() => void handleConfirm()}
                 >
                   {redirecting
                     ? t.booking.redirecting
                     : submitting
                       ? t.booking.submitting
-                      : !signedIn
-                        ? t.booking.confirmGuest
-                        : !isPaid
-                          ? t.booking.confirmFree
-                          : paymentMethod === "wallet"
-                            ? t.booking.confirmWallet
-                            : t.booking.confirmPaid}
+                      : authLoading
+                        ? t.booking.checkingAccount
+                        : !signedIn
+                          ? t.booking.confirmGuest
+                          : !isPaid
+                            ? t.booking.confirmFree
+                            : paymentMethod === "wallet"
+                              ? t.booking.confirmWallet
+                              : t.booking.confirmPaid}
                 </Button>
               </div>
             </Card>

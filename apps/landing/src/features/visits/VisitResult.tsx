@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge, Button, Card, Link, PriceTag, Skeleton } from "@jazlah/ui";
 import { CheckCircleIcon, ClockIcon, XCircleIcon } from "@jazlah/icons";
 import { text } from "@/catalog";
-import { useBff } from "@/client";
+import { BffError, useBff } from "@/client";
 import { BUTTON, BUTTON_QUIET } from "@/components/catalog/StatePanel";
 import { visitsCopy } from "@/content/visits";
 import {
@@ -18,6 +18,8 @@ import { Guard } from "@/features/customer/session";
 import { FeatureGate } from "@/features/settings/FeatureGate";
 import { url, type Locale } from "@/site";
 import { statusBadgeTone, visitErrorMessage } from "./helpers";
+
+const SHOW_WAY_OUT_MS = 20_000;
 
 export function VisitResult({ lang }: { lang: Locale }) {
   const id = useSearchParams().get("bookingId") ?? "";
@@ -41,6 +43,7 @@ function VisitResultStatus({ lang, id }: { lang: Locale; id: string }) {
     refetch,
     isFetching,
     dataUpdatedAt,
+    errorUpdatedAt,
   } = useQuery({
     queryKey: ["visits", "detail", id],
     enabled: isUuid(id),
@@ -51,7 +54,7 @@ function VisitResultStatus({ lang, id }: { lang: Locale; id: string }) {
   });
 
   const [start, setStart] = useState(() => Date.now());
-  const [done, setDone] = useState(false);
+  const [calmState, setCalmState] = useState(false);
   const invalidatedRef = useRef(false);
 
   const isBooked = booking?.status === "booked";
@@ -68,41 +71,65 @@ function VisitResultStatus({ lang, id }: { lang: Locale; id: string }) {
     }
   }, [isBooked, queryClient]);
 
+  // After ~20 seconds of pending_payment, show the calm "not confirmed yet" state
+  // with a way out to the booking while continuing to poll in the background.
   useEffect(() => {
-    if (!booking || !isPending || error || done || isFetching) return;
+    if (!booking || !isPending || calmState) return;
+    const elapsed = Date.now() - start;
+    const remaining = Math.max(0, SHOW_WAY_OUT_MS - elapsed);
+    const timer = setTimeout(() => setCalmState(true), remaining);
+    return () => clearTimeout(timer);
+  }, [booking, isPending, calmState, start]);
+
+  // Poll calmly until paymentExpiresAt, even after a transient network/5xx error.
+  // On 429, respect Retry-After.
+  useEffect(() => {
+    if (!booking || !isPending || isFetching) return;
     const expiresAtMs = booking.paymentExpiresAt
       ? Date.parse(booking.paymentExpiresAt)
       : Number.NaN;
     const now = Date.now();
     const maxStop = Number.isNaN(expiresAtMs)
-      ? start + 60_000
-      : Math.min(expiresAtMs, start + 15 * 60_000);
+      ? start + 15 * 60_000
+      : Math.min(expiresAtMs + 5_000, start + 15 * 60_000);
     if (now >= maxStop) {
-      setDone(true);
+      setCalmState(true);
       return;
     }
-    const elapsed = now - start;
-    const delay =
-      elapsed < 2000
-        ? 2000
-        : elapsed < 5000
-          ? 3000
-          : elapsed < 15000
-            ? 5000
-            : 10000;
-    const timer = setTimeout(
-      () => {
-        if (Date.now() >= maxStop) {
-          setDone(true);
-          void refetch();
-        } else {
-          void refetch();
-        }
-      },
-      Math.min(delay, Math.max(0, maxStop - now)),
-    );
+
+    let delay: number;
+    if (
+      error instanceof BffError &&
+      (error.status === 429 || error.code === "RATE_LIMITED")
+    ) {
+      const retrySec = Number(error.retryAfter);
+      delay = (Number.isFinite(retrySec) && retrySec > 0 ? retrySec : 60) * 1000;
+    } else {
+      const elapsed = now - start;
+      delay =
+        elapsed < 2000
+          ? 2000
+          : elapsed < 5000
+            ? 3000
+            : elapsed < 15000
+              ? 5000
+              : 10000;
+    }
+
+    const timer = setTimeout(() => {
+      void refetch();
+    }, Math.min(delay, Math.max(1000, maxStop - now)));
     return () => clearTimeout(timer);
-  }, [booking, isPending, error, done, isFetching, start, refetch, dataUpdatedAt]);
+  }, [
+    booking,
+    isPending,
+    error,
+    isFetching,
+    start,
+    refetch,
+    dataUpdatedAt,
+    errorUpdatedAt,
+  ]);
 
   if (!isUuid(id) || isNotFound(error)) {
     return (
@@ -271,6 +298,7 @@ function VisitResultStatus({ lang, id }: { lang: Locale; id: string }) {
   }
 
   if (isPending) {
+    const canPay = booking.allowedActions.includes("pay");
     return (
       <Card>
         <div className="grid grid-cols-1 gap-s16">
@@ -282,32 +310,41 @@ function VisitResultStatus({ lang, id }: { lang: Locale; id: string }) {
             />
             <div>
               <h2 className="display text-web-2xl text-ink">
-                {done ? t.result.stillPendingTitle : t.result.pendingTitle}
+                {calmState ? t.result.stillPendingTitle : t.result.pendingTitle}
               </h2>
               <p className="mt-s4 text-web-sm text-ink-2">
-                {done ? t.result.stillPendingBody : t.result.pendingBody}
+                {calmState ? t.result.stillPendingBody : t.result.pendingBody}
               </p>
             </div>
           </div>
-          {done ? (
+          {calmState ? (
             <div className="flex flex-wrap gap-s12">
+              {canPay && (
+                <Link
+                  href={url(lang, `visits/my/${booking.id}/`)}
+                  className={BUTTON}
+                >
+                  {t.detail.payAction}
+                </Link>
+              )}
               <Button
                 type="button"
-                className={BUTTON}
+                className={canPay ? BUTTON_QUIET : BUTTON}
                 onClick={() => {
                   setStart(Date.now());
-                  setDone(false);
                   void refetch();
                 }}
               >
                 {t.result.refreshAction}
               </Button>
-              <Link
-                href={url(lang, `visits/my/${booking.id}/`)}
-                className={BUTTON_QUIET}
-              >
-                {t.result.viewBooking}
-              </Link>
+              {!canPay && (
+                <Link
+                  href={url(lang, `visits/my/${booking.id}/`)}
+                  className={BUTTON_QUIET}
+                >
+                  {t.result.viewBooking}
+                </Link>
+              )}
             </div>
           ) : (
             <Skeleton />

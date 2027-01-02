@@ -41,7 +41,7 @@ jobs:
       - run: |
           pnpm build
           pnpm check:out
-      - run: pnpm exec tsx --test scripts/session.test.ts scripts/orders-status.test.ts scripts/seo.test.ts scripts/foundation.test.ts scripts/checkout-totals.test.ts scripts/charity-helpers.test.ts scripts/popups.test.ts scripts/adha-helpers.test.ts scripts/occasions-helpers.test.ts scripts/feed-helpers.test.ts scripts/chat-helpers.test.ts
+      - run: pnpm exec tsx --test scripts/session.test.ts scripts/orders-status.test.ts scripts/seo.test.ts scripts/foundation.test.ts scripts/checkout-totals.test.ts scripts/charity-helpers.test.ts scripts/popups.test.ts scripts/adha-helpers.test.ts scripts/occasions-helpers.test.ts scripts/feed-helpers.test.ts scripts/chat-helpers.test.ts scripts/visits-helpers.test.ts
       - run: GALLERY_TEST=1 NEXT_PUBLIC_GOOGLE_MAPS_WEB_KEY=fixture pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       # New main menu (#859): 206 baselines updated.

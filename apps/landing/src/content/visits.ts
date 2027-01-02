@@ -107,8 +107,15 @@ export const visitsCopy = {
         "إلغاء مجاني مع استرداد كامل الرسوم حتى قبل موعد الزيارة بـ 24 ساعة.",
       policyNoRefund:
         "لا يُسترد المبلغ عند الإلغاء قبل الموعد بأقل من 24 ساعة أو في حال عدم الحضور.",
+      policyShortNoticeNoRefund:
+        "موعد هذه الزيارة يبدأ خلال أقل من 24 ساعة، لذلك لا يمكن استرداد رسوم الزيارة عند الإلغاء.",
       policyFreeVisit:
         "يمكنك إلغاء الحجز قبل موعد الزيارة من صفحة زياراتي.",
+      pendingBookingNotice:
+        "لديك حجز بانتظار الدفع لهذه المزرعة. يمكنك إكمال الدفع أو متابعته من صفحة الحجز.",
+      moreDays: "عرض أيام أكثر",
+      fewerDays: "عرض أيام أقل",
+      checkingAccount: "جاري التحقق من الحساب...",
       confirmFree: "تأكيد الحجز",
       confirmPaid: "المتابعة للدفع وتأكيد الحجز",
       confirmWallet: "الدفع من المحفظة وتأكيد الحجز",
@@ -186,6 +193,12 @@ export const visitsCopy = {
         `سيتم إلغاء الحجز واسترداد كامل الرسوم (${amount}) إلى وسيلة الدفع الأصلية.`,
       cancelNoRefundPaid:
         "تبقّى أقل من 24 ساعة على موعد الزيارة. عند الإلغاء لن يتم استرداد رسوم الزيارة.",
+      cancelWindowChanged:
+        "انتهت مهلة الإلغاء المجاني أثناء فتح هذه النافذة. لن يتم استرداد رسوم الزيارة إذا أكّدت الإلغاء الآن.",
+      cancelCheckFailed:
+        "تعذّر التحقق من سياسة الاسترداد الحالية. أعد المحاولة قبل تأكيد الإلغاء.",
+      cancelNoLongerAllowed:
+        "لم يعد بالإمكان إلغاء هذا الحجز في حالته الحالية.",
       cancelPendingPayment:
         "سيتم إلغاء الحجز وتحرير المقاعد، ولم يتم خصم أي مبلغ.",
       cancelFreeVisit: "سيتم إلغاء حجز الزيارة المجانية.",
@@ -339,7 +352,14 @@ export const visitsCopy = {
         "Free cancellation with a full refund up to 24 hours before the visit.",
       policyNoRefund:
         "No refund for cancelling less than 24 hours before the visit or for not showing up.",
+      policyShortNoticeNoRefund:
+        "This visit starts in less than 24 hours, so the visit fee cannot be refunded if you cancel.",
       policyFreeVisit: "You can cancel your free booking before the visit from My visits.",
+      pendingBookingNotice:
+        "You have a booking awaiting payment for this farm. Continue paying or manage it from your booking page.",
+      moreDays: "More days",
+      fewerDays: "Fewer days",
+      checkingAccount: "Checking account...",
       confirmFree: "Confirm booking",
       confirmPaid: "Continue to payment",
       confirmWallet: "Pay with wallet and confirm",
@@ -417,6 +437,12 @@ export const visitsCopy = {
         `Your booking will be cancelled and the full fee (${amount}) will be refunded to your original payment method.`,
       cancelNoRefundPaid:
         "Less than 24 hours remain before the visit. Cancelling now will not refund the visit fee.",
+      cancelWindowChanged:
+        "The free cancellation window ended while this dialog was open. Cancelling now will not refund the visit fee.",
+      cancelCheckFailed:
+        "Could not verify the current refund policy. Please try again before confirming cancellation.",
+      cancelNoLongerAllowed:
+        "This booking can no longer be cancelled in its current state.",
       cancelPendingPayment:
         "Your booking will be cancelled and the seats released. No payment was captured.",
       cancelFreeVisit: "Your free visit booking will be cancelled.",

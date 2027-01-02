@@ -9,17 +9,17 @@ import {
   ErrorState,
   Link,
   PriceTag,
+  RadioCard,
+  RadioGroup,
   Skeleton,
   TextField,
 } from "@jazlah/ui";
-import { formatNumber } from "@jazlah/ui/format";
+import { sar as formatMoney } from "@jazlah/ui/format";
 import {
   ClockIcon,
-  CreditCardIcon,
   MapPinIcon,
   PhoneIcon,
   UserIcon,
-  WalletIcon,
   WarningCircleIcon,
 } from "@jazlah/icons";
 import { text } from "@/catalog";
@@ -40,6 +40,7 @@ import { useFeature } from "@/features/settings/useFeatures";
 import { loadErrorText } from "@/features/shared/display";
 import { url, type Locale } from "@/site";
 import {
+  clearPendingVisitBooking,
   formatCountdown,
   isFreeCancelActive,
   statusBadgeTone,
@@ -47,6 +48,8 @@ import {
   type VisitBooking,
   type VisitPaymentChoice,
 } from "./helpers";
+
+const EXPIRY_BACKOFF_MS = [3000, 5000, 10000, 15000, 30000] as const;
 
 export function VisitDetail({ lang, id }: { lang: Locale; id: string }) {
   return (
@@ -96,23 +99,51 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
 
   const booking = query.data;
   const [now, setNow] = useState(() => Date.now());
+  const expiryRetriesRef = useRef(0);
 
-  // Tick every second while pending_payment to show remaining time and refetch on expiry.
+  // Clear pending booking pointer once the booking is no longer pending_payment.
   useEffect(() => {
-    if (!booking || booking.status !== "pending_payment" || !booking.paymentExpiresAt) {
+    if (booking && booking.status !== "pending_payment") {
+      clearPendingVisitBooking(booking.vendor.id);
+    }
+  }, [booking]);
+
+  // Tick every second while paymentExpiresAt is in the future.
+  // Once expired, stop ticking and poll with a growing delay (up to 5 times).
+  useEffect(() => {
+    if (
+      !booking ||
+      booking.status !== "pending_payment" ||
+      !booking.paymentExpiresAt
+    ) {
+      expiryRetriesRef.current = 0;
       return;
     }
     const expiresMs = Date.parse(booking.paymentExpiresAt);
-    const interval = setInterval(() => {
-      const current = Date.now();
-      setNow(current);
-      if (!Number.isNaN(expiresMs) && current >= expiresMs) {
-        clearInterval(interval);
-        void query.refetch();
-      }
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [booking, query]);
+    if (Number.isNaN(expiresMs)) return;
+
+    if (Date.now() < expiresMs) {
+      expiryRetriesRef.current = 0;
+      const interval = setInterval(() => {
+        const current = Date.now();
+        setNow(current);
+        if (current >= expiresMs) {
+          clearInterval(interval);
+        }
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+
+    if (expiryRetriesRef.current >= EXPIRY_BACKOFF_MS.length) {
+      return;
+    }
+    const delay = EXPIRY_BACKOFF_MS[expiryRetriesRef.current];
+    const timer = setTimeout(() => {
+      expiryRetriesRef.current += 1;
+      void query.refetch();
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [booking, now, query]);
 
   // Pay dialog state
   const [payOpen, setPayOpen] = useState(false);
@@ -122,12 +153,42 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
   const [payError, setPayError] = useState("");
   const payLockRef = useRef(false);
 
+  // Unlock pay dialog on browser Back (pageshow / bfcache) and refresh booking.
+  useEffect(() => {
+    if (!validId) return;
+    const onPageShow = () => {
+      payLockRef.current = false;
+      setPayPending(false);
+      setPayRedirecting(false);
+      void query.refetch();
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [validId, query]);
+
+  const walletBalance = walletQuery.data?.balanceHalalas ?? 0;
+  const walletCoversFee =
+    walletEnabled &&
+    !!booking &&
+    booking.feeHalalas > 0 &&
+    walletBalance >= booking.feeHalalas;
+
+  // If wallet stops covering the fee while wallet is selected, fall back to mada.
+  useEffect(() => {
+    if (payMethod === "wallet" && !walletCoversFee) {
+      setPayMethod("mada");
+    }
+  }, [payMethod, walletCoversFee]);
+
   // Cancel dialog state
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelChecking, setCancelChecking] = useState(false);
+  const [cancelCheckFailed, setCancelCheckFailed] = useState(false);
   const [cancelSnapshot, setCancelSnapshot] = useState<VisitBooking | null>(
     null,
   );
+  const [cancelFreeAtOpen, setCancelFreeAtOpen] = useState<boolean>(false);
+  const [cancelWindowChanged, setCancelWindowChanged] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelPending, setCancelPending] = useState(false);
   const [cancelError, setCancelError] = useState("");
@@ -193,29 +254,56 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
     booking.status === "pending_payment"
       ? formatCountdown(booking.paymentExpiresAt, now)
       : null;
-  const walletBalance = walletQuery.data?.balanceHalalas ?? 0;
-  const walletCoversFee =
-    walletEnabled && booking.feeHalalas > 0 && walletBalance >= booking.feeHalalas;
   const vendorName = text(booking.vendor.name, lang);
   const instructions = booking.farm?.instructions
     ? text(booking.farm.instructions, lang)
     : "";
 
-  async function openCancelDialog() {
+  async function refreshBeforeCancel() {
     setCancelError("");
-    setCancelReason("");
-    setCancelOpen(true);
+    setCancelCheckFailed(false);
+    setCancelWindowChanged(false);
     setCancelChecking(true);
     try {
       const fresh = await query.refetch();
-      setCancelSnapshot(fresh.data ?? booking ?? null);
+      if (fresh.isError || !fresh.data) {
+        setCancelCheckFailed(true);
+        setCancelSnapshot(null);
+        return;
+      }
+      setCancelSnapshot(fresh.data);
+      setCancelFreeAtOpen(isFreeCancelActive(fresh.data.freeCancelUntil));
     } finally {
       setCancelChecking(false);
     }
   }
 
+  function openCancelDialog() {
+    setCancelReason("");
+    setCancelOpen(true);
+    void refreshBeforeCancel();
+  }
+
   async function handleConfirmCancel() {
-    if (cancelPending) return;
+    if (cancelPending || cancelChecking || cancelCheckFailed || !cancelSnapshot) {
+      return;
+    }
+    if (!cancelSnapshot.allowedActions.includes("cancel")) {
+      return;
+    }
+    // If the 24-hour line passed while the dialog was open, do not send the cancel yet:
+    // update the text and ask the customer to confirm again.
+    if (
+      cancelSnapshot.feeHalalas > 0 &&
+      cancelSnapshot.status === "booked" &&
+      cancelFreeAtOpen &&
+      !isFreeCancelActive(cancelSnapshot.freeCancelUntil)
+    ) {
+      setCancelFreeAtOpen(false);
+      setCancelWindowChanged(true);
+      return;
+    }
+
     setCancelPending(true);
     setCancelError("");
     try {
@@ -284,18 +372,21 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
     }
   }
 
-  const targetForCancel = cancelSnapshot ?? booking;
-  const cancelFreeNow = isFreeCancelActive(targetForCancel.freeCancelUntil);
-  const cancelMoneyText =
-    targetForCancel.feeHalalas === 0
-      ? t.detail.cancelFreeVisit
-      : targetForCancel.status === "pending_payment"
-        ? t.detail.cancelPendingPayment
-        : cancelFreeNow
-          ? t.detail.cancelFreePaid(
-              `${formatNumber(targetForCancel.feeHalalas / 100)} ${lang === "ar" ? "ر.س" : "SAR"}`,
-            )
-          : t.detail.cancelNoRefundPaid;
+  const freshAllowsCancel =
+    !!cancelSnapshot && cancelSnapshot.allowedActions.includes("cancel");
+  const cancelMoneyText = !cancelSnapshot
+    ? ""
+    : cancelWindowChanged
+      ? t.detail.cancelWindowChanged
+      : cancelSnapshot.feeHalalas === 0
+        ? t.detail.cancelFreeVisit
+        : cancelSnapshot.status === "pending_payment"
+          ? t.detail.cancelPendingPayment
+          : cancelFreeAtOpen
+            ? t.detail.cancelFreePaid(
+                formatMoney(cancelSnapshot.feeHalalas, lang),
+              )
+            : t.detail.cancelNoRefundPaid;
 
   const showCancellationCard =
     booking.status === "cancelled" ||
@@ -405,7 +496,7 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
                 <Button
                   type="button"
                   className={BUTTON_QUIET}
-                  onClick={() => void openCancelDialog()}
+                  onClick={() => openCancelDialog()}
                 >
                   {t.detail.cancelAction}
                 </Button>
@@ -524,166 +615,168 @@ function VisitDetailContent({ lang, id }: { lang: Locale; id: string }) {
 
       {/* Pay dialog */}
       {payOpen && (
-      <Dialog
-        label={t.detail.payDialogTitle}
-        close={t.detail.cancelKeep}
-        onDismiss={() => {
-          if (!payPending && !payRedirecting) setPayOpen(false);
-        }}
-      >
-        <div className="space-y-s16">
-          <div
-            role="radiogroup"
-            aria-label={t.booking.paymentHeading}
-            className="grid grid-cols-1 gap-s10"
-          >
-            <Button
-              type="button"
-              role="radio"
-              aria-checked={payMethod === "mada"}
+        <Dialog
+          label={t.detail.payDialogTitle}
+          close={t.detail.cancelKeep}
+          onDismiss={() => {
+            if (!payPending && !payRedirecting) setPayOpen(false);
+          }}
+        >
+          <div className="space-y-s16">
+            <RadioGroup
+              label={t.booking.paymentHeading}
+              labelHidden
+              hiddenReason="The dialog title names the payment methods"
               disabled={payPending || payRedirecting}
-              onClick={() => setPayMethod("mada")}
-              className={
-                "flex min-h-touch items-center gap-s10 rounded-card border p-s12 font-semibold " +
-                (payMethod === "mada"
-                  ? "border-primary bg-primary/5 text-ink"
-                  : "border-border bg-white text-ink")
-              }
             >
-              <CreditCardIcon aria-hidden size={20} className="text-primary" />
-              {t.booking.paymentMada}
-            </Button>
-            <Button
-              type="button"
-              role="radio"
-              aria-checked={payMethod === "card"}
-              disabled={payPending || payRedirecting}
-              onClick={() => setPayMethod("card")}
-              className={
-                "flex min-h-touch items-center gap-s10 rounded-card border p-s12 font-semibold " +
-                (payMethod === "card"
-                  ? "border-primary bg-primary/5 text-ink"
-                  : "border-border bg-white text-ink")
-              }
-            >
-              <CreditCardIcon aria-hidden size={20} className="text-primary" />
-              {t.booking.paymentCard}
-            </Button>
-            {walletEnabled && (
+              <div className="grid grid-cols-1 gap-s10">
+                <RadioCard
+                  name="visit-detail-payment"
+                  value="mada"
+                  label={t.booking.paymentMada}
+                  checked={payMethod === "mada"}
+                  disabled={payPending || payRedirecting}
+                  onChange={() => setPayMethod("mada")}
+                />
+                <RadioCard
+                  name="visit-detail-payment"
+                  value="card"
+                  label={t.booking.paymentCard}
+                  checked={payMethod === "card"}
+                  disabled={payPending || payRedirecting}
+                  onChange={() => setPayMethod("card")}
+                />
+                {walletEnabled && (
+                  <RadioCard
+                    name="visit-detail-payment"
+                    value="wallet"
+                    label={t.booking.paymentWallet}
+                    detail={
+                      walletQuery.data
+                        ? `${t.booking.walletBalance}: ${formatMoney(walletQuery.data.balanceHalalas, lang)}`
+                        : undefined
+                    }
+                    checked={payMethod === "wallet"}
+                    disabled={!walletCoversFee || payPending || payRedirecting}
+                    onChange={() => setPayMethod("wallet")}
+                  />
+                )}
+              </div>
+            </RadioGroup>
+
+            {payError && (
+              <p role="alert" className="text-web-sm text-danger">
+                {payError}
+              </p>
+            )}
+
+            <div className="flex flex-wrap justify-end gap-s10">
               <Button
                 type="button"
-                role="radio"
-                aria-checked={payMethod === "wallet"}
-                disabled={!walletCoversFee || payPending || payRedirecting}
-                onClick={() => setPayMethod("wallet")}
-                className={
-                  "flex min-h-touch items-center justify-between gap-s10 rounded-card border p-s12 font-semibold " +
-                  (payMethod === "wallet"
-                    ? "border-primary bg-primary/5 text-ink"
-                    : !walletCoversFee
-                      ? "border-border bg-surface text-ink-2 opacity-70"
-                      : "border-border bg-white text-ink")
-                }
+                className={BUTTON_QUIET}
+                disabled={payPending || payRedirecting}
+                onClick={() => setPayOpen(false)}
               >
-                <span className="inline-flex items-center gap-s8">
-                  <WalletIcon aria-hidden size={20} className="text-primary" />
-                  {t.booking.paymentWallet}
-                </span>
-                {walletQuery.data && (
-                  <span className="text-web-xs text-ink-2">
-                    <PriceTag
-                      lang={lang}
-                      halalas={walletQuery.data.balanceHalalas}
-                    />
-                  </span>
-                )}
+                {t.detail.cancelKeep}
               </Button>
-            )}
+              <Button
+                type="button"
+                className={BUTTON}
+                disabled={payPending || payRedirecting}
+                onClick={() => void handleConfirmPay()}
+              >
+                {payRedirecting
+                  ? t.booking.redirecting
+                  : payPending
+                    ? t.booking.submitting
+                    : t.detail.payDialogConfirm}
+              </Button>
+            </div>
           </div>
-
-          {payError && (
-            <p role="alert" className="text-web-sm text-danger">
-              {payError}
-            </p>
-          )}
-
-          <div className="flex flex-wrap justify-end gap-s10">
-            <Button
-              type="button"
-              className={BUTTON_QUIET}
-              disabled={payPending || payRedirecting}
-              onClick={() => setPayOpen(false)}
-            >
-              {t.detail.cancelKeep}
-            </Button>
-            <Button
-              type="button"
-              className={BUTTON}
-              disabled={payPending || payRedirecting}
-              onClick={() => void handleConfirmPay()}
-            >
-              {payRedirecting
-                ? t.booking.redirecting
-                : payPending
-                  ? t.booking.submitting
-                  : t.detail.payDialogConfirm}
-            </Button>
-          </div>
-        </div>
-      </Dialog>
+        </Dialog>
       )}
 
       {/* Cancel dialog */}
       {cancelOpen && (
-      <Dialog
-        label={t.detail.cancelDialogTitle}
-        close={t.detail.cancelKeep}
-        onDismiss={() => {
-          if (!cancelPending) setCancelOpen(false);
-        }}
-      >
-        <div className="space-y-s16">
-          {cancelChecking ? (
-            <p className="text-web-sm text-ink-2">{t.detail.cancelChecking}</p>
-          ) : (
-            <p className="text-web-sm text-ink">{cancelMoneyText}</p>
-          )}
+        <Dialog
+          label={t.detail.cancelDialogTitle}
+          close={t.detail.cancelKeep}
+          onDismiss={() => {
+            if (!cancelPending) setCancelOpen(false);
+          }}
+        >
+          <div className="space-y-s16">
+            {cancelChecking ? (
+              <p className="text-web-sm text-ink-2">
+                {t.detail.cancelChecking}
+              </p>
+            ) : cancelCheckFailed ? (
+              <div role="alert" className="space-y-s12">
+                <p className="text-web-sm text-danger">
+                  {t.detail.cancelCheckFailed}
+                </p>
+                <Button
+                  type="button"
+                  className={BUTTON_QUIET}
+                  onClick={() => void refreshBeforeCancel()}
+                >
+                  {t.hub.retry}
+                </Button>
+              </div>
+            ) : !freshAllowsCancel ? (
+              <p role="alert" className="text-web-sm text-danger">
+                {t.detail.cancelNoLongerAllowed}
+              </p>
+            ) : (
+              <>
+                <p
+                  className={
+                    cancelWindowChanged
+                      ? "text-web-sm font-medium text-danger"
+                      : "text-web-sm text-ink"
+                  }
+                >
+                  {cancelMoneyText}
+                </p>
+                <TextField
+                  label={t.detail.cancelReasonLabel}
+                  placeholder={t.detail.cancelReasonPlaceholder}
+                  maxLength={300}
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  disabled={cancelPending}
+                />
+              </>
+            )}
 
-          <TextField
-            label={t.detail.cancelReasonLabel}
-            placeholder={t.detail.cancelReasonPlaceholder}
-            maxLength={300}
-            value={cancelReason}
-            onChange={(e) => setCancelReason(e.target.value)}
-            disabled={cancelPending || cancelChecking}
-          />
+            {cancelError && (
+              <p role="alert" className="text-web-sm text-danger">
+                {cancelError}
+              </p>
+            )}
 
-          {cancelError && (
-            <p role="alert" className="text-web-sm text-danger">
-              {cancelError}
-            </p>
-          )}
-
-          <div className="flex flex-wrap justify-end gap-s10">
-            <Button
-              type="button"
-              className={BUTTON_QUIET}
-              disabled={cancelPending}
-              onClick={() => setCancelOpen(false)}
-            >
-              {t.detail.cancelKeep}
-            </Button>
-            <Button
-              type="button"
-              className={BUTTON}
-              disabled={cancelPending || cancelChecking}
-              onClick={() => void handleConfirmCancel()}
-            >
-              {t.detail.cancelConfirm}
-            </Button>
+            <div className="flex flex-wrap justify-end gap-s10">
+              <Button
+                type="button"
+                className={BUTTON_QUIET}
+                disabled={cancelPending}
+                onClick={() => setCancelOpen(false)}
+              >
+                {t.detail.cancelKeep}
+              </Button>
+              {!cancelChecking && !cancelCheckFailed && freshAllowsCancel && (
+                <Button
+                  type="button"
+                  className={BUTTON}
+                  disabled={cancelPending}
+                  onClick={() => void handleConfirmCancel()}
+                >
+                  {t.detail.cancelConfirm}
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      </Dialog>
+        </Dialog>
       )}
     </div>
   );

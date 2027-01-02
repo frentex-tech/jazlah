@@ -55,6 +55,39 @@ export function isFreeCancelActive(
   return now <= deadline;
 }
 
+/** True when a Riyadh date + HH:mm slot starts in less than 24 hours from now. */
+export function isSlotLessThan24hAway(
+  date: string,
+  start: string,
+  now = Date.now(),
+): boolean {
+  const startsAt = Date.parse(`${date}T${start}:00+03:00`);
+  if (Number.isNaN(startsAt)) return false;
+  return startsAt - now < 24 * 60 * 60 * 1000;
+}
+
+/** Returns YYYY-MM-DD in Asia/Riyadh (UTC+3 year-round) for `now + offsetDays`. */
+export function riyadhIsoDate(offsetDays = 0, now = Date.now()): string {
+  const riyadhMs = now + 3 * 3600 * 1000 + offsetDays * 86400 * 1000;
+  const d = new Date(riyadhMs);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+/** Returns `{ from, to }` in Riyadh dates covering up to 31 days (inclusive). */
+export function riyadhSlotRange(days = 31, now = Date.now()): {
+  from: string;
+  to: string;
+} {
+  const clamped = Math.max(1, Math.min(31, days));
+  return {
+    from: riyadhIsoDate(0, now),
+    to: riyadhIsoDate(clamped - 1, now),
+  };
+}
+
 /** Formats remaining payment window as `mm:ss`, or null when expired. */
 export function formatCountdown(
   expiresAt: string | null | undefined,
@@ -93,7 +126,7 @@ export function visitErrorMessage(lang: Locale, error: unknown): string {
     if (error.status === 429 || error.code === "RATE_LIMITED") {
       return e.rateLimited(error.retryAfter || "60");
     }
-    const details: Record<string, unknown> | undefined = error.details;
+    const details = error.details;
     switch (error.code) {
       case "SLOT_FULL":
         return e.slotFull(
@@ -129,11 +162,12 @@ export function visitErrorMessage(lang: Locale, error: unknown): string {
 }
 
 export function existingBookingIdFromError(error: unknown): string | null {
-  if (error instanceof BffError && error.code === "VISIT_ALREADY_BOOKED") {
-    const details: Record<string, unknown> | undefined = error.details;
-    if (typeof details?.bookingId === "string") {
-      return details.bookingId;
-    }
+  if (
+    error instanceof BffError &&
+    error.code === "VISIT_ALREADY_BOOKED" &&
+    typeof error.details?.bookingId === "string"
+  ) {
+    return error.details.bookingId;
   }
   return null;
 }
@@ -213,6 +247,35 @@ export function readVisitDraft(vendorId: string): VisitDraft | null {
 export function clearVisitDraft(vendorId: string): void {
   try {
     sessionStorage.removeItem(`${DRAFT_KEY_PREFIX}${vendorId}`);
+  } catch {
+    // Ignore storage unavailability.
+  }
+}
+
+const PENDING_KEY_PREFIX = "jazla:web:visit-pending:";
+
+export function savePendingVisitBooking(
+  vendorId: string,
+  bookingId: string,
+): void {
+  try {
+    sessionStorage.setItem(`${PENDING_KEY_PREFIX}${vendorId}`, bookingId);
+  } catch {
+    // Ignore storage unavailability.
+  }
+}
+
+export function readPendingVisitBooking(vendorId: string): string | null {
+  try {
+    return sessionStorage.getItem(`${PENDING_KEY_PREFIX}${vendorId}`);
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingVisitBooking(vendorId: string): void {
+  try {
+    sessionStorage.removeItem(`${PENDING_KEY_PREFIX}${vendorId}`);
   } catch {
     // Ignore storage unavailability.
   }
