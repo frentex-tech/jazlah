@@ -12468,6 +12468,11 @@ export interface components {
              */
             pointsToEarn?: number | null;
             /**
+             * @description The approximate weight in grams of the size `minPriceHalalas` belongs to (the cheapest one), to show beside the price; null while the product has no size (a draft). Always sent by the API; optional in the schema only so clients built before it still compile.
+             * @example 12000
+             */
+            minPriceWeightGrams?: number | null;
+            /**
              * @description The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
              * @example ready_meat
              * @enum {string}

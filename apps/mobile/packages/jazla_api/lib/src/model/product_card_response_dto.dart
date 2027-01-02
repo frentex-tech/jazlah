@@ -47,6 +47,8 @@ class ProductCardResponseDto {
 
      this.pointsToEarn,
 
+     this.minPriceWeightGrams,
+
      this.orderType,
 
      this.dishId,
@@ -230,6 +232,19 @@ class ProductCardResponseDto {
 
 
 
+      /// The approximate weight in grams of the size `minPriceHalalas` belongs to (the cheapest one), to show beside the price; null while the product has no size (a draft). Always sent by the API; optional in the schema only so clients built before it still compile.
+  @JsonKey(
+    
+    name: r'minPriceWeightGrams',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? minPriceWeightGrams;
+
+
+
       /// The kind of order it makes (KIT-API-1): `ready_meat`, `cooked` (a cooked dish of JAZLA, delivered only) or `adha`. Always sent by the API; optional in the schema only so clients built before it still compile.
   @JsonKey(
     
@@ -326,6 +341,7 @@ class ProductCardResponseDto {
       other.ratingAvg == ratingAvg &&
       other.ratingCount == ratingCount &&
       other.pointsToEarn == pointsToEarn &&
+      other.minPriceWeightGrams == minPriceWeightGrams &&
       other.orderType == orderType &&
       other.dishId == dishId &&
       other.dish == dish &&
@@ -348,6 +364,7 @@ class ProductCardResponseDto {
         (ratingAvg == null ? 0 : ratingAvg.hashCode) +
         (ratingCount == null ? 0 : ratingCount.hashCode) +
         (pointsToEarn == null ? 0 : pointsToEarn.hashCode) +
+        (minPriceWeightGrams == null ? 0 : minPriceWeightGrams.hashCode) +
         orderType.hashCode +
         (dishId == null ? 0 : dishId.hashCode) +
         (dish == null ? 0 : dish.hashCode) +

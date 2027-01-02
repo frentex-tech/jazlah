@@ -15,6 +15,8 @@ export type ProductSummary = Readonly<{
   name: LocalizedText;
   /** The lowest size price; null while there is no size. */
   minPrice: Money | null;
+  /** The approximate weight of the cheapest size; null while there is no size. */
+  minPriceWeightGrams: number | null;
   /** The cheapest cutting style's extra; null when the product offers none. */
   cheapestCuttingExtra: Money | null;
   /** The first image; null while there is none. */

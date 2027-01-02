@@ -1,6 +1,6 @@
 "use client";
 import { StarIcon } from "@jazlah/icons";
-import { formatNumber } from "@jazlah/ui/format";
+import { formatNumber, weight } from "@jazlah/ui/format";
 import { landing } from "@/content/landing";
 import { Badge, Link, PriceTag } from "@jazlah/ui";
 import { url, type Locale } from "@/site";
@@ -87,6 +87,10 @@ export function ProductCard({
               <span className="text-web-lg font-bold text-primary md:text-web-xl">
                 <PriceTag halalas={price} lang={lang} />
               </span>
+              {/* What the price buys. A dish says how many it serves instead. */}
+              {!!product.minPriceWeightGrams && product.orderType !== "cooked" && (
+                <span className="w-full" data-testid="card-weight">{weight(product.minPriceWeightGrams, t)} {t.approx}</span>
+              )}
             </p>
           )}
           <span

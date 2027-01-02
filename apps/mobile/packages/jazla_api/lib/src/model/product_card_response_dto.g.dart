@@ -51,6 +51,10 @@ ProductCardResponseDto _$ProductCardResponseDtoFromJson(
     ratingAvg: $checkedConvert('ratingAvg', (v) => v as num?),
     ratingCount: $checkedConvert('ratingCount', (v) => (v as num?)?.toInt()),
     pointsToEarn: $checkedConvert('pointsToEarn', (v) => (v as num?)?.toInt()),
+    minPriceWeightGrams: $checkedConvert(
+      'minPriceWeightGrams',
+      (v) => (v as num?)?.toInt(),
+    ),
     orderType: $checkedConvert(
       'orderType',
       (v) => $enumDecodeNullable(
@@ -95,6 +99,7 @@ Map<String, dynamic> _$ProductCardResponseDtoToJson(
   'ratingAvg': ?instance.ratingAvg,
   'ratingCount': ?instance.ratingCount,
   'pointsToEarn': ?instance.pointsToEarn,
+  'minPriceWeightGrams': ?instance.minPriceWeightGrams,
   'orderType':
       ?_$ProductCardResponseDtoOrderTypeEnumEnumMap[instance.orderType],
   'dishId': ?instance.dishId,

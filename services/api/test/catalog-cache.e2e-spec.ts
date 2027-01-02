@@ -16,7 +16,7 @@ type Product = {
   name: { en: string };
   isAvailable: boolean;
   minPriceHalalas: number;
-  sizes: { id: string; priceHalalas: number }[];
+  sizes: { id: string; priceHalalas: number; approxWeightGrams: number }[];
   incompatiblePairs: { packaging: string }[];
 };
 type Cards = { items: { id: string; name: { en: string } }[] };
@@ -165,7 +165,11 @@ describe('Public catalog cache (e2e)', () => {
     );
     expect(after.minPriceHalalas).toBe(price);
     expect((await list(`vendorId=${vendorId}`)).items).toMatchObject([
-      { id, minPriceHalalas: price },
+      {
+        id,
+        minPriceHalalas: price,
+        minPriceWeightGrams: page.sizes[0].approxWeightGrams,
+      },
     ]);
   });
 
