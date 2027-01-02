@@ -14,6 +14,9 @@ assert.deepEqual(animalBody({ ...form, weight: '', age: ' ', deposit: '', price:
 assert.ok('body' in animalBody({ ...form, deposit: '2100' }));
 assert.deepEqual(animalBody({ ...form, deposit: '2100.01' }), { errors: ['deposit'] });
 assert.equal(RegisterAnimalSchema.safeParse({ productId: P, sizeId: S, tagNumber: 'x', agreedPriceHalalas: 100, depositHalalas: 101 }).success, false);
+// Up to 1,000,000 SAR, as the API.
+assert.ok('body' in animalBody({ ...form, price: '1000000' }));
+assert.deepEqual(animalBody({ ...form, price: '1000000.01' }), { errors: ['price'] });
 // Every wrong field at once.
 assert.deepEqual(animalBody({ productId: P, sizeId: '', tag: ' ', weight: '0', age: '241', price: '0', deposit: 'x' }), { errors: ['product', 'tag', 'weight', 'age', 'price', 'deposit'] });
 assert.deepEqual(animalBody({ ...form, weight: '38.55', age: '1.5', tag: 'x'.repeat(33) }), { errors: ['tag', 'weight', 'age'] });

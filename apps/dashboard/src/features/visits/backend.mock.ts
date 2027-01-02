@@ -198,7 +198,9 @@ const copyRule = (rule: DayRule): DayRule => ({ closed: rule.closed, slots: rule
 // ——— Bookings (§2, §3.4) ———
 
 const animalsOf = (bookingId: string) => state().animals.filter((a) => a.bookingId === bookingId).sort((a, b) => a.registeredAt.localeCompare(b.registeredAt));
-const feeCredit = (b: Stored) => (b.feeCreditAvailable && b.feePaid && (b.status === 'checked_in' || b.status === 'completed') ? b.feeHalalas : 0);
+/** Once per booking, and lapsed for good when the animal that took it is cancelled (animals.md §3.1). */
+const creditTaken = (bookingId: string) => animalsOf(bookingId).some((a) => a.visitFeeCreditHalalas > 0);
+const feeCredit = (b: Stored) => (!creditTaken(b.id) && b.feeCreditAvailable && b.feePaid && (b.status === 'checked_in' || b.status === 'completed') ? b.feeHalalas : 0);
 function allowedActions(b: Stored): VendorVisitAction[] {
   if (b.status !== 'booked') return [];
   const today = riyadhToday();
@@ -327,10 +329,8 @@ export const mockVisits: VisitsBackend = {
     const tag = body.tagNumber.trim();
     if (s.animals.some((a) => a.status !== 'cancelled' && a.tagNumber.toLowerCase() === tag.toLowerCase())) return fail(lang, 'ANIMAL_TAG_TAKEN', 409);
     if (body.depositHalalas > body.agreedPriceHalalas) return fail(lang, 'ANIMAL_DEPOSIT_TOO_HIGH', 422);
-    // Once per booking (§3.1): only while no live animal of this booking holds the credit.
-    const credited = s.animals.some((a) => a.bookingId === b.id && a.status !== 'cancelled' && a.visitFeeCreditHalalas > 0);
     // Capped (A1): deposit + credit never exceeds the agreed price.
-    const credit = credited ? 0 : Math.min(feeCredit(b), body.agreedPriceHalalas - body.depositHalalas);
+    const credit = Math.min(feeCredit(b), body.agreedPriceHalalas - body.depositHalalas);
     const now = new Date().toISOString();
     const noDeposit = body.depositHalalas === 0;
     s.animalSeq += 1;

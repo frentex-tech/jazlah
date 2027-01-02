@@ -34,7 +34,7 @@ export function animalBody(f: AnimalForm): { body: RegisterAnimal } | { errors: 
   if (!f.tag.trim() || f.tag.trim().length > 32) errors.push('tag');
   if (weightKg !== undefined && !(/^\d{1,4}(\.\d)?$/.test(digits(f.weight)) && weightKg >= 0.1 && weightKg <= 2000)) errors.push('weight');
   if (ageMonths !== undefined && !(/^\d{1,3}$/.test(digits(f.age)) && ageMonths <= 240)) errors.push('age');
-  if (price === null || price < 1) errors.push('price');
+  if (price === null || price < 1 || price > 100_000_000) errors.push('price');
   if (deposit === null || (price !== null && deposit > price)) errors.push('deposit');
   if (errors.length) return { errors };
   return {
