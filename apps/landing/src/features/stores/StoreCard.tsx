@@ -32,7 +32,6 @@ export function StoreCard({ vendor, lang }: { vendor: Vendor; lang: Locale }) {
             </span>
           )}
           <Rating lang={lang} avg={vendor.ratingAvg} count={vendor.ratingCount} />
-          {vendor.ratingCount === 0 && <span className="text-web-sm text-ink-2">{landing[lang].noRating}</span>}
         </span>
       </span>
       <span className="mx-s16 flex items-center justify-between border-t border-border py-s12 font-semibold text-primary">

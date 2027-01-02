@@ -25,7 +25,7 @@ export function PageBanner({
   const t = common[lang];
   return (
     <div className="relative isolate meets-page overflow-hidden bg-dune text-ink">
-      <div className={"wrap " + (short ? "pb-s64 pt-s16 md:pb-s112 md:pt-s28" : "pb-shore pt-s24 md:pt-s48")}>
+      <div className={"wrap " + (short ? "pb-s48 pt-s12 md:pb-s88 md:pt-s16" : "pb-shore pt-s24 md:pt-s48")}>
         <Image src={image} alt="" fill priority sizes="100vw" className="-z-10 object-cover rtl:-scale-x-100" />
         <span aria-hidden className="photo-fade absolute inset-0 -z-10" />
         <nav aria-label={t.home} className="flex items-center gap-s8 text-web-sm">
@@ -38,7 +38,7 @@ export function PageBanner({
           </span>
         </nav>
         <h1 className="display text-section">{title}</h1>
-        {lead && <p className="mt-s12 max-w-lg md:text-web-lg">{lead}</p>}
+        {lead && <p className={"mt-s12 md:text-web-lg " + (short ? "max-w-lg xl:max-w-xl" : "max-w-lg")}>{lead}</p>}
         {children}
       </div>
       <Dunes ridge="light" />
