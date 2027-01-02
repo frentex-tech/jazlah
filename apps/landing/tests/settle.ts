@@ -16,6 +16,10 @@ export async function settle(page: Page) {
         await img.decode().catch(() => {});
       }),
     );
+    // The footer shows the current year; the baselines were taken in 2026.
+    for (const line of document.querySelectorAll(".footer-ground p"))
+      for (const node of line.childNodes)
+        if (/^20\d\d$/.test(node.nodeValue ?? "")) node.nodeValue = "2026";
     // Two frames: one to lay the photos out, one to paint them.
     await new Promise((done) =>
       requestAnimationFrame(() => requestAnimationFrame(done)),
