@@ -209,6 +209,45 @@ async function mockCommon(
         }),
   );
 
+  // The header reads these for a member on every page: one refusal (401) would end the signed-in state.
+  await page.route("**/bff/notifications/unread-count/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ count: 0 }),
+    }),
+  );
+
+  await page.route("**/bff/addresses/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ items: [] }),
+    }),
+  );
+
+  await page.route("**/bff/cart/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        vendor: null,
+        lines: [],
+        coupon: null,
+        fulfilment: null,
+        subtotalHalalas: 0,
+        discountHalalas: 0,
+        deliveryFeeHalalas: 0,
+        totalHalalas: 0,
+        vatHalalas: 0,
+        minOrderHalalas: 0,
+        minOrderRemainingHalalas: 0,
+        issues: [],
+        canCheckout: false,
+      }),
+    }),
+  );
+
   await page.route("**/bff/wallet**", (route) =>
     route.fulfill({
       status: 200,
