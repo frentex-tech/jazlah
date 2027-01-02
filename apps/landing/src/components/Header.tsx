@@ -257,6 +257,7 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
   const kitchensOn = useFeature("kitchens") === true;
   const adhaOpen = useAdhaSeason().isOpen;
   const occasionsOn = useFeature("occasions") === true;
+  const visitsOn = useFeature("visits") === true;
   return (
     <MenuDrawer label={t.menu} close={close}>
       <div className="site-bar inverse sticky top-0 z-10 flex h-s64 items-center gap-s8 px-s16">
@@ -300,6 +301,12 @@ function Menu({ lang, close }: { lang: Locale; close: () => void }) {
               {t.nav.occasions}
             </Link>
           )}
+          {visitsOn && (
+            <Link className="nav-item px-s12" href={url(lang, "visits/")} onClick={close}>
+              <StorefrontIcon aria-hidden size={22} className="shrink-0 text-primary" />
+              {t.nav.visits}
+            </Link>
+          )}
         </nav>
         <CategoriesNav lang={lang} mode="drawer" />
         <nav aria-label={t.footer.company} className="grid grid-cols-2 gap-x-s16 px-s8 text-web-sm">
@@ -331,6 +338,7 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
   const kitchensOn = useFeature("kitchens") === true;
   const adhaOpen = useAdhaSeason().isOpen;
   const occasionsOn = useFeature("occasions") === true;
+  const visitsOn = useFeature("visits") === true;
   const feedOn = useFeature("feed");
   const [drawer, setDrawer] = useState(false);
   const bar: NavItem[] = [
@@ -342,6 +350,7 @@ export function Header({ lang, path }: { lang: Locale; path?: PagePath }) {
   if (feedOn) shops.push({ href: url(lang, "feed/"), label: feed[lang].title, on: !!path?.startsWith("feed/") });
   const services: NavItem[] = [];
   if (occasionsOn) services.push({ href: url(lang, "occasions/"), label: t.nav.occasions, on: !!path?.startsWith("occasions/") });
+  if (visitsOn) services.push({ href: url(lang, "visits/"), label: t.nav.visits, on: !!path?.startsWith("visits/") });
   if (adhaOpen) services.push({ href: url(lang, "adha/"), label: t.nav.adha, on: path === "adha/" });
   if (charityOn) services.push({ href: url(lang, "charity/"), label: t.nav.charity, on: !!path?.startsWith("charity/") });
   return (

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Dialog, Link, Skeleton } from "@jazlah/ui";
 import {
   BellIcon,
+  CalendarBlankIcon,
   ChatCircleTextIcon,
   CoinsIcon,
   HandHeartIcon,
@@ -20,6 +21,7 @@ import { chat } from "@/content/chat";
 import { accountCopy } from "@/content/account";
 import { customer } from "@/content/customer";
 import { occasionsCopy } from "@/content/occasions";
+import { visitsCopy } from "@/content/visits";
 import { message, useMe } from "@/features/customer/session";
 import { useFeature, type Feature } from "@/features/settings/useFeatures";
 import { url, type Locale, type PagePath } from "@/site";
@@ -55,6 +57,7 @@ export function AccountShell({
   const complaintsOn = useFeature("complaints") === true;
   const charityOn = useFeature("charity") === true;
   const occasionsOn = useFeature("occasions") === true;
+  const visitsOn = useFeature("visits") === true;
 
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -71,6 +74,7 @@ export function AccountShell({
     complaints: complaintsOn,
     charity: charityOn,
     occasions: occasionsOn,
+    visits: visitsOn,
   };
 
   const allEntries: NavEntry[] = [
@@ -116,6 +120,13 @@ export function AccountShell({
       icon: <ReceiptIcon size={20} />,
       flag: "occasions",
       matchPrefix: "occasions/",
+    },
+    {
+      path: "visits/my/",
+      label: visitsCopy[lang].nav.myVisits,
+      icon: <CalendarBlankIcon size={20} />,
+      flag: "visits",
+      matchPrefix: "visits/",
     },
     {
       path: "account/addresses/",
