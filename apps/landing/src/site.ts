@@ -52,7 +52,12 @@ export type PagePath =
   | 'occasions/'
   | 'occasions/new/'
   | 'occasions/requests/'
-  | `occasions/${string}/`;
+  | `occasions/${string}/`
+  | 'visits/'
+  | `visits/${string}/`
+  | 'visits/result/'
+  | 'visits/my/'
+  | `visits/my/${string}/`;
 
 export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[]).includes(v);
 export const url = (lang: Locale, path: PagePath = '') => `/${lang}/${path}`;

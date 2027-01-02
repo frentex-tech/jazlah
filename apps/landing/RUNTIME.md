@@ -3,7 +3,7 @@
 ```
 Browser → Caddy (TLS, replace X-Jazla-IP) → Next standalone
   /ar/ and /en/ → prerendered server pages and local assets
-  /bff/catalog/.../ → 30-second Next data cache → public catalog
+  /bff/catalog/.../ → 30-second Next data cache → public catalog (except `/bff/catalog/vendors/{id}/visit-slots/` and `/bff/catalog/feed/.../`, which use `no-store`)
   /bff/session/ → encrypted anonymous session and synchronizer token
   /bff/.../ → method and path allowlist → Redis → Nest /v1
                                           ↳ one trusted X-Forwarded-For hop

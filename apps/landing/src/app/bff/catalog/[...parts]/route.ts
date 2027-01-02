@@ -7,6 +7,7 @@ import { findId } from '@/catalog-server';
 
 const noStore = { 'Cache-Control': 'no-store' };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CURSOR = /^[A-Za-z0-9+/=_-]{1,512}$/;
 const CHARITY_STATUSES = ['open', 'full', 'executed'] as const;
 type CharityStatus = (typeof CHARITY_STATUSES)[number];
@@ -44,6 +45,12 @@ function parseUuidParam(params: URLSearchParams, key: string): string | undefine
   if (!params.has(key)) return undefined;
   const raw = params.get(key) ?? '';
   return UUID.test(raw) ? raw : INVALID;
+}
+
+function parseIsoDateParam(params: URLSearchParams, key: string): string | undefined | typeof INVALID {
+  if (!params.has(key)) return undefined;
+  const raw = params.get(key) ?? '';
+  return ISO_DATE.test(raw) ? raw : INVALID;
 }
 
 function failure(status: number, code: string, retry?: string | null) {
@@ -113,6 +120,25 @@ export async function GET(request: NextRequest, context: { params: Promise<{ par
       if (!UUID.test(id) || cursor === INVALID || limit === INVALID) return failure(400, 'VALIDATION_FAILED');
       result = await api.GET('/v1/public/vendors/{id}/reviews', {
         params: { path: { id }, query: { cursor, limit } },
+      });
+    } else if (parts.length === 1 && resource === 'visit-vendors') {
+      const cursor = parseCursor(query);
+      const limit = parseLimit(query, 50);
+      if (cursor === INVALID || limit === INVALID) return failure(400, 'VALIDATION_FAILED');
+      result = await api.GET('/v1/public/visit-vendors', {
+        params: { query: { cursor, limit } },
+      });
+    } else if (parts.length === 3 && resource === 'vendors' && sub === 'visit-slots') {
+      const from = parseIsoDateParam(query, 'from');
+      const to = parseIsoDateParam(query, 'to');
+      if (!UUID.test(id) || from === INVALID || to === INVALID) return failure(400, 'VALIDATION_FAILED');
+      const freshApi = createClient<paths>({
+        baseUrl: process.env.API_ORIGIN,
+        headers: isIP(ip) ? { 'X-Forwarded-For': ip } : {},
+        fetch: (input) => fetch(input, { cache: 'no-store', redirect: 'error' }),
+      });
+      result = await freshApi.GET('/v1/public/vendors/{id}/visit-slots', {
+        params: { path: { id }, query: { from, to } },
       });
     } else if (parts.length === 1 && resource === 'stories') {
       result = await api.GET('/v1/public/stories/groups');

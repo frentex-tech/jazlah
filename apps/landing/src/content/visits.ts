@@ -1,0 +1,510 @@
+import type { components } from "@jazlah/api-client";
+import type { Locale } from "@/site";
+
+type VisitStatus = components["schemas"]["VisitBookingStatus"];
+
+function arabicCount(
+  n: number,
+  one: string,
+  two: string,
+  few: string,
+  many: string,
+) {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return `${n} ${few}`;
+  return `${n} ${many}`;
+}
+
+export const visitsCopy = {
+  ar: {
+    meta: {
+      hubTitle: "زيارات المزارع — جزلة",
+      hubDescription:
+        "احجز زيارة لمزارع شركاء جزلة، اختر ذبيحتك على الطبيعة، وحدد الموعد المناسب لك.",
+      bookTitle: "حجز زيارة مزرعة — جزلة",
+      bookDescription:
+        "اختر يوم ووقت زيارة المزرعة وعدد الزوار وأكّد حجزك عبر جزلة.",
+      resultTitle: "نتيجة دفع الزيارة — جزلة",
+      myTitle: "زياراتي — جزلة",
+      detailTitle: "تفاصيل الزيارة — جزلة",
+    },
+    nav: {
+      visits: "زيارات المزارع",
+      myVisits: "زياراتي",
+      backToFarms: "العودة إلى المزارع",
+      backToMyVisits: "العودة إلى زياراتي",
+      bookVisit: "احجز زيارة",
+    },
+    hub: {
+      title: "زيارات المزارع",
+      subtitle:
+        "تقدر تزور مزارع الشركاء المعتمدين، تشوف المواشي على الطبيعة، وتختار اللي يناسبك بموعد محجوز مسبقًا.",
+      howTitle: "كيف تتم الزيارة؟",
+      howSteps: [
+        "اختر المزرعة واليوم والوقت المناسب لك وحدد عدد الزوار.",
+        "أكّد الحجز (مجاني أو برسوم تُدفع مرة واحدة عن كامل الحجز).",
+        "توصلك تفاصيل الموقع والاتجاهات، وعند وصولك يستقبلك التاجر.",
+      ],
+      certifiedFarm: "مزرعة معتمدة",
+      free: "مجانية",
+      feePerVisit: "رسوم الحجز (عن كامل الزيارة)",
+      feeCreditNote: "تُخصم الرسوم من قيمة الذبيحة عند الشراء من الزيارة",
+      bookAction: "احجز زيارة",
+      loadMore: "عرض المزيد من المزارع",
+      loadingMore: "جاري تحميل المزيد...",
+      emptyTitle: "زيارات المزارع تُفتح قريبًا",
+      emptyBody:
+        "نعمل حاليًا على تجهيز مزارع شركائنا لاستقبال الزوار. يمكنك تصفح المتاجر والطلب مباشرة حتى تبدأ الزيارات.",
+      emptyAction: "تصفح المتاجر",
+      errorTitle: "تعذّر تحميل المزارع",
+      errorBody: "حدث خطأ أثناء تحميل قائمة المزارع. جرّب مرة ثانية.",
+      retry: "إعادة المحاولة",
+    },
+    booking: {
+      title: "حجز زيارة",
+      feePerVisitLabel: "رسوم الزيارة (عن كامل الحجز)",
+      freeVisit: "زيارة مجانية",
+      feeCreditNote: "تُخصم رسوم الزيارة من سعر الذبيحة عند الشراء من هذه الزيارة.",
+      dayHeading: "1. اختر اليوم",
+      slotHeading: "2. اختر الوقت",
+      visitorsHeading: "3. عدد الزوار",
+      paymentHeading: "4. طريقة الدفع",
+      summaryHeading: "ملخص الحجز",
+      dayClosed: "مغلق",
+      dayFull: "مكتمل",
+      dayNoSlots: "لا توجد مواعيد",
+      slotFull: "مكتمل",
+      seatsLeft: (n: number) =>
+        `المتبقي ${arabicCount(n, "مقعد واحد", "مقعدان", "مقاعد", "مقعدًا")}`,
+      seatsNotEnough: (n: number) =>
+        `المتبقي ${arabicCount(n, "مقعد واحد", "مقعدان", "مقاعد", "مقعدًا")} فقط`,
+      noSlotsForDay: "لا توجد مواعيد متاحة في هذا اليوم. اختر يومًا آخر.",
+      dayClosedNotice: "المزرعة مغلقة في هذا اليوم. اختر يومًا آخر.",
+      dayFullNotice: "جميع مواعيد هذا اليوم مكتملة. اختر يومًا آخر.",
+      noDaysTitle: "لا توجد مواعيد متاحة حاليًا",
+      noDaysBody: "لم تفتح المزرعة مواعيد زيارة خلال الأيام القادمة. جرّب لاحقًا أو اختر مزرعة أخرى.",
+      visitorsLabel: "عدد الزوار",
+      visitorsCount: (n: number) =>
+        arabicCount(n, "زائر واحد", "زائران", "زوار", "زائرًا"),
+      visitorsMax: (max: number) =>
+        `الحد الأقصى ${arabicCount(max, "زائر واحد", "زائران", "زوار", "زائرًا")} في الحجز الواحد`,
+      decreaseVisitors: "تقليل عدد الزوار",
+      increaseVisitors: "زيادة عدد الزوار",
+      paymentMada: "مدى",
+      paymentCard: "بطاقة ائتمانية",
+      paymentWallet: "المحفظة",
+      walletBalance: "الرصيد المتاح",
+      walletInsufficientNote: "رصيد المحفظة لا يكفي لتغطية رسوم الزيارة كاملة.",
+      noPaymentNeeded: "هذه الزيارة مجانية ولا تتطلب دفعًا.",
+      summaryFarm: "المزرعة",
+      summaryDay: "اليوم",
+      summaryTime: "الوقت",
+      summaryVisitors: "عدد الزوار",
+      summaryFee: "الرسوم",
+      policyHeading: "سياسة الإلغاء والاسترداد",
+      policyFreeCancel:
+        "إلغاء مجاني مع استرداد كامل الرسوم حتى قبل موعد الزيارة بـ 24 ساعة.",
+      policyNoRefund:
+        "لا يُسترد المبلغ عند الإلغاء قبل الموعد بأقل من 24 ساعة أو في حال عدم الحضور.",
+      policyShortNoticeNoRefund:
+        "موعد هذه الزيارة يبدأ خلال أقل من 24 ساعة، لذلك لا يمكن استرداد رسوم الزيارة عند الإلغاء.",
+      policyFreeVisit:
+        "يمكنك إلغاء الحجز قبل موعد الزيارة من صفحة زياراتي.",
+      pendingBookingNotice:
+        "لديك حجز بانتظار الدفع لهذه المزرعة. يمكنك إكمال الدفع أو متابعته من صفحة الحجز.",
+      moreDays: "عرض أيام أكثر",
+      fewerDays: "عرض أيام أقل",
+      checkingAccount: "جاري التحقق من الحساب...",
+      confirmFree: "تأكيد الحجز",
+      confirmPaid: "المتابعة للدفع وتأكيد الحجز",
+      confirmWallet: "الدفع من المحفظة وتأكيد الحجز",
+      confirmGuest: "سجّل دخولك لتأكيد الحجز",
+      submitting: "جاري تأكيد الحجز...",
+      redirecting: "جاري تحويلك لصفحة الدفع...",
+      paymentPageUnavailable:
+        "تعذّر فتح صفحة الدفع الآن. تم حفظ حجزك مؤقتًا ويمكنك إعادة محاولة الدفع من صفحة الحجز.",
+      openBooking: "فتح تفاصيل الحجز",
+      viewExistingBooking: "عرض الحجز الحالي",
+      notFoundTitle: "المزرعة غير متاحة للزيارة",
+      notFoundBody: "قد تكون المزرعة أوقفت استقبال الزيارات أو أن الرابط غير صحيح.",
+      slotsErrorTitle: "تعذّر تحميل المواعيد",
+      slotsErrorBody: "حدث خطأ أثناء تحميل المواعيد المتاحة. جرّب مرة ثانية.",
+    },
+    result: {
+      heading: "نتيجة دفع الزيارة",
+      bookedTitle: "تم تأكيد زيارتك",
+      bookedBody: "تم استلام الدفع وتأكيد موعد الزيارة بنجاح.",
+      pendingTitle: "جاري التحقق من الدفع",
+      pendingBody: "ننتظر تأكيد مزود الدفع. قد يستغرق الأمر بضع ثوانٍ.",
+      stillPendingTitle: "الدفع لا يزال قيد التأكيد",
+      stillPendingBody:
+        "لم يصلنا تأكيد نهائي من مزود الدفع بعد. يمكنك التحديث أو مراجعة حالة الحجز من زياراتي.",
+      expiredTitle: "انتهت مهلة الدفع",
+      expiredBody: "انتهت مهلة إتمام الدفع وتم إلغاء حجز المقاعد. يمكنك حجز موعد جديد.",
+      cancelledTitle: "تم إلغاء الحجز",
+      cancelledBody: "هذا الحجز ملغى ولم يعد نشطًا.",
+      otherTitle: "حالة الحجز",
+      otherBody: "يمكنك متابعة كافة تفاصيل زيارتك من صفحة الحجز.",
+      notFoundTitle: "لم نجد هذا الحجز",
+      notFoundBody: "تأكد من الرابط أو راجع حجوزاتك في صفحة زياراتي.",
+      refreshAction: "تحديث الحالة",
+      viewBooking: "عرض تفاصيل الحجز",
+      bookAgain: "حجز موعد جديد",
+    },
+    my: {
+      title: "زياراتي",
+      tabUpcoming: "القادمة",
+      tabPast: "السابقة",
+      tabsLabel: "تبويبات زياراتي",
+      emptyUpcomingTitle: "لا توجد زيارات قادمة",
+      emptyUpcomingBody: "احجز زيارة لإحدى المزارع المعتمدة واختَر ذبيحتك على الطبيعة.",
+      emptyPastTitle: "لا توجد زيارات سابقة",
+      emptyPastBody: "ستظهر هنا زياراتك المكتملة والملغاة والمنتهية.",
+      browseFarms: "تصفح المزارع",
+      loadMore: "عرض المزيد",
+      loadingMore: "جاري التحميل...",
+      errorTitle: "تعذّر تحميل زياراتي",
+      errorBody: "حدث خطأ أثناء تحميل حجوزاتك. جرّب مرة ثانية.",
+      viewDetails: "التفاصيل",
+    },
+    detail: {
+      bookingNumber: "رقم الحجز",
+      statusLabel: "الحالة",
+      farmLabel: "المزرعة",
+      dayLabel: "اليوم",
+      timeLabel: "الوقت",
+      visitorsLabel: "عدد الزوار",
+      feeLabel: "رسوم الزيارة",
+      paidWithLabel: "طريقة الدفع",
+      placeHeading: "موقع المزرعة والوصول",
+      directionsAction: "الاتجاهات على الخريطة",
+      notesLabel: "ملاحظات المزرعة",
+      phoneLabel: "هاتف التواصل",
+      payAction: "إكمال الدفع",
+      payExpiresIn: (time: string) => `الوقت المتبقي لإتمام الدفع: ${time}`,
+      payExpiredNow: "انتهت مهلة الدفع، جاري تحديث الحالة...",
+      payDialogTitle: "إكمال دفع رسوم الزيارة",
+      payDialogConfirm: "المتابعة للدفع",
+      cancelAction: "إلغاء الحجز",
+      cancelDialogTitle: "تأكيد إلغاء الزيارة",
+      cancelChecking: "جاري التحقق من سياسة الاسترداد...",
+      cancelFreePaid: (amount: string) =>
+        `سيتم إلغاء الحجز واسترداد كامل الرسوم (${amount}) إلى وسيلة الدفع الأصلية.`,
+      cancelNoRefundPaid:
+        "تبقّى أقل من 24 ساعة على موعد الزيارة. عند الإلغاء لن يتم استرداد رسوم الزيارة.",
+      cancelWindowChanged:
+        "انتهت مهلة الإلغاء المجاني أثناء فتح هذه النافذة. لن يتم استرداد رسوم الزيارة إذا أكّدت الإلغاء الآن.",
+      cancelCheckFailed:
+        "تعذّر التحقق من سياسة الاسترداد الحالية. أعد المحاولة قبل تأكيد الإلغاء.",
+      cancelNoLongerAllowed:
+        "لم يعد بالإمكان إلغاء هذا الحجز في حالته الحالية.",
+      cancelPendingPayment:
+        "سيتم إلغاء الحجز وتحرير المقاعد، ولم يتم خصم أي مبلغ.",
+      cancelFreeVisit: "سيتم إلغاء حجز الزيارة المجانية.",
+      cancelReasonLabel: "سبب الإلغاء (اختياري)",
+      cancelReasonPlaceholder: "مثال: ظرف طارئ",
+      cancelConfirm: "تأكيد الإلغاء",
+      cancelKeep: "تراجع",
+      cancellationHeading: "تفاصيل الإلغاء والاسترداد",
+      cancelledByLabel: "تم الإلغاء بواسطة",
+      cancelledByCustomer: "العميل",
+      cancelledByVendor: "المزرعة",
+      cancelReasonDetailLabel: "السبب",
+      refundAmountLabel: "المبلغ المسترد",
+      refundStatusLabel: "حالة الاسترداد",
+      refundPending: "قيد الاسترداد (بانتظار مزود الدفع)",
+      refundRefunded: "تم الاسترداد",
+      refundNone: "لا يوجد استرداد",
+      notFoundTitle: "لم نجد هذا الحجز",
+      notFoundBody: "قد يكون الرابط غير صحيح أو أن الحجز غير مرتبط بحسابك.",
+      errorTitle: "تعذّر تحميل تفاصيل الحجز",
+      errorBody: "حدث خطأ أثناء تحميل الحجز. جرّب مرة ثانية.",
+    },
+    statuses: {
+      pending_payment: "بانتظار الدفع",
+      booked: "مؤكدة",
+      checked_in: "تم الحضور",
+      completed: "تمت الزيارة",
+      cancelled: "ملغاة",
+      no_show: "لم يحضر",
+      expired: "انتهت مهلة الدفع",
+    } satisfies Record<VisitStatus, string>,
+    errors: {
+      slotFull: (remaining?: number) =>
+        typeof remaining === "number" && remaining > 0
+          ? `لم يتبقَّ في هذا الموعد إلا ${arabicCount(remaining, "مقعد واحد", "مقعدان", "مقاعد", "مقعدًا")}. تم تحديث المواعيد، اختر موعدًا آخر أو قلّل عدد الزوار.`
+          : "الموعد اكتمل. تم تحديث المواعيد، اختر موعدًا آخر.",
+      slotNotAvailable: {
+        not_offered: "هذه المزرعة لا تستقبل زيارات حاليًا.",
+        closed: "المزرعة مغلقة في هذا اليوم. تم تحديث المواعيد، اختر يومًا آخر.",
+        no_slot: "هذا الموعد لم يعد متاحًا. تم تحديث المواعيد، اختر موعدًا آخر.",
+        too_soon: "هذا الموعد قريب جدًا ولم يعد متاحًا للحجز. اختر موعدًا لاحقًا.",
+        out_of_range: "هذا التاريخ خارج نطاق الحجز المتاح. اختر يومًا آخر.",
+        fallback: "هذا الموعد غير متاح الآن. تم تحديث المواعيد، اختر موعدًا آخر.",
+      },
+      alreadyBooked: "لديك حجز قائم في نفس هذا الموعد.",
+      visitorsLimit: (max?: number) =>
+        typeof max === "number"
+          ? `الحد الأقصى للزوار هو ${arabicCount(max, "زائر واحد", "زائران", "زوار", "زائرًا")} في الحجز الواحد.`
+          : "عدد الزوار يتجاوز الحد المسموح به.",
+      actionNotAllowed: "تغيّرت حالة الحجز ولم يعد هذا الإجراء متاحًا. تم تحديث الصفحة.",
+      paymentInProgress:
+        "توجد عملية دفع مفتوحة لهذا الحجز. أكملها بنفس الوسيلة أو انتظر قليلًا ثم أعد المحاولة.",
+      paymentMethodNotAvailable:
+        "طريقة الدفع المختارة غير متاحة حاليًا. اختر طريقة دفع أخرى.",
+      walletInsufficient:
+        "رصيد المحفظة لا يكفي لتغطية رسوم الزيارة. اختر وسيلة دفع أخرى.",
+      idempotencyReused:
+        "تغيّرت تفاصيل الطلب مقارنة بالمحاولة السابقة. أعد المحاولة الآن.",
+      featureDisabled: "خدمة زيارات المزارع غير متاحة حاليًا.",
+      rateLimited: (seconds: string) =>
+        `طلبات كثيرة خلال وقت قصير. انتظر ${seconds} ثانية ثم أعد المحاولة.`,
+      generic: "تعذّر إتمام الطلب الآن. جرّب مرة ثانية.",
+    },
+  },
+  en: {
+    meta: {
+      hubTitle: "Farm visits — Jazla",
+      hubDescription:
+        "Book a visit to partner farms on Jazla, see livestock in person, and choose a time that suits you.",
+      bookTitle: "Book a farm visit — Jazla",
+      bookDescription:
+        "Choose a day, time slot, and number of visitors to book your farm visit on Jazla.",
+      resultTitle: "Visit payment result — Jazla",
+      myTitle: "My visits — Jazla",
+      detailTitle: "Visit details — Jazla",
+    },
+    nav: {
+      visits: "Farm visits",
+      myVisits: "My visits",
+      backToFarms: "Back to farms",
+      backToMyVisits: "Back to my visits",
+      bookVisit: "Book a visit",
+    },
+    hub: {
+      title: "Farm visits",
+      subtitle:
+        "Visit approved partner farms, see the livestock in person, and pick what suits you with a booked time slot.",
+      howTitle: "How a visit works",
+      howSteps: [
+        "Pick a farm, a day, a time slot, and how many people are coming.",
+        "Confirm your booking (free, or a single fee per visit — not per person).",
+        "Get the farm location and directions, and check in with the vendor on arrival.",
+      ],
+      certifiedFarm: "Approved farm",
+      free: "Free",
+      feePerVisit: "Visit fee (per booking)",
+      feeCreditNote: "Fee is deducted from the animal price when you buy from this visit",
+      bookAction: "Book a visit",
+      loadMore: "Load more farms",
+      loadingMore: "Loading more...",
+      emptyTitle: "Farm visits are opening soon",
+      emptyBody:
+        "We are getting partner farms ready to welcome visitors. You can browse our stores and order directly in the meantime.",
+      emptyAction: "Browse stores",
+      errorTitle: "Could not load farms",
+      errorBody: "Something went wrong while loading the farms list. Please try again.",
+      retry: "Try again",
+    },
+    booking: {
+      title: "Book a visit",
+      feePerVisitLabel: "Visit fee (per booking)",
+      freeVisit: "Free visit",
+      feeCreditNote:
+        "The visit fee is deducted from the price of an animal registered from this visit.",
+      dayHeading: "1. Choose a day",
+      slotHeading: "2. Choose a time",
+      visitorsHeading: "3. Visitors",
+      paymentHeading: "4. Payment method",
+      summaryHeading: "Booking summary",
+      dayClosed: "Closed",
+      dayFull: "Full",
+      dayNoSlots: "No times",
+      slotFull: "Full",
+      seatsLeft: (n: number) => (n === 1 ? "1 seat left" : `${n} seats left`),
+      seatsNotEnough: (n: number) =>
+        n === 1 ? "Only 1 seat left" : `Only ${n} seats left`,
+      noSlotsForDay: "There are no times available on this day. Pick another day.",
+      dayClosedNotice: "The farm is closed on this day. Pick another day.",
+      dayFullNotice: "All times on this day are full. Pick another day.",
+      noDaysTitle: "No times available right now",
+      noDaysBody:
+        "This farm has no open visit slots in the upcoming days. Try again later or pick another farm.",
+      visitorsLabel: "Number of visitors",
+      visitorsCount: (n: number) => (n === 1 ? "1 visitor" : `${n} visitors`),
+      visitorsMax: (max: number) => `Up to ${max} visitors per booking`,
+      decreaseVisitors: "Decrease visitors",
+      increaseVisitors: "Increase visitors",
+      paymentMada: "mada",
+      paymentCard: "Credit card",
+      paymentWallet: "Wallet",
+      walletBalance: "Available balance",
+      walletInsufficientNote: "Your wallet balance does not cover the full visit fee.",
+      noPaymentNeeded: "This visit is free — no payment step is needed.",
+      summaryFarm: "Farm",
+      summaryDay: "Day",
+      summaryTime: "Time",
+      summaryVisitors: "Visitors",
+      summaryFee: "Fee",
+      policyHeading: "Cancellation and refund policy",
+      policyFreeCancel:
+        "Free cancellation with a full refund up to 24 hours before the visit.",
+      policyNoRefund:
+        "No refund for cancelling less than 24 hours before the visit or for not showing up.",
+      policyShortNoticeNoRefund:
+        "This visit starts in less than 24 hours, so the visit fee cannot be refunded if you cancel.",
+      policyFreeVisit: "You can cancel your free booking before the visit from My visits.",
+      pendingBookingNotice:
+        "You have a booking awaiting payment for this farm. Continue paying or manage it from your booking page.",
+      moreDays: "More days",
+      fewerDays: "Fewer days",
+      checkingAccount: "Checking account...",
+      confirmFree: "Confirm booking",
+      confirmPaid: "Continue to payment",
+      confirmWallet: "Pay with wallet and confirm",
+      confirmGuest: "Sign in to confirm booking",
+      submitting: "Confirming booking...",
+      redirecting: "Opening payment page...",
+      paymentPageUnavailable:
+        "Could not open the payment page right now. Your booking is held temporarily — you can try paying again from the booking.",
+      openBooking: "Open booking",
+      viewExistingBooking: "View existing booking",
+      notFoundTitle: "Farm not available for visits",
+      notFoundBody: "This farm may no longer offer visits or the link is incorrect.",
+      slotsErrorTitle: "Could not load times",
+      slotsErrorBody: "Something went wrong while loading available times. Please try again.",
+    },
+    result: {
+      heading: "Visit payment result",
+      bookedTitle: "Your visit is confirmed",
+      bookedBody: "Your payment was captured and your visit slot is booked.",
+      pendingTitle: "Confirming your payment",
+      pendingBody: "Waiting for confirmation from the payment provider. This usually takes a few seconds.",
+      stillPendingTitle: "Payment is still being confirmed",
+      stillPendingBody:
+        "We have not received final confirmation yet. You can refresh or check your booking in My visits.",
+      expiredTitle: "Payment time expired",
+      expiredBody: "The payment window ended and the seats were released. You can book a new time.",
+      cancelledTitle: "Booking cancelled",
+      cancelledBody: "This booking has been cancelled and is no longer active.",
+      otherTitle: "Booking status",
+      otherBody: "You can view all details of your visit on the booking page.",
+      notFoundTitle: "Booking not found",
+      notFoundBody: "Check the link or view your bookings in My visits.",
+      refreshAction: "Refresh status",
+      viewBooking: "View booking details",
+      bookAgain: "Book a new visit",
+    },
+    my: {
+      title: "My visits",
+      tabUpcoming: "Upcoming",
+      tabPast: "Past",
+      tabsLabel: "My visits tabs",
+      emptyUpcomingTitle: "No upcoming visits",
+      emptyUpcomingBody: "Book a visit to an approved farm and see the livestock in person.",
+      emptyPastTitle: "No past visits",
+      emptyPastBody: "Completed, cancelled, and expired visits will appear here.",
+      browseFarms: "Browse farms",
+      loadMore: "Load more",
+      loadingMore: "Loading...",
+      errorTitle: "Could not load your visits",
+      errorBody: "Something went wrong while loading your bookings. Please try again.",
+      viewDetails: "Details",
+    },
+    detail: {
+      bookingNumber: "Booking number",
+      statusLabel: "Status",
+      farmLabel: "Farm",
+      dayLabel: "Day",
+      timeLabel: "Time",
+      visitorsLabel: "Visitors",
+      feeLabel: "Visit fee",
+      paidWithLabel: "Paid with",
+      placeHeading: "Farm location and directions",
+      directionsAction: "Open directions",
+      notesLabel: "Farm arrival notes",
+      phoneLabel: "Contact phone",
+      payAction: "Complete payment",
+      payExpiresIn: (time: string) => `Time left to pay: ${time}`,
+      payExpiredNow: "Payment window ended, refreshing status...",
+      payDialogTitle: "Complete visit fee payment",
+      payDialogConfirm: "Continue to payment",
+      cancelAction: "Cancel booking",
+      cancelDialogTitle: "Cancel this visit?",
+      cancelChecking: "Checking refund policy...",
+      cancelFreePaid: (amount: string) =>
+        `Your booking will be cancelled and the full fee (${amount}) will be refunded to your original payment method.`,
+      cancelNoRefundPaid:
+        "Less than 24 hours remain before the visit. Cancelling now will not refund the visit fee.",
+      cancelWindowChanged:
+        "The free cancellation window ended while this dialog was open. Cancelling now will not refund the visit fee.",
+      cancelCheckFailed:
+        "Could not verify the current refund policy. Please try again before confirming cancellation.",
+      cancelNoLongerAllowed:
+        "This booking can no longer be cancelled in its current state.",
+      cancelPendingPayment:
+        "Your booking will be cancelled and the seats released. No payment was captured.",
+      cancelFreeVisit: "Your free visit booking will be cancelled.",
+      cancelReasonLabel: "Reason (optional)",
+      cancelReasonPlaceholder: "e.g. Change of plans",
+      cancelConfirm: "Confirm cancellation",
+      cancelKeep: "Keep booking",
+      cancellationHeading: "Cancellation and refund",
+      cancelledByLabel: "Cancelled by",
+      cancelledByCustomer: "Customer",
+      cancelledByVendor: "Farm",
+      cancelReasonDetailLabel: "Reason",
+      refundAmountLabel: "Refund amount",
+      refundStatusLabel: "Refund status",
+      refundPending: "Pending (waiting for payment provider)",
+      refundRefunded: "Refunded",
+      refundNone: "No refund",
+      notFoundTitle: "Booking not found",
+      notFoundBody: "The link may be incorrect or this booking does not belong to your account.",
+      errorTitle: "Could not load booking",
+      errorBody: "Something went wrong while loading this booking. Please try again.",
+    },
+    statuses: {
+      pending_payment: "Awaiting payment",
+      booked: "Booked",
+      checked_in: "Checked in",
+      completed: "Visit done",
+      cancelled: "Cancelled",
+      no_show: "No-show",
+      expired: "Payment expired",
+    } satisfies Record<VisitStatus, string>,
+    errors: {
+      slotFull: (remaining?: number) =>
+        typeof remaining === "number" && remaining > 0
+          ? `Only ${remaining === 1 ? "1 seat" : `${remaining} seats`} left in this time slot. Times were refreshed — pick another time or fewer visitors.`
+          : "This time slot is full. Times were refreshed — pick another time.",
+      slotNotAvailable: {
+        not_offered: "This farm is not offering visits right now.",
+        closed: "The farm is closed on this day. Times were refreshed — pick another day.",
+        no_slot: "This time slot is no longer available. Times were refreshed — pick another time.",
+        too_soon: "This time is too soon to book. Pick a later time.",
+        out_of_range: "This date is outside the booking window. Pick another day.",
+        fallback: "This time is no longer available. Times were refreshed — pick another time.",
+      },
+      alreadyBooked: "You already have a booking for this time slot.",
+      visitorsLimit: (max?: number) =>
+        typeof max === "number"
+          ? `You can book for up to ${max} visitors per visit.`
+          : "The number of visitors exceeds the allowed limit.",
+      actionNotAllowed: "The booking status changed and this action is no longer available. The page was refreshed.",
+      paymentInProgress:
+        "A payment attempt is already open for this booking. Continue with the same method or wait a moment and try again.",
+      paymentMethodNotAvailable:
+        "The selected payment method is not available right now. Choose another method.",
+      walletInsufficient:
+        "Your wallet balance is not enough for the visit fee. Choose another payment method.",
+      idempotencyReused:
+        "Your booking details changed from the previous attempt. Please try again.",
+      featureDisabled: "Farm visits are not available right now.",
+      rateLimited: (seconds: string) =>
+        `Too many requests. Please wait ${seconds} seconds and try again.`,
+      generic: "Could not complete your request right now. Please try again.",
+    },
+  },
+} satisfies Record<Locale, unknown>;

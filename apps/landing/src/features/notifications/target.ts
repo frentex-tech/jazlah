@@ -10,7 +10,13 @@ type NotificationData = components["schemas"]["NotificationDataDto"];
 export function notificationTargetHref(
   lang: Locale,
   data: NotificationData,
-  features: { charity: boolean; occasions?: boolean; feed?: boolean; chat?: boolean },
+  features: {
+    charity: boolean;
+    occasions?: boolean;
+    visits?: boolean;
+    feed?: boolean;
+    chat?: boolean;
+  },
 ): string | null {
   const id = data.id?.trim();
   if (!id || /[/?#\\]/.test(id)) return null;
@@ -35,6 +41,9 @@ export function notificationTargetHref(
   }
   if (data.route === "occasion") {
     return features.occasions ? url(lang, `occasions/${id}/`) : null;
+  }
+  if (data.route === "visit") {
+    return features.visits ? url(lang, `visits/my/${id}/`) : null;
   }
   return null;
 }

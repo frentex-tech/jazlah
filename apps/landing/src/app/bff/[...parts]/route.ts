@@ -36,6 +36,13 @@ const DETAIL_KEYS = [
   "feature",
   "remainingShares",
   "reason",
+  "date",
+  "start",
+  "remaining",
+  "bookingId",
+  "max",
+  "action",
+  "paymentId",
 ] as const;
 type AllowedDetailKey = (typeof DETAIL_KEYS)[number];
 type ErrorDetails = Partial<Record<AllowedDetailKey, string | number | boolean>>;

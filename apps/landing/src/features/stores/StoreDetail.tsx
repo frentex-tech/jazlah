@@ -21,9 +21,12 @@ import { cityName } from '@/cities';
 import { landing } from '@/content/landing';
 import { products } from '@/content/products';
 import { storesCopy } from '@/content/stores';
+import { visitsCopy } from '@/content/visits';
 import { StoreCover, StoreLogo } from './StorePhoto';
 import { ReviewsSection } from '@/features/reviews/ReviewsSection';
+import { useFeature } from '@/features/settings/useFeatures';
 import { loadErrorText } from '@/features/shared/display';
+import { findVisitVendorById } from '@/features/visits/helpers';
 import { url, type Locale } from '@/site';
 
 export function StoreDetail({
@@ -56,6 +59,15 @@ export function StoreDetail({
 
   // The address may only hold the store's readable name; the lists below need its id.
   const vendorId = vendorQuery.data?.id;
+  const visitsOn = useFeature('visits') === true;
+  const visitVendorQuery = useQuery({
+    queryKey: ['public', 'visit-vendor', vendorId],
+    enabled: visitsOn && !!vendorId,
+    retry: false,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+    queryFn: ({ signal }) => findVisitVendorById(vendorId!, signal),
+  });
   const productsQuery = useInfiniteQuery<CardPage>({
     enabled: !!vendorId,
     queryKey: ['public', 'store-products', vendorId, selectedCategory],
@@ -181,6 +193,16 @@ export function StoreDetail({
             <p className="mt-s16 max-w-lg whitespace-pre-line text-white/90 md:text-web-lg">
               <bdi>{description}</bdi>
             </p>
+          )}
+          {visitsOn && visitVendorQuery.data && (
+            <div className="mt-s16">
+              <Link
+                href={url(lang, `visits/${vendor.id}/`)}
+                className="action-inverse inline-flex"
+              >
+                {visitsCopy[lang].nav.bookVisit}
+              </Link>
+            </div>
           )}
         </div>
         <Dunes ridge="light" />

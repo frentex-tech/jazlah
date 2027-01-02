@@ -50,6 +50,13 @@ export type BffErrorDetails = Partial<{
   feature: string;
   remainingShares: number;
   reason: string;
+  date: string;
+  start: string;
+  remaining: number;
+  bookingId: string;
+  max: number;
+  action: string;
+  paymentId: string;
 }>;
 export class BffError extends Error {
   constructor(

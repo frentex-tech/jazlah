@@ -116,6 +116,7 @@ function InboxContent({ lang }: { lang: Locale }) {
   const feedOn = useFeature("feed") === true;
   const chatOn = useFeature("chat") === true;
   const occasionsOn = useFeature("occasions") === true;
+  const visitsOn = useFeature("visits") === true;
 
   const query = useInfiniteQuery({
     queryKey: ["notifications", "list"],
@@ -217,6 +218,7 @@ function InboxContent({ lang }: { lang: Locale }) {
           const targetHref = notificationTargetHref(lang, item.data, {
             charity: charityOn,
             occasions: occasionsOn,
+            visits: visitsOn,
             feed: feedOn,
             chat: chatOn,
           });
