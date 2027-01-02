@@ -39,6 +39,7 @@ import {
   animalStatusLabel,
   animalStatusTone,
   bilingualName,
+  depositAtStake,
   formatTimeRemaining,
   type AnimalDepositMethod,
   type ReservedAnimal,
@@ -136,6 +137,7 @@ function AnimalDetailContent({ lang, id }: { lang: Locale; id: string }) {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelPending, setCancelPending] = useState(false);
   const [cancelError, setCancelError] = useState("");
+  const [cancelChanged, setCancelChanged] = useState(false);
 
   // Link occasion dialog state
   const [linkOpen, setLinkOpen] = useState(false);
@@ -290,7 +292,18 @@ function AnimalDetailContent({ lang, id }: { lang: Locale; id: string }) {
     if (cancelPending) return;
     setCancelPending(true);
     setCancelError("");
+    setCancelChanged(false);
     try {
+      // The deposit may have been paid since this page was read: nobody loses it without having read so.
+      const fresh = await query.refetch();
+      if (fresh.isError || !fresh.data) {
+        setCancelError(animalErrorMessage(lang, fresh.error));
+        return;
+      }
+      if (!losesDeposit && depositAtStake(fresh.data)) {
+        setCancelChanged(true);
+        return;
+      }
       const updated = await request("/v1/customer/animals/{id}/cancel", "post", {
         id,
       });
@@ -307,8 +320,7 @@ function AnimalDetailContent({ lang, id }: { lang: Locale; id: string }) {
     }
   }
 
-  const isDepositAlreadyPaid =
-    animal.status === "deposit_paid" && animal.depositHalalas > 0;
+  const losesDeposit = depositAtStake(animal);
 
   return (
     <div className="space-y-s20">
@@ -492,6 +504,7 @@ function AnimalDetailContent({ lang, id }: { lang: Locale; id: string }) {
                   className={BUTTON_QUIET}
                   onClick={() => {
                     setCancelError("");
+                    setCancelChanged(false);
                     setCancelOpen(true);
                   }}
                 >
@@ -519,6 +532,7 @@ function AnimalDetailContent({ lang, id }: { lang: Locale; id: string }) {
             <div className="flex justify-between gap-s8">
               <dt className="text-ink-2">{t.detail.deposit}</dt>
               <dd className="font-semibold text-ink">
+                {animal.depositHalalas > 0 && "-"}
                 <PriceTag lang={lang} halalas={animal.depositHalalas} />
               </dd>
             </div>
@@ -746,8 +760,13 @@ function AnimalDetailContent({ lang, id }: { lang: Locale; id: string }) {
           }}
         >
           <div className="space-y-s16">
+            {cancelChanged && (
+              <p role="alert" className="text-web-sm font-medium text-ink">
+                {t.cancel.changed}
+              </p>
+            )}
             <p className="text-web-sm text-ink">
-              {isDepositAlreadyPaid
+              {losesDeposit
                 ? t.cancel.confirmPaid
                 : t.cancel.confirmUnpaid}
             </p>

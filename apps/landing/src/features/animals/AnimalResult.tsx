@@ -273,7 +273,45 @@ function AnimalResultStatus({ lang, id }: { lang: Locale; id: string }) {
     );
   }
 
-  // Still reserved (paymentPending true or provider returned before webhook/capture)
+  // Nothing is being confirmed any more: this attempt took no deposit, and the animal still waits for one.
+  if (!isPending) {
+    return (
+      <Card>
+        <div className="grid grid-cols-1 gap-s16">
+          <div role="status" className="flex items-start gap-s12">
+            <XCircleIcon
+              aria-hidden
+              size={28}
+              className="mt-s4 shrink-0 text-danger"
+            />
+            <div>
+              <h2 className="display text-web-2xl text-ink">
+                {t.result.unpaidTitle}
+              </h2>
+              <p className="mt-s4 text-web-sm text-ink-2">
+                {t.result.unpaidBody}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-s12">
+            <Link href={url(lang, `animals/${animal.id}/`)} className={BUTTON}>
+              {animal.allowedActions.includes("pay_deposit")
+                ? t.detail.actions.pay_deposit
+                : t.result.viewAnimal}
+            </Link>
+            <Button
+              type="button"
+              className={BUTTON_QUIET}
+              onClick={() => void refetch()}
+            >
+              {t.result.refreshAction}
+            </Button>
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <Card>
       <div className="grid grid-cols-1 gap-s16">
@@ -285,18 +323,18 @@ function AnimalResultStatus({ lang, id }: { lang: Locale; id: string }) {
           />
           <div>
             <h2 className="display text-web-2xl text-ink">
-              {calmState || !isPending
+              {calmState
                 ? t.result.stillPendingTitle
                 : t.result.pendingTitle}
             </h2>
             <p className="mt-s4 text-web-sm text-ink-2">
-              {calmState || !isPending
+              {calmState
                 ? t.result.stillPendingBody
                 : t.result.pendingBody}
             </p>
           </div>
         </div>
-        {calmState || !isPending ? (
+        {calmState ? (
           <div className="flex flex-wrap gap-s12">
             <Button
               type="button"

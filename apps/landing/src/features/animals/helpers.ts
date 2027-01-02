@@ -53,8 +53,14 @@ export function bilingualName(
   return lang === "ar" ? item.nameAr || item.nameEn : item.nameEn || item.nameAr;
 }
 
+function arabicCount(n: number, one: string, two: string, few: string, many: string) {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  return `${n} ${n >= 3 && n <= 10 ? few : many}`;
+}
+
 /**
- * Formats remaining time until a deadline (e.g. `47h 30m` / `47 س 30 د` or `12:34`),
+ * Formats remaining time until a deadline (e.g. `47h 30m` / `47 ساعة و30 دقيقة` or `12:34`),
  * or null once expired.
  */
 export function formatTimeRemaining(
@@ -72,7 +78,7 @@ export function formatTimeRemaining(
   const secs = diffSec % 60;
   if (hours >= 1) {
     return lang === "ar"
-      ? `${hours} ساعة و${mins} دقيقة`
+      ? `${arabicCount(hours, "ساعة واحدة", "ساعتان", "ساعات", "ساعة")}${mins ? ` و${arabicCount(mins, "دقيقة واحدة", "دقيقتان", "دقائق", "دقيقة")}` : ""}`
       : `${hours}h ${mins}m`;
   }
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
@@ -126,6 +132,16 @@ export function animalErrorMessage(lang: Locale, error: unknown): string {
     }
   }
   return e.generic;
+}
+
+/** Cancelling now loses a deposit: paid, or its payment is still being confirmed. */
+export function depositAtStake(
+  animal: Pick<ReservedAnimal, "status" | "depositHalalas" | "paymentPending">,
+): boolean {
+  return (
+    animal.depositHalalas > 0 &&
+    (animal.status === "deposit_paid" || animal.paymentPending)
+  );
 }
 
 /** Picks the default cutting style id from options, or null if none exist. */

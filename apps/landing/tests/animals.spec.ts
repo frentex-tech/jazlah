@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { animalsCopy } from "../src/content/animals";
 
 const ANIMAL_ID = "3f6d1c2a-9b1e-4c3e-a7c0-1e2f3a4b5c6d";
 const BOOKING_ID = "8a1b2c3d-0000-4e5f-8a9b-0c1d2e3f4a5b";
@@ -209,7 +210,7 @@ test.describe("Reserved animals (My animals)", () => {
     await page.getByRole("radio", { name: /Wallet/i }).click();
     await page.getByRole("button", { name: "Pay deposit" }).last().click();
 
-    await expect(page.getByText("Deposit paid")).toBeVisible();
+    await expect(page.getByText("Deposit paid", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Cancel reservation" }).click();
     await expect(
@@ -261,30 +262,135 @@ test.describe("Reserved animals (My animals)", () => {
         },
       }),
     );
-    await page.route(`**/bff/animals/${ANIMAL_ID}/quote/`, (route) =>
-      route.fulfill({
+    let quotes = 0;
+    let free = false;
+    await page.route(`**/bff/animals/${ANIMAL_ID}/quote/`, (route) => {
+      quotes += 1;
+      return route.fulfill({
         json: {
           agreedPriceHalalas: 210000,
           packagingHalalas: 1500,
           deliveryFeeHalalas: 2500,
           depositHalalas: 50000,
           visitFeeCreditHalalas: 5000,
-          totalHalalas: 159000,
+          totalHalalas: free ? 0 : 159000,
           vatHalalas: 27913,
           isAvailable: true,
           reason: null,
           paymentMethods: {
             items: [{ method: "mada", isAvailable: true, reason: null }],
             walletBalanceHalalas: 0,
-            totalHalalas: 159000,
+            totalHalalas: free ? 0 : 159000,
           },
         },
-      }),
-    );
+      });
+    });
+    const sent: unknown[] = [];
+    await page.route(`**/bff/animals/${ANIMAL_ID}/schedule/`, (route) => {
+      sent.push(route.request().postDataJSON());
+      return route.fulfill({
+        status: 201,
+        json: { order: { id: ORDER_ID }, payment: null },
+      });
+    });
 
     await page.goto(`/en/animals/${ANIMAL_ID}/schedule/`);
     await page.getByRole("radio", { name: /4 January/i }).click();
-    await expect(page.getByText("1,590")).toBeVisible();
+    await expect(page.getByText("1,590").first()).toBeVisible();
+
+    // One set of choices asks for its price once; the notes do not change it.
+    await page.getByRole("textbox", { name: /notes/i }).fill("No fat");
+    await page.waitForTimeout(1500);
+    expect(quotes).toBe(1);
+
+    // Nothing left to pay: no payment choice, one request, straight to the order.
+    free = true;
+    await page.getByRole("radio", { name: /Pickup/i }).click();
+    await page.getByRole("radio", { name: /4 January/i }).click();
+    const confirm = page.getByRole("button", { name: "Confirm order now" });
+    await expect(confirm).toBeVisible();
+    await expect(page.getByRole("radio", { name: /mada/i })).toHaveCount(0);
+    await confirm.dblclick();
+    await expect(page).toHaveURL(new RegExp(`/en/orders/${ORDER_ID}/`));
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({
+      fulfilment: { method: "pickup", date: "2027-01-04" },
+      cuttingStyleId: "c1",
+      packaging: "vacuum",
+      notes: "No fat",
+      channel: "web",
+      locale: "en",
+    });
+  });
+
+  test("a deposit paid since the page was read warns again before cancelling", async ({
+    page,
+  }) => {
+    await mockCommon(page);
+    let current = makeAnimal({
+      status: "reserved",
+      depositPaidAt: null,
+      depositPaidWith: null,
+      allowedActions: ["pay_deposit", "cancel"],
+    });
+    let cancels = 0;
+    await page.route(`**/bff/animals/${ANIMAL_ID}/`, (route) =>
+      route.fulfill({ json: current }),
+    );
+    await page.route(`**/bff/animals/${ANIMAL_ID}/cancel/`, (route) => {
+      cancels += 1;
+      current = makeAnimal({
+        status: "cancelled",
+        cancelReason: "customer_cancelled",
+        allowedActions: [],
+      });
+      return route.fulfill({ json: current });
+    });
+
+    await page.goto(`/en/animals/${ANIMAL_ID}/`);
+    await page.getByRole("button", { name: "Cancel reservation" }).click();
+    await expect(
+      page.getByText("Are you sure you want to cancel this animal reservation?"),
+    ).toBeVisible();
+    current = makeAnimal();
+    const confirm = page.getByRole("button", { name: "Confirm cancellation" });
+    await confirm.click();
+    await expect(
+      page.getByText("The deposit isn't refundable once paid. Cancel anyway?"),
+    ).toBeVisible();
+    expect(cancels).toBe(0);
+    await confirm.click();
+    await expect(page.getByText("You cancelled it")).toBeVisible();
+    expect(cancels).toBe(1);
+  });
+
+  test("the result page waits while confirming, then says the deposit was not paid", async ({
+    page,
+  }) => {
+    await mockCommon(page);
+    let reads = 0;
+    await page.route(`**/bff/animals/${ANIMAL_ID}/`, (route) => {
+      reads += 1;
+      return route.fulfill({
+        json: makeAnimal({
+          status: "reserved",
+          depositPaidAt: null,
+          depositPaidWith: null,
+          paymentPending: reads === 1,
+          allowedActions: ["pay_deposit", "cancel"],
+        }),
+      });
+    });
+    await page.goto(`/en/animals/result/?animalId=${ANIMAL_ID}`);
+    await expect(
+      page.getByRole("heading", { name: animalsCopy.en.result.pendingTitle }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: animalsCopy.en.result.unpaidTitle }),
+    ).toBeVisible({ timeout: 10_000 });
+    await expect(
+      page.getByRole("link", { name: "Pay deposit" }),
+    ).toHaveAttribute("href", `/en/animals/${ANIMAL_ID}/`);
   });
 
   test("hides animals when visits flag is off", async ({ page }) => {
@@ -304,12 +410,25 @@ test.describe("Reserved animals (My animals)", () => {
           number: "JZ-270104-0042",
           status: "confirmed",
           source: "animal",
-          reservedAnimalId: ANIMAL_ID,
           orderType: "carcass",
-          vendor: { id: "v1", name: { ar: "مزرعة الخير", en: "Al Khair Farm" } },
-          fulfilmentMethod: "delivery",
+          reservedAnimalId: ANIMAL_ID,
+          vendor: {
+            id: "0b9c8d7e-6f5a-4b3c-9d2e-1f0a9b8c7d6e",
+            name: { ar: "مزرعة الخير", en: "Al Khair Farm" },
+            logoUrl: null,
+          },
+          customer: { id: "u-1", fullName: "Test Customer", phone: "+966500000001" },
+          fulfilment: "delivery",
           fulfilmentDate: "2027-01-04",
-          address: null,
+          window: null,
+          address: {
+            label: "Home",
+            city: "Riyadh",
+            district: "Al Olaya",
+            street: "King Fahd Rd",
+            building: "12",
+            apartment: null,
+          },
           pickupPoint: null,
           items: [],
           subtotalHalalas: 211500,
@@ -320,14 +439,33 @@ test.describe("Reserved animals (My animals)", () => {
           deliveryFeeHalalas: 2500,
           totalHalalas: 159000,
           vatHalalas: 27913,
+          couponCode: null,
+          notes: null,
+          internalNote: null,
+          cancelReason: null,
+          expiresAt: null,
           paymentMethod: "mada",
-          paymentStatus: "captured",
-          walletPaidHalalas: 0,
-          createdAt: "2027-01-02T10:00:00.000Z",
+          payment: {
+            method: "mada",
+            status: "captured",
+            paymentId: "88888888-8888-4888-8888-888888888888",
+            walletHalalas: 0,
+            walletRestoredHalalas: 0,
+            walletPaidHalalas: 0,
+            cardOrCashPaidHalalas: 159000,
+            walletGivenBackHalalas: 0,
+            cardLast4: "4242",
+          },
+          refunds: [],
+          refundableHalalas: 0,
+          refundableCardHalalas: 0,
+          history: [],
           timeline: [],
+          allowedTransitions: [],
           canCancel: false,
           canComplain: false,
-          canRate: false,
+          courier: null,
+          createdAt: "2027-01-02T10:00:00.000Z",
         },
       }),
     );
@@ -335,7 +473,7 @@ test.describe("Reserved animals (My animals)", () => {
     await page.goto(`/en/orders/${ORDER_ID}/`);
     await expect(page.getByText("Deposit paid")).toBeVisible();
     await expect(page.getByText("Visit fee credit")).toBeVisible();
-    await expect(page.getByText("1,590")).toBeVisible();
+    await expect(page.getByText("1,590").first()).toBeVisible();
     await expect(
       page.getByRole("link", { name: "View reserved animal" }),
     ).toBeVisible();
@@ -351,27 +489,47 @@ test.describe("Reserved animals (My animals)", () => {
           id: OCCASION_ID,
           number: "OC-0001",
           status: "quoted",
-          occasionType: "wedding",
+          type: {
+            id: "5d0c9f2e-6a41-4c1b-9d43-0f6a2b1c8e10",
+            code: "wedding",
+            name: { ar: "زواج", en: "Wedding" },
+          },
+          summary: { ar: "1 × نعيمي", en: "1 × Naimi" },
           hostName: "Ali",
           guestCount: 50,
+          carcasses: 2,
+          city: { ar: "الرياض", en: "Riyadh" },
           eventDate: "2027-01-10",
-          eventWindow: { start: "18:00", end: "20:00" },
-          fulfilmentMethod: "delivery",
+          window: { start: "18:00", end: "20:00" },
+          fulfilment: "delivery",
           address: null,
+          pickupPoint: null,
+          locationNote: null,
+          notes: null,
           lines: [],
           breakdown: [],
+          estimateHalalas: 400000,
+          quotedHalalas: 400000,
           totalHalalas: 400000,
-          paidHalalas: 0,
+          vatHalalas: 52174,
+          reviewReason: null,
+          changeRequestNote: null,
+          quote: null,
+          quoteExpiresAt: "2027-01-05T10:00:00.000Z",
           depositPct: 30,
           depositHalalas: 120000,
           balanceHalalas: 280000,
           prepaidHalalas: 55000,
           depositDueHalalas: 65000,
           balanceDueHalalas: 280000,
+          paidHalalas: 0,
+          balanceStatus: null,
+          balanceOpensAt: null,
           balanceDueAt: null,
           balanceMethod: null,
-          quoteExpiresAt: "2027-01-05T10:00:00.000Z",
-          quoteNote: null,
+          paymentMethods: ["mada", "card"],
+          refunds: [],
+          refundOnCancelHalalas: 0,
           linkedAnimal: {
             id: ANIMAL_ID,
             number: "AN-000123",
@@ -384,17 +542,21 @@ test.describe("Reserved animals (My animals)", () => {
             prepaidHalalas: 55000,
           },
           payments: [],
-          allowedActions: ["accept_quote", "cancel"],
+          allowedActions: ["accept", "request_change", "cancel"],
           timeline: [],
           orderId: null,
+          orderNumber: null,
+          cancelledBy: null,
+          cancelReason: null,
           createdAt: "2027-01-01T10:00:00.000Z",
+          updatedAt: "2027-01-01T10:00:00.000Z",
         },
       }),
     );
 
     await page.goto(`/en/occasions/${OCCASION_ID}/`);
     await expect(page.getByText("Linked reserved animal")).toBeVisible();
-    await expect(page.getByText("650")).toBeVisible();
-    await expect(page.getByText("2,800")).toBeVisible();
+    await expect(page.getByText("650.00")).toBeVisible();
+    await expect(page.getByText("2,800.00")).toBeVisible();
   });
 });

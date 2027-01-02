@@ -45,7 +45,7 @@ describe("formatTimeRemaining", () => {
     );
     assert.equal(
       formatTimeRemaining("ar", "2027-01-02T12:30:00.000Z", now),
-      "2 ساعة و30 دقيقة",
+      "ساعتان و30 دقيقة",
     );
     assert.equal(
       formatTimeRemaining("en", "2027-01-02T10:05:09.000Z", now),

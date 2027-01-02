@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -216,87 +216,44 @@ function AnimalScheduleContent({ lang, id }: { lang: Locale; id: string }) {
     }
   }, [days, selectedDate]);
 
-  // Quote state with sequence guard to drop late responses
-  const [quote, setQuote] = useState<AnimalQuote | null>(null);
-  const [quoteLoading, setQuoteLoading] = useState(false);
-  const [quoteError, setQuoteError] = useState<unknown>(null);
-  const [quoteFresh, setQuoteFresh] = useState(false);
-  const quoteSeqRef = useRef(0);
-  const quoteAbortRef = useRef<AbortController | null>(null);
-
+  // The price depends on every choice but the notes. Each set of choices is its own query, so a late answer
+  // never lands on other choices, and nothing old is kept: the button waits for a price just read.
   const quoteReadyToFetch =
     validId &&
     canSchedule &&
     !!method &&
     (method === "pickup" || !!selectedAddress) &&
     !!selectedDate;
-
-  const fetchQuote = useCallback(async () => {
-    if (!quoteReadyToFetch || !method || !selectedDate) {
-      setQuote(null);
-      setQuoteFresh(false);
-      setQuoteError(null);
-      return;
-    }
-    quoteAbortRef.current?.abort();
-    const controller = new AbortController();
-    quoteAbortRef.current = controller;
-    const seq = ++quoteSeqRef.current;
-
-    setQuoteLoading(true);
-    setQuoteFresh(false);
-    setQuoteError(null);
-
-    try {
-      const res = await request("/v1/customer/animals/{id}/quote", "post", {
-        id,
-        signal: controller.signal,
-        body: {
-          fulfilment: {
-            method,
-            ...(method === "delivery" && selectedAddress
-              ? { addressId: selectedAddress }
-              : {}),
-            date: selectedDate,
-          },
-          cuttingStyleId,
-          packaging,
-          exclusionItemIds: exclusionIds,
-          notes: notes.trim() || null,
-        },
-      });
-      if (seq !== quoteSeqRef.current) return; // Drop late answer
-      setQuote(res);
-      setQuoteFresh(true);
-    } catch (err) {
-      if (controller.signal.aborted || seq !== quoteSeqRef.current) return;
-      setQuoteError(err);
-      setQuote(null);
-      setQuoteFresh(false);
-    } finally {
-      if (seq === quoteSeqRef.current) {
-        setQuoteLoading(false);
-      }
-    }
-  }, [
-    quoteReadyToFetch,
-    method,
-    selectedAddress,
-    selectedDate,
+  const choices = {
+    fulfilment: {
+      method: method ?? "delivery",
+      ...(method === "delivery" && selectedAddress
+        ? { addressId: selectedAddress }
+        : {}),
+      date: selectedDate ?? "",
+    },
     cuttingStyleId,
     packaging,
-    exclusionIds,
-    notes,
-    id,
-    request,
-  ]);
-
-  useEffect(() => {
-    void fetchQuote();
-    return () => {
-      quoteAbortRef.current?.abort();
-    };
-  }, [fetchQuote]);
+    exclusionItemIds: exclusionIds,
+  };
+  const quoteQuery = useQuery<AnimalQuote>({
+    queryKey: ["animals", "quote", id, choices],
+    enabled: quoteReadyToFetch,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    queryFn: ({ signal }) =>
+      request("/v1/customer/animals/{id}/quote", "post", {
+        id,
+        signal,
+        body: { ...choices, notes: null },
+      }),
+  });
+  const quoteLoading = quoteQuery.isFetching;
+  const quoteError = quoteLoading ? null : quoteQuery.error;
+  const quote = quoteError ? null : (quoteQuery.data ?? null);
+  const quoteFresh = !!quote && !quoteLoading;
 
   // Payment methods & totals from quote
   const totals = useMemo(() => {
@@ -329,7 +286,7 @@ function AnimalScheduleContent({ lang, id }: { lang: Locale; id: string }) {
             : item.isAvailable;
         const reason = !available
           ? item.reason === "INSUFFICIENT_BALANCE"
-            ? t.deposit.walletInsufficient
+            ? t.errors.walletInsufficient
             : t.errors.paymentMethodNotAvailable
           : undefined;
         return {
@@ -398,16 +355,7 @@ function AnimalScheduleContent({ lang, id }: { lang: Locale; id: string }) {
     setSubmitError("");
 
     const body = {
-      fulfilment: {
-        method,
-        ...(method === "delivery" && selectedAddress
-          ? { addressId: selectedAddress }
-          : {}),
-        date: selectedDate,
-      },
-      cuttingStyleId,
-      packaging,
-      exclusionItemIds: exclusionIds,
+      ...choices,
       notes: notes.trim() || null,
       paymentMethod: finalPaymentMethod,
       ...(totals.walletAmountHalalas > 0
@@ -448,6 +396,7 @@ function AnimalScheduleContent({ lang, id }: { lang: Locale; id: string }) {
       setSubmitError(animalErrorMessage(lang, err));
       void animalQuery.refetch();
       void daysQuery.refetch();
+      void quoteQuery.refetch();
       setSubmitting(false);
       submitLockRef.current = false;
     }
@@ -777,7 +726,7 @@ function AnimalScheduleContent({ lang, id }: { lang: Locale; id: string }) {
           lang={lang}
           isPending={quoteLoading}
           error={quoteError}
-          onRetry={() => void fetchQuote()}
+          onRetry={() => void quoteQuery.refetch()}
           rows={paymentRows}
           chosen={chosenRow}
           onSelectPayment={(m) => {
@@ -826,7 +775,7 @@ function AnimalScheduleContent({ lang, id }: { lang: Locale; id: string }) {
               <Button
                 type="button"
                 className={BUTTON_QUIET}
-                onClick={() => void fetchQuote()}
+                onClick={() => void quoteQuery.refetch()}
               >
                 {t.list.retry}
               </Button>
