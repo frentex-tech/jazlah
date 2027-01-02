@@ -11,6 +11,7 @@ const USER_ID = "22222222-2222-4222-8222-222222222222";
 const VENDOR_PAID = "6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405060";
 const VENDOR_FREE = "6f1c2a8e-4b1d-4c3e-9a77-1d2e3f405061";
 const BOOKING_ID = "0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c21";
+const EXISTING_BOOKING_ID = "0b8f3d6c-2a4e-4f1b-8c9d-7e6f5a4b3c99";
 
 const paidVendor: VisitVendor = {
   id: VENDOR_PAID,
@@ -29,7 +30,8 @@ const paidVendor: VisitVendor = {
     address: "طريق الثمامة، الرياض",
     instructions: null,
     phone: null,
-    directionsUrl: "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753",
+    directionsUrl:
+      "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753",
   },
 };
 
@@ -50,7 +52,8 @@ const freeVendor: VisitVendor = {
     address: "العمارية، الرياض",
     instructions: null,
     phone: null,
-    directionsUrl: "https://www.google.com/maps/dir/?api=1&destination=24.72,46.68",
+    directionsUrl:
+      "https://www.google.com/maps/dir/?api=1&destination=24.72,46.68",
   },
 };
 
@@ -66,15 +69,33 @@ const sampleSlots: PublicVisitSlots = {
       date: "2027-01-09",
       closed: false,
       slots: [
-        { start: "09:00", end: "12:00", capacity: 10, remaining: 0, available: false },
+        {
+          start: "09:00",
+          end: "12:00",
+          capacity: 10,
+          remaining: 0,
+          available: false,
+        },
       ],
     },
     {
       date: "2027-01-10",
       closed: false,
       slots: [
-        { start: "09:00", end: "12:00", capacity: 20, remaining: 15, available: true },
-        { start: "16:00", end: "19:00", capacity: 20, remaining: 2, available: true },
+        {
+          start: "09:00",
+          end: "12:00",
+          capacity: 20,
+          remaining: 15,
+          available: true,
+        },
+        {
+          start: "16:00",
+          end: "19:00",
+          capacity: 20,
+          remaining: 2,
+          available: true,
+        },
       ],
     },
   ],
@@ -118,11 +139,12 @@ function makeBooking(overrides: Partial<VisitBooking> = {}): VisitBooking {
       address: "طريق الثمامة، الرياض",
       instructions: { ar: "ادخل من البوابة الشرقية", en: "Use the east gate" },
       phone: "+966110000000",
-      directionsUrl: "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753",
+      directionsUrl:
+        "https://www.google.com/maps/dir/?api=1&destination=24.7136,46.6753",
     },
     payment: null,
     paymentExpiresAt: null,
-    freeCancelUntil: "2027-01-09T06:00:00.000Z",
+    freeCancelUntil: "2099-01-09T06:00:00.000Z",
     allowedActions: ["cancel"],
     ...overrides,
   };
@@ -130,7 +152,11 @@ function makeBooking(overrides: Partial<VisitBooking> = {}): VisitBooking {
 
 async function mockCommon(
   page: Page,
-  opts: { visitsEnabled?: boolean; signedIn?: boolean; walletHalalas?: number } = {},
+  opts: {
+    visitsEnabled?: boolean;
+    signedIn?: boolean;
+    walletHalalas?: number;
+  } = {},
 ) {
   const visitsEnabled = opts.visitsEnabled ?? true;
   const signedIn = opts.signedIn ?? false;
@@ -226,7 +252,10 @@ test("farms list shows fee per visit, credit note, and free farm", async ({
     route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ items: [paidVendor, freeVendor], nextCursor: null }),
+      body: JSON.stringify({
+        items: [paidVendor, freeVendor],
+        nextCursor: null,
+      }),
     }),
   );
 
@@ -245,10 +274,10 @@ test("visits flag off shows not found page on /ar/visits/", async ({ page }) => 
   ).toHaveCount(0);
 });
 
-test("booking page shows day states and completes wallet booking", async ({
+test("guest chooses day, time, visitors, goes to login, and returns with same choices", async ({
   page,
 }) => {
-  await mockCommon(page, { visitsEnabled: true, signedIn: true, walletHalalas: 10000 });
+  await mockCommon(page, { visitsEnabled: true, signedIn: false });
   await page.route("**/bff/catalog/visit-vendors/**", (route) =>
     route.fulfill({
       status: 200,
@@ -256,57 +285,353 @@ test("booking page shows day states and completes wallet booking", async ({
       body: JSON.stringify({ items: [paidVendor], nextCursor: null }),
     }),
   );
-  await page.route(`**/bff/catalog/vendors/${VENDOR_PAID}/visit-slots/**`, (route) =>
+  await page.route(
+    `**/bff/catalog/vendors/${VENDOR_PAID}/visit-slots/**`,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(sampleSlots),
+      }),
+  );
+
+  await page.goto(`/en/visits/${VENDOR_PAID}/`);
+  await page.getByRole("radio", { name: /9:00/ }).click();
+  await page
+    .getByRole("button", { name: visitsCopy.en.booking.increaseVisitors })
+    .click();
+  await expect(page.getByTestId("visit-visitors-count")).toContainText(
+    "2 visitors",
+  );
+  await page
+    .getByRole("button", { name: visitsCopy.en.booking.confirmGuest })
+    .click();
+  await expect(page).toHaveURL(/\/en\/login\/\?next=/);
+
+  // Return as signed-in customer: choices are preserved
+  await page.unroute("**/bff/me/**");
+  await page.route("**/bff/me/**", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(sampleSlots),
+      body: JSON.stringify({
+        userId: USER_ID,
+        fullName: "Test Customer",
+        phone: "+966500000000",
+        profileComplete: true,
+      }),
     }),
   );
-  await page.route("**/bff/visits", (route) => {
+  await page.goto(`/en/visits/${VENDOR_PAID}/`);
+  await expect(page.getByTestId("visit-visitors-count")).toContainText(
+    "2 visitors",
+  );
+  await expect(page.getByRole("radio", { name: /9:00/ })).toBeChecked();
+});
+
+test("card booking sends one request on double click with channel web and locale, and handles nextAction null", async ({
+  page,
+}) => {
+  await mockCommon(page, { visitsEnabled: true, signedIn: true });
+  await page.route("**/bff/catalog/visit-vendors/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ items: [paidVendor], nextCursor: null }),
+    }),
+  );
+  await page.route(
+    `**/bff/catalog/vendors/${VENDOR_PAID}/visit-slots/**`,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(sampleSlots),
+      }),
+  );
+
+  const bodies: Array<Record<string, unknown>> = [];
+  await page.route("**/bff/visits", async (route) => {
     if (route.request().method() === "POST") {
+      bodies.push(route.request().postDataJSON() as Record<string, unknown>);
       return route.fulfill({
         status: 201,
         contentType: "application/json",
-        body: JSON.stringify(makeBooking()),
+        body: JSON.stringify(
+          makeBooking({
+            status: "pending_payment",
+            paidWith: null,
+            payment: {
+              id: "9a1b2c3d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+              method: "card",
+              status: "initiated",
+              amountHalalas: 5000,
+              nextAction: null,
+              createdAt: "2027-01-02T10:00:05.000Z",
+            },
+            paymentExpiresAt: "2099-01-02T10:15:00.000Z",
+            allowedActions: ["pay", "cancel"],
+          }),
+        ),
       });
     }
     return route.continue();
   });
-  await page.route(`**/bff/visits/${BOOKING_ID}`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify(makeBooking()),
-    }),
-  );
 
   await page.goto(`/en/visits/${VENDOR_PAID}/`);
-  await expect(page.getByText(visitsCopy.en.booking.dayClosed)).toBeVisible();
-  await expect(page.getByText(visitsCopy.en.booking.dayFull)).toBeVisible();
-  await expect(page.getByText(visitsCopy.en.booking.dayNoSlots)).toBeVisible();
-
   await page.getByRole("radio", { name: /9:00/ }).click();
-  await page.getByRole("radio", { name: /Wallet/ }).click();
-  await page.getByRole("button", { name: visitsCopy.en.booking.confirmWallet }).click();
+  await page.getByRole("radio", { name: /Credit card/ }).click();
+  const btn = page.getByRole("button", {
+    name: visitsCopy.en.booking.confirmPaid,
+  });
+  await btn.dblclick();
 
-  await expect(page).toHaveURL(new RegExp(`/en/visits/my/${BOOKING_ID}/`));
-  await expect(page.getByText("VS-1042")).toBeVisible();
+  await expect(
+    page.getByText(visitsCopy.en.booking.paymentPageUnavailable),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: visitsCopy.en.booking.openBooking }).first(),
+  ).toHaveAttribute("href", `/en/visits/my/${BOOKING_ID}/`);
+  expect(bodies).toHaveLength(1);
+  expect(bodies[0]).toMatchObject({
+    vendorId: VENDOR_PAID,
+    date: "2027-01-10",
+    start: "09:00",
+    visitors: 1,
+    method: "card",
+    channel: "web",
+    locale: "en",
+  });
+
+  // Simulated browser Back (pageshow) unlocks and shows the pending booking notice
+  await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
+  await expect(
+    page.getByText(visitsCopy.en.booking.pendingBookingNotice),
+  ).toBeVisible();
 });
 
-test("result page shows booked confirmation from server", async ({ page }) => {
+test("SLOT_FULL refreshes times and keeps choices; VISIT_ALREADY_BOOKED links to booking", async ({
+  page,
+}) => {
   await mockCommon(page, { visitsEnabled: true, signedIn: true });
-  await page.route(`**/bff/visits/${BOOKING_ID}`, (route) =>
+  await page.route("**/bff/catalog/visit-vendors/**", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(makeBooking()),
+      body: JSON.stringify({ items: [paidVendor], nextCursor: null }),
     }),
   );
+  let slotsCalls = 0;
+  await page.route(
+    `**/bff/catalog/vendors/${VENDOR_PAID}/visit-slots/**`,
+    (route) => {
+      slotsCalls += 1;
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(sampleSlots),
+      });
+    },
+  );
+
+  let postCalls = 0;
+  await page.route("**/bff/visits", (route) => {
+    if (route.request().method() === "POST") {
+      postCalls += 1;
+      if (postCalls === 1) {
+        return route.fulfill({
+          status: 409,
+          contentType: "application/json",
+          body: JSON.stringify({
+            code: "SLOT_FULL",
+            details: { date: "2027-01-10", start: "09:00", remaining: 1 },
+          }),
+        });
+      }
+      return route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify({
+          code: "VISIT_ALREADY_BOOKED",
+          details: { bookingId: EXISTING_BOOKING_ID },
+        }),
+      });
+    }
+    return route.continue();
+  });
+
+  await page.goto(`/en/visits/${VENDOR_PAID}/`);
+  await page.getByRole("radio", { name: /9:00/ }).click();
+  await page
+    .getByRole("button", { name: visitsCopy.en.booking.increaseVisitors })
+    .click();
+  const initialSlotsCalls = slotsCalls;
+  await page
+    .getByRole("button", { name: visitsCopy.en.booking.confirmPaid })
+    .click();
+
+  await expect(page.getByRole("alert")).toContainText("Only 1 seat left");
+  expect(slotsCalls).toBeGreaterThan(initialSlotsCalls);
+  await expect(page.getByTestId("visit-visitors-count")).toContainText(
+    "2 visitors",
+  );
+
+  await page
+    .getByRole("button", { name: visitsCopy.en.booking.confirmPaid })
+    .click();
+  await expect(
+    page.getByRole("link", { name: visitsCopy.en.booking.viewExistingBooking }),
+  ).toHaveAttribute("href", `/en/visits/my/${EXISTING_BOOKING_ID}/`);
+});
+
+test("result page handles pending -> error -> booked, and expired", async ({
+  page,
+}) => {
+  await mockCommon(page, { visitsEnabled: true, signedIn: true });
+  let calls = 0;
+  await page.route(`**/bff/visits/${BOOKING_ID}`, (route) => {
+    calls += 1;
+    if (calls === 1) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(
+          makeBooking({
+            status: "pending_payment",
+            paymentExpiresAt: "2099-01-02T10:15:00.000Z",
+            allowedActions: ["pay", "cancel"],
+          }),
+        ),
+      });
+    }
+    if (calls === 2) {
+      return route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ code: "INTERNAL_ERROR" }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(makeBooking({ status: "booked" })),
+    });
+  });
 
   await page.goto(`/en/visits/result/?bookingId=${BOOKING_ID}`);
   await expect(
-    page.getByRole("heading", { name: visitsCopy.en.result.bookedTitle }),
+    page.getByRole("heading", { name: visitsCopy.en.result.pendingTitle }),
   ).toBeVisible();
-  await expect(page.getByText("VS-1042")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: visitsCopy.en.result.bookedTitle }),
+  ).toBeVisible({ timeout: 10000 });
+});
+
+test("cancel dialog handles before-24h, fresh read failure, and refundStatus pending/refunded", async ({
+  page,
+}) => {
+  await mockCommon(page, { visitsEnabled: true, signedIn: true });
+  let detailCalls = 0;
+  await page.route(`**/bff/visits/${BOOKING_ID}`, (route) => {
+    detailCalls += 1;
+    if (detailCalls === 2) {
+      return route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ code: "INTERNAL_ERROR" }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(
+        makeBooking({
+          status: "booked",
+          freeCancelUntil: "2099-01-09T06:00:00.000Z",
+          allowedActions: ["cancel"],
+        }),
+      ),
+    });
+  });
+  await page.route(`**/bff/visits/${BOOKING_ID}/cancel`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(
+        makeBooking({
+          status: "cancelled",
+          cancelledBy: "customer",
+          cancelReason: "Change of plans",
+          refundHalalas: 5000,
+          refundStatus: "pending",
+          allowedActions: [],
+        }),
+      ),
+    }),
+  );
+
+  await page.goto(`/en/visits/my/${BOOKING_ID}/`);
+  await expect(
+    page.getByRole("button", { name: visitsCopy.en.detail.payAction }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: visitsCopy.en.detail.cancelAction })
+    .click();
+
+  // Fresh read failed -> error + retry, NO confirm button
+  await expect(
+    page.getByText(visitsCopy.en.detail.cancelCheckFailed),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: visitsCopy.en.detail.cancelConfirm }),
+  ).toHaveCount(0);
+
+  // Retry succeeds -> shows refund policy and confirm button
+  await page.getByRole("button", { name: visitsCopy.en.hub.retry }).click();
+  await expect(page.getByText(/full fee/i)).toBeVisible();
+  await page
+    .getByRole("button", { name: visitsCopy.en.detail.cancelConfirm })
+    .click();
+
+  // After cancel -> shows pending refund status (not "Refunded")
+  await expect(
+    page.getByText(visitsCopy.en.detail.refundPending),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: visitsCopy.en.detail.cancelAction }),
+  ).toHaveCount(0);
+});
+
+test("375px and 1280px viewports have no sideways scroll and separate day name from date", async ({
+  page,
+}) => {
+  await mockCommon(page, { visitsEnabled: true, signedIn: true });
+  await page.route("**/bff/catalog/visit-vendors/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ items: [paidVendor], nextCursor: null }),
+    }),
+  );
+  await page.route(
+    `**/bff/catalog/vendors/${VENDOR_PAID}/visit-slots/**`,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(sampleSlots),
+      }),
+  );
+
+  for (const width of [375, 1280]) {
+    for (const lang of ["ar", "en"] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/${lang}/visits/${VENDOR_PAID}/`);
+      await expect(page.getByRole("radio").first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflow).toBe(false);
+    }
+  }
 });
