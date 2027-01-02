@@ -50147,6 +50147,200 @@
         ]
       }
     },
+    "/v1/webhooks/payments/{provider}/return/animal/{animalId}/web/{locale}": {
+      "get": {
+        "description": "Redirects to the configured localized reserved animal result page. The customer checks the animal through the authenticated API. Provider return fields are ignored.",
+        "operationId": "webhooksGetAnimalDepositReturn",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "description": "Hosted payment provider.",
+            "schema": {
+              "example": "geidea",
+              "type": "string"
+            }
+          },
+          {
+            "name": "animalId",
+            "required": true,
+            "in": "path",
+            "description": "The reserved animal, for the authenticated lookup.",
+            "schema": {
+              "format": "uuid",
+              "example": "3f6d1c2a-9b1e-4c3e-a7c0-1e2f3a4b5c6d",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "description": "Storefront language. Falls back to Arabic.",
+            "schema": {
+              "example": "en",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "headers": {
+              "Location": {
+                "description": "Localized reserved animal result URL.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            },
+            "description": "Continue to the storefront for the authenticated reserved animal lookup."
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Return the browser to the reserved animal result",
+        "tags": [
+          "Webhooks payments"
+        ],
+        "security": []
+      },
+      "post": {
+        "description": "Redirects to the configured localized reserved animal result page. The customer checks the animal through the authenticated API. Provider return fields are ignored.",
+        "operationId": "webhooksPostAnimalDepositReturn",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "description": "Hosted payment provider.",
+            "schema": {
+              "example": "geidea",
+              "type": "string"
+            }
+          },
+          {
+            "name": "animalId",
+            "required": true,
+            "in": "path",
+            "description": "The reserved animal, for the authenticated lookup.",
+            "schema": {
+              "format": "uuid",
+              "example": "3f6d1c2a-9b1e-4c3e-a7c0-1e2f3a4b5c6d",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "description": "Storefront language. Falls back to Arabic.",
+            "schema": {
+              "example": "en",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "headers": {
+              "Location": {
+                "description": "Localized reserved animal result URL.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            },
+            "description": "Continue to the storefront for the authenticated reserved animal lookup."
+          },
+          "400": {
+            "description": "Error. code: VALIDATION_FAILED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error. code: RATE_LIMITED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error. code: INTERNAL_ERROR.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error. code: SERVICE_UNAVAILABLE.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Return the browser to the reserved animal result",
+        "tags": [
+          "Webhooks payments"
+        ],
+        "security": []
+      }
+    },
     "/v1/admin/visits/settings": {
       "get": {
         "description": "Admin dashboard, visits settings: the default slots per weekday, the most visitors per booking, the booking horizon, the lead time and the deposit window (#167). Open while the `visits` flag is off.",

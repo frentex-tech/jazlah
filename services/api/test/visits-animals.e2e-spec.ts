@@ -2085,6 +2085,24 @@ describe('Reserved animals (e2e)', () => {
     expect(await earningsOf(released)).toEqual([]);
   });
 
+  it('redirects GET and POST on the web animal deposit return route with 303', async () => {
+    const animalId = randomUUID();
+    const getEn = await http()
+      .get(`/v1/webhooks/payments/fake/return/animal/${animalId}/web/en`)
+      .expect(303);
+    expect(getEn.headers.location).toMatch(
+      new RegExp(`/en/animals/result\\?animalId=${animalId}$`),
+    );
+
+    const postAr = await http()
+      .post(`/v1/webhooks/payments/fake/return/animal/${animalId}/web/ar`)
+      .send({ status: 'paid' })
+      .expect(303);
+    expect(postAr.headers.location).toMatch(
+      new RegExp(`/ar/animals/result\\?animalId=${animalId}$`),
+    );
+  });
+
   /** The other vendor's carcass product, made once for the link test. */
   let otherVendorProductId: string | null = null;
   let otherVendorSize = '';
