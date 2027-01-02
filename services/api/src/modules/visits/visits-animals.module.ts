@@ -20,6 +20,7 @@ import { SchedulingModule } from '@modules/scheduling';
 import { SettingsModule } from '@modules/settings';
 import { UsersModule } from '@modules/users';
 import { VendorsModule } from '@modules/vendors';
+import { AnimalDepositReturnController } from './api/controllers/animal-deposit-return.controller';
 import { CustomerAnimalsController } from './api/controllers/customer-animals.controller';
 import { VendorAnimalsController } from './api/controllers/vendor-animals.controller';
 import { AnimalOrderPricer } from './application/animal-order-pricer';
@@ -112,7 +113,11 @@ import { VisitsScheduler } from './visits.scheduler';
     OccasionsModule,
     VisitScheduleModule,
   ],
-  controllers: [CustomerAnimalsController, VendorAnimalsController],
+  controllers: [
+    CustomerAnimalsController,
+    VendorAnimalsController,
+    AnimalDepositReturnController,
+  ],
   providers: [
     { provide: CLOCK, useClass: SystemClock },
     { provide: RESERVED_ANIMALS, useClass: PrismaReservedAnimalsRepository },

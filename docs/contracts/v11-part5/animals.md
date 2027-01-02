@@ -257,6 +257,7 @@ Answer `200`:
 ```
 
 - A wallet deposit answers `payment = null` (no Payment row, as visits.md), with the animal already `deposit_paid` and `depositPaidWith = wallet`.
+- With `channel: "web"`, the payment stores its `webLocale` (`locale`, `ar` by default) and `returnUrl` is `/v1/webhooks/payments/<provider>/return/animal/<animalId>/web/<locale>`. `GET` and `POST` on that route answer `303` to `<web base>/<locale>/animals/result?animalId=<animalId>` without trusting provider fields or changing state. Without `channel: "web"`, `returnUrl` stays `/v1/webhooks/payments/<provider>/return/animal/<animalId>`.
 - The same Idempotency-Key answers the same payment (it reopens the session while it is `initiated`).
 - A new key while one is `initiated` cancels that attempt at the provider first, as occasions do (#962). Allowed only in `reserved`.
 - Errors: `409 ANIMAL_STATUS_CONFLICT`; `409 ANIMAL_DEPOSIT_EXPIRED` (past `depositDueAt`; the job cancels it); `409 WALLET_INSUFFICIENT`; `422 IDEMPOTENCY_KEY_REUSED` (the same key with another body).

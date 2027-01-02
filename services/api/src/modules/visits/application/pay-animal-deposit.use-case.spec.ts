@@ -10,17 +10,35 @@ import { PayAnimalDepositUseCase } from './pay-animal-deposit.use-case';
 
 /** Replays the first result of a key, as `IdempotencyRunner` does. */
 function replaying(): Pick<IdempotencyRunner, 'runOnce' | 'stored'> {
-  const outcomes = new Map<string, unknown>();
+  const outcomes = new Map<string, { fingerprint?: string; value: unknown }>();
+  const read = (id: string, fingerprint?: string) => {
+    const entry = outcomes.get(id);
+    if (entry === undefined) return null;
+    if (entry.fingerprint !== fingerprint)
+      throw new AppError(ErrorCode.IDEMPOTENCY_KEY_REUSED);
+    return entry;
+  };
   return {
-    runOnce: async <T>(op: string, key: string, work: () => Promise<T>) => {
+    runOnce: async <T>(
+      op: string,
+      key: string,
+      work: () => Promise<T>,
+      fingerprint?: string,
+    ) => {
       const id = `${op}:${key}`;
-      if (outcomes.has(id)) return outcomes.get(id) as T;
-      const result = await work();
-      outcomes.set(id, result);
-      return result;
+      const existing = read(id, fingerprint);
+      if (existing !== null) return existing.value as T;
+      const value = await work();
+      outcomes.set(id, { fingerprint, value });
+      return value;
     },
-    stored: <T>(op: string, key: string) =>
-      Promise.resolve((outcomes.get(`${op}:${key}`) as T | undefined) ?? null),
+    stored: <T>(op: string, key: string, fingerprint?: string) => {
+      const entry = outcomes.get(`${op}:${key}`);
+      if (entry === undefined) return Promise.resolve(null);
+      if (entry.fingerprint !== fingerprint)
+        return Promise.reject(new AppError(ErrorCode.IDEMPOTENCY_KEY_REUSED));
+      return Promise.resolve(entry.value as T);
+    },
   };
 }
 
@@ -187,6 +205,101 @@ describe('PayAnimalDepositUseCase', () => {
       ErrorCode.ANIMAL_DEPOSIT_EXPIRED,
     );
     expect(kit.payments.attempts).toHaveLength(0);
+  });
+
+  it('opens a web payment with webLocale and a localized web return URL for ar and en', async () => {
+    const kit = animalDepositTestKit(new FakePaymentProvider(), replaying());
+    const animal = await kit.seed();
+
+    const arabic = await kit.pay.execute(
+      command(animal.id, {
+        idempotencyKey: 'web-ar',
+        channel: 'web',
+        locale: 'ar',
+      }),
+    );
+    expect(arabic.payment?.attempt.webLocale).toBe('ar');
+    expect(arabic.payment?.nextAction?.returnUrl).toBe(
+      `http://localhost/v1/webhooks/payments/fake/return/animal/${animal.id}/web/ar`,
+    );
+
+    const english = await kit.pay.execute(
+      command(animal.id, {
+        idempotencyKey: 'web-en',
+        channel: 'web',
+        locale: 'en',
+      }),
+    );
+    expect(english.payment?.attempt.webLocale).toBe('en');
+    expect(english.payment?.nextAction?.returnUrl).toBe(
+      `http://localhost/v1/webhooks/payments/fake/return/animal/${animal.id}/web/en`,
+    );
+    expect(kit.payments.moves).toEqual([
+      { id: arabic.payment?.attempt.id, to: 'cancelled' },
+    ]);
+  });
+
+  it('switches cleanly between app and web on a new key and refuses the same key with another channel or locale', async () => {
+    const kit = animalDepositTestKit(new FakePaymentProvider(), replaying());
+    const animal = await kit.seed();
+
+    const appAttempt = await kit.pay.execute(
+      command(animal.id, { idempotencyKey: 'key-app', channel: 'app' }),
+    );
+    expect(appAttempt.payment?.attempt.webLocale).toBeUndefined();
+    expect(appAttempt.payment?.nextAction?.returnUrl).toBe(
+      `http://localhost/v1/webhooks/payments/fake/return/animal/${animal.id}`,
+    );
+
+    expect(
+      await codeOf(
+        kit.pay.execute(
+          command(animal.id, {
+            idempotencyKey: 'key-app',
+            channel: 'web',
+            locale: 'en',
+          }),
+        ),
+      ),
+    ).toBe(ErrorCode.IDEMPOTENCY_KEY_REUSED);
+
+    const webAttempt = await kit.pay.execute(
+      command(animal.id, {
+        idempotencyKey: 'key-web',
+        channel: 'web',
+        locale: 'en',
+      }),
+    );
+    expect(webAttempt.payment?.attempt.id).not.toBe(
+      appAttempt.payment?.attempt.id,
+    );
+    expect(webAttempt.payment?.nextAction?.returnUrl).toBe(
+      `http://localhost/v1/webhooks/payments/fake/return/animal/${animal.id}/web/en`,
+    );
+
+    expect(
+      await codeOf(
+        kit.pay.execute(
+          command(animal.id, {
+            idempotencyKey: 'key-web',
+            channel: 'web',
+            locale: 'ar',
+          }),
+        ),
+      ),
+    ).toBe(ErrorCode.IDEMPOTENCY_KEY_REUSED);
+
+    const backToApp = await kit.pay.execute(
+      command(animal.id, { idempotencyKey: 'key-app-2', channel: 'app' }),
+    );
+    expect(backToApp.payment?.attempt.webLocale).toBeUndefined();
+    expect(backToApp.payment?.nextAction?.returnUrl).toBe(
+      `http://localhost/v1/webhooks/payments/fake/return/animal/${animal.id}`,
+    );
+    expect(kit.payments.moves).toEqual([
+      { id: appAttempt.payment?.attempt.id, to: 'cancelled' },
+      { id: webAttempt.payment?.attempt.id, to: 'cancelled' },
+    ]);
   });
 
   it("answers NOT_FOUND for another customer's animal", async () => {
