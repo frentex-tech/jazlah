@@ -17,9 +17,18 @@ export async function settle(page: Page) {
       }),
     );
     // The footer shows the current year; the baselines were taken in 2026.
-    for (const line of document.querySelectorAll(".footer-ground p"))
-      for (const node of line.childNodes)
-        if (/^20\d\d$/.test(node.nodeValue ?? "")) node.nodeValue = "2026";
+    // React puts the real year back while it starts up, so wait until it owns the text.
+    const years = Array.from(
+      document.querySelectorAll(".footer-ground p"),
+      (line) => Array.from(line.childNodes),
+    )
+      .flat()
+      .filter((node) => /^20\d\d$/.test(node.nodeValue ?? ""));
+    for (const year of years) {
+      while (!Object.keys(year).some((key) => key.startsWith("__reactFiber")))
+        await new Promise((done) => requestAnimationFrame(done));
+      year.nodeValue = "2026";
+    }
     // Two frames: one to lay the photos out, one to paint them.
     await new Promise((done) =>
       requestAnimationFrame(() => requestAnimationFrame(done)),
