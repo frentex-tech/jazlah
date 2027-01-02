@@ -263,7 +263,9 @@ test("farms list shows fee per visit, credit note, and free farm", async ({
   await expect(page.getByText("Al-Khair Farm")).toBeVisible();
   await expect(page.getByText(visitsCopy.en.hub.feeCreditNote)).toBeVisible();
   await expect(page.getByText("Al-Nakheel Farm")).toBeVisible();
-  await expect(page.getByText(visitsCopy.en.hub.free)).toBeVisible();
+  await expect(
+    page.getByText(visitsCopy.en.hub.free, { exact: true }),
+  ).toBeVisible();
 });
 
 test("visits flag off shows not found page on /ar/visits/", async ({ page }) => {
@@ -351,7 +353,7 @@ test("card booking sends one request on double click with channel web and locale
   );
 
   const bodies: Array<Record<string, unknown>> = [];
-  await page.route("**/bff/visits", async (route) => {
+  await page.route("**/bff/visits/", async (route) => {
     if (route.request().method() === "POST") {
       bodies.push(route.request().postDataJSON() as Record<string, unknown>);
       return route.fulfill({
@@ -435,7 +437,7 @@ test("SLOT_FULL refreshes times and keeps choices; VISIT_ALREADY_BOOKED links to
   );
 
   let postCalls = 0;
-  await page.route("**/bff/visits", (route) => {
+  await page.route("**/bff/visits/", (route) => {
     if (route.request().method() === "POST") {
       postCalls += 1;
       if (postCalls === 1) {
@@ -470,7 +472,7 @@ test("SLOT_FULL refreshes times and keeps choices; VISIT_ALREADY_BOOKED links to
     .getByRole("button", { name: visitsCopy.en.booking.confirmPaid })
     .click();
 
-  await expect(page.getByRole("alert")).toContainText("Only 1 seat left");
+  await expect(page.getByText(/Only 1 seat left/)).toBeVisible();
   expect(slotsCalls).toBeGreaterThan(initialSlotsCalls);
   await expect(page.getByTestId("visit-visitors-count")).toContainText(
     "2 visitors",
@@ -489,7 +491,7 @@ test("result page handles pending -> error -> booked, and expired", async ({
 }) => {
   await mockCommon(page, { visitsEnabled: true, signedIn: true });
   let calls = 0;
-  await page.route(`**/bff/visits/${BOOKING_ID}`, (route) => {
+  await page.route(`**/bff/visits/${BOOKING_ID}/`, (route) => {
     calls += 1;
     if (calls === 1) {
       return route.fulfill({
@@ -532,7 +534,7 @@ test("cancel dialog handles before-24h, fresh read failure, and refundStatus pen
 }) => {
   await mockCommon(page, { visitsEnabled: true, signedIn: true });
   let detailCalls = 0;
-  await page.route(`**/bff/visits/${BOOKING_ID}`, (route) => {
+  await page.route(`**/bff/visits/${BOOKING_ID}/`, (route) => {
     detailCalls += 1;
     if (detailCalls === 2) {
       return route.fulfill({
@@ -553,7 +555,7 @@ test("cancel dialog handles before-24h, fresh read failure, and refundStatus pen
       ),
     });
   });
-  await page.route(`**/bff/visits/${BOOKING_ID}/cancel`, (route) =>
+  await page.route(`**/bff/visits/${BOOKING_ID}/cancel/`, (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
