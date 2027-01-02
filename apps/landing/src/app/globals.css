@@ -413,7 +413,7 @@
   }
   .photo-fade { background: linear-gradient(to var(--fade-to, right), var(--jz-colors-dune) 38%, color-mix(in srgb, var(--jz-colors-dune) 70%, transparent) 55%, transparent 80%); }
   :dir(rtl) .photo-fade { --fade-to: left; }
-  @media (width < 768px) { .photo-fade { background: linear-gradient(to var(--fade-to, right), var(--jz-colors-dune) 30%, color-mix(in srgb, var(--jz-colors-dune) 88%, transparent) 70%, color-mix(in srgb, var(--jz-colors-dune) 55%, transparent)); } }
+  @media (width < 1024px) { .photo-fade { background: linear-gradient(to var(--fade-to, right), var(--jz-colors-dune) 30%, color-mix(in srgb, var(--jz-colors-dune) 88%, transparent) 70%, color-mix(in srgb, var(--jz-colors-dune) 55%, transparent)); } }
   .stage-dot { @apply relative h-s4 w-s28 overflow-hidden rounded-pill bg-border-strong; }
   .stage-dot[data-on="true"]::after { content: ""; @apply absolute inset-0 rounded-pill bg-primary; transform-origin: left; }
   :dir(rtl) .stage-dot[data-on="true"]::after { transform-origin: right; }

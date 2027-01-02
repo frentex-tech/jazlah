@@ -38,7 +38,7 @@ export function PageBanner({
           </span>
         </nav>
         <h1 className="display text-section">{title}</h1>
-        {lead && <p className={"mt-s12 md:text-web-lg " + (short ? "max-w-2xl" : "max-w-lg")}>{lead}</p>}
+        {lead && <p className={"mt-s12 md:text-web-lg " + (short ? "max-w-lg xl:max-w-xl" : "max-w-lg")}>{lead}</p>}
         {children}
       </div>
       <Dunes ridge="light" />
