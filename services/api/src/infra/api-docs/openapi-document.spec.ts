@@ -84,6 +84,8 @@ const charityPaymentReturnPath =
   '/v1/webhooks/payments/{provider}/return/charity/{contributionId}/web/{locale}';
 const visitPaymentReturnPath =
   '/v1/webhooks/payments/{provider}/return/visit/{bookingId}/web/{locale}';
+const animalDepositReturnPath =
+  '/v1/webhooks/payments/{provider}/return/animal/{animalId}/web/{locale}';
 const browserReturns = new Set([
   'GET ' + paymentReturnPath,
   'POST ' + paymentReturnPath,
@@ -91,6 +93,8 @@ const browserReturns = new Set([
   'POST ' + charityPaymentReturnPath,
   'GET ' + visitPaymentReturnPath,
   'POST ' + visitPaymentReturnPath,
+  'GET ' + animalDepositReturnPath,
+  'POST ' + animalDepositReturnPath,
 ]);
 
 const ERROR_SCHEMA_REF = '#/components/schemas/ErrorResponseDto';
