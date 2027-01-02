@@ -231,6 +231,16 @@ export const occasionsCopy = {
       paidSoFar: "المدفوع حتى الآن",
       deposit: (pct: number) => `العربون (${pct}%)`,
       balance: "المتبقي",
+      prepaidFromAnimal: "المدفوع مسبقاً من الحيوان",
+      depositDue: "العربون المستحق بعد الخصم",
+      balanceDue: "المتبقي المستحق",
+      linkedAnimal: {
+        heading: "الحيوان المحجوز المرتبط",
+        tagLabel: "رقم الأذن",
+        agreedPrice: "السعر المتفق عليه",
+        prepaid: "المدفوع مسبقاً (العربون وخصم الزيارة)",
+        viewAnimal: "عرض الحيوان",
+      },
       balanceDueAt: "موعد استحقاق الباقي",
       balanceMethodLabel: {
         online: "دفع إلكتروني",
@@ -578,6 +588,16 @@ export const occasionsCopy = {
       paidSoFar: "Paid so far",
       deposit: (pct: number) => `Deposit (${pct}%)`,
       balance: "Balance",
+      prepaidFromAnimal: "Prepaid from linked animal",
+      depositDue: "Deposit due after deduction",
+      balanceDue: "Balance due",
+      linkedAnimal: {
+        heading: "Linked reserved animal",
+        tagLabel: "Ear tag",
+        agreedPrice: "Agreed price",
+        prepaid: "Prepaid (deposit & visit credit)",
+        viewAnimal: "View animal",
+      },
       balanceDueAt: "Balance due by",
       balanceMethodLabel: {
         online: "Online payment",

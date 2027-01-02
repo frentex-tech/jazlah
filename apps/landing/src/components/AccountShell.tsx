@@ -10,6 +10,7 @@ import {
   MapPinIcon,
   ReceiptIcon,
   SignOutIcon,
+  TagIcon,
   UserIcon,
   WalletIcon,
 } from "@jazlah/icons";
@@ -20,6 +21,7 @@ import { useUnread } from "@/features/chat/Badge";
 import { chat } from "@/content/chat";
 import { accountCopy } from "@/content/account";
 import { customer } from "@/content/customer";
+import { animalsCopy } from "@/content/animals";
 import { occasionsCopy } from "@/content/occasions";
 import { visitsCopy } from "@/content/visits";
 import { message, useMe } from "@/features/customer/session";
@@ -127,6 +129,13 @@ export function AccountShell({
       icon: <ClockIcon size={20} />,
       flag: "visits",
       matchPrefix: "visits/",
+    },
+    {
+      path: "animals/",
+      label: animalsCopy[lang].nav.myAnimals,
+      icon: <TagIcon size={20} />,
+      flag: "visits",
+      matchPrefix: "animals/",
     },
     {
       path: "account/addresses/",

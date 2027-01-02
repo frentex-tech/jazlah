@@ -1,8 +1,9 @@
 "use client";
-import { Card, PriceTag } from "@jazlah/ui";
+import { Card, Link, PriceTag } from "@jazlah/ui";
 import type { Order } from "@/features/checkout/helpers";
+import { useFeature } from "@/features/settings/useFeatures";
 import { ordersCopy } from "@/content/orders";
-import type { Locale } from "@/site";
+import { url, type Locale } from "@/site";
 
 export function OrderSummaryCard({
   lang,
@@ -12,6 +13,9 @@ export function OrderSummaryCard({
   order: Order;
 }) {
   const t = ordersCopy[lang];
+  const visitsOn = useFeature("visits") === true;
+  const depositHalalas = order.depositHalalas ?? 0;
+  const visitFeeCreditHalalas = order.visitFeeCreditHalalas ?? 0;
   return (
     <Card>
       <h2 className="display mb-s12 text-web-xl text-ink">
@@ -40,6 +44,22 @@ export function OrderSummaryCard({
             </dd>
           </div>
         )}
+        {depositHalalas > 0 && (
+          <div className="flex justify-between gap-s8">
+            <dt className="text-ink-2">{t.summary.deposit}</dt>
+            <dd className="font-semibold text-success">
+              -<PriceTag lang={lang} halalas={depositHalalas} />
+            </dd>
+          </div>
+        )}
+        {visitFeeCreditHalalas > 0 && (
+          <div className="flex justify-between gap-s8">
+            <dt className="text-ink-2">{t.summary.visitFeeCredit}</dt>
+            <dd className="font-semibold text-success">
+              -<PriceTag lang={lang} halalas={visitFeeCreditHalalas} />
+            </dd>
+          </div>
+        )}
         <div className="flex justify-between gap-s8">
           <dt className="text-ink-2">{t.summary.delivery}</dt>
           <dd className="font-semibold text-ink">
@@ -60,6 +80,16 @@ export function OrderSummaryCard({
       <p className="mt-s8 text-web-xs text-ink-2">
         {t.summary.vat} (<PriceTag lang={lang} halalas={order.vatHalalas} />)
       </p>
+      {visitsOn && order.reservedAnimalId && (
+        <div className="mt-s12 border-t border-border pt-s12">
+          <Link
+            href={url(lang, `animals/${order.reservedAnimalId}/`)}
+            className="text-web-sm font-semibold text-primary hover:underline"
+          >
+            {t.summary.viewAnimal}
+          </Link>
+        </div>
+      )}
     </Card>
   );
 }

@@ -43,6 +43,9 @@ const DETAIL_KEYS = [
   "max",
   "action",
   "paymentId",
+  "messageAr",
+  "messageEn",
+  "prepaidHalalas",
 ] as const;
 type AllowedDetailKey = (typeof DETAIL_KEYS)[number];
 type ErrorDetails = Partial<Record<AllowedDetailKey, string | number | boolean>>;
